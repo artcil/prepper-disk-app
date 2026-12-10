@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Prepper Disk">
+  <rect width="512" height="512" rx="96" fill="#000000"/>
+  <rect x="20" y="20" width="472" height="472" rx="82" fill="none" stroke="#262932" stroke-width="8"/>
+  <path d="M256 64L408 124V248C408 348 342 422 256 452C170 422 104 348 104 248V124L256 64Z" fill="#16181D" stroke="#FF3B30" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M256 102L372 148V246C372 325 322 384 256 410C190 384 140 325 140 246V148L256 102Z" fill="#000000" stroke="#00D1FF" stroke-width="6" stroke-opacity="0.6"/>
+  <path d="M168 256H212L234 202L264 316L290 240L308 256H346" fill="none" stroke="#30D158" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="256" cy="144" r="14" fill="#FF3B30"/>
+</svg>

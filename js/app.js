@@ -1,0 +1,1216 @@
+window.PrepperApp = (() => {
+  const { t, setLang, getLang, LANGUAGES } = window.PrepperI18n;
+  const Data = window.PrepperCoreData;
+  const Tools = window.PrepperTools;
+  const Usb = window.PrepperUsbStorage;
+
+  const state = {
+    tab: 'emergency',
+    catalog: null,
+    installedPacks: Usb.getInstalledMap(),
+    packFilterLayer: 'content',
+    packLangFilter: 'all',
+    vaultSubTab: 'wiki',
+    wikiQuery: '',
+    falloutHours: 7,
+    triageNode: 'start',
+    activeGuideId: null,
+    activeGuideStep: 0,
+    gps: {
+      lat: 40.99281,
+      lon: 29.02714,
+      altM: 42,
+      accM: 5,
+      speedKmh: 0,
+      source: 'Simülasyon (Kadıköy)'
+    },
+    headingDeg: 0,
+    targetCoord: { name: Data.pois[0].name, lat: Data.pois[0].lat, lon: Data.pois[0].lon, altM: Data.pois[0].altM },
+    whistleOn: false,
+    sosOn: false,
+    cprOn: false,
+    cprCount: 0,
+    beaconActive: false,
+    beaconIntervalSec: 45,
+    beaconCountdown: 45,
+    tourniquetStartTs: null,
+    rubbleAudioOn: false,
+    quakeAlarmOn: false,
+    quakeTriggered: false,
+    breathActive: false,
+    chlorineTimerSec: 0,
+    stepsWalked: 0,
+    blackbox: JSON.parse(localStorage.getItem('prepper_blackbox_v1') || '[]'),
+    iceData: JSON.parse(localStorage.getItem('prepper_ice_v1') || '{"name":"","blood":"A Rh+","allergy":"Yok","meds":"","contact":""}'),
+    showOnboarding: !localStorage.getItem('prepper_onboarded_v1')
+  };
+
+  let tqInterval = null;
+  let breathInterval = null;
+  let chlorineInterval = null;
+  let motionHandler = null;
+
+  async function init() {
+    registerSW();
+    await loadCatalog();
+    startSensors();
+    render();
+    updateStorageReadout();
+  }
+
+  function registerSW() {
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  }
+
+  async function loadCatalog() {
+    try {
+      const res = await fetch('./catalog.json');
+      if (res.ok) state.catalog = await res.json();
+    } catch {
+      state.catalog = { categories: [], packs: [] };
+    }
+  }
+
+  async function updateStorageReadout() {
+    const est = await Usb.getStorageEstimate();
+    const el = document.getElementById('storage-readout');
+    if (el) el.textContent = `${est.usageMB} MB / ${est.quotaMB} MB`;
+  }
+
+  function startSensors() {
+    if (navigator.geolocation) {
+      navigator.geolocation.watchPosition(
+        (pos) => {
+          state.gps = {
+            lat: pos.coords.latitude,
+            lon: pos.coords.longitude,
+            altM: pos.coords.altitude != null ? Math.round(pos.coords.altitude) : state.gps.altM,
+            accM: Math.round(pos.coords.accuracy || 10),
+            speedKmh: pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0,
+            source: 'Canlı Uydu GPS'
+          };
+          refreshTelemetryDom();
+        },
+        () => {},
+        { enableHighAccuracy: true, maximumAge: 5000 }
+      );
+    }
+
+    window.addEventListener('deviceorientation', (e) => {
+      const heading = e.webkitCompassHeading ?? (e.alpha != null ? (360 - e.alpha) % 360 : null);
+      if (heading != null && !Number.isNaN(heading)) {
+        state.headingDeg = Math.round(heading);
+        refreshTelemetryDom();
+      }
+    });
+  }
+
+  async function enableIosSensors() {
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      try { await DeviceOrientationEvent.requestPermission(); } catch {}
+    }
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      try { await DeviceMotionEvent.requestPermission(); } catch {}
+    }
+    alert('Pusula ve hareket sensörleri etkinleştirildi.');
+  }
+
+  function refreshTelemetryDom() {
+    if (state.tab === 'map' || state.tab === 'tools') {
+      const el = document.getElementById('live-gps-summary');
+      if (el) {
+        const mgrs = Tools.toMGRS(state.gps.lat, state.gps.lon);
+        const distKm = Tools.haversineKm(state.gps.lat, state.gps.lon, state.targetCoord.lat, state.targetCoord.lon);
+        const bear = Math.round(Tools.bearingDeg(state.gps.lat, state.gps.lon, state.targetCoord.lat, state.targetCoord.lon));
+        el.innerHTML = `${state.gps.lat.toFixed(5)}, ${state.gps.lon.toFixed(5)} • Rakım: <b>${state.gps.altM}m</b> • MGRS: <span class="mono">${mgrs}</span><br>Hedefe: <b>${distKm < 1 ? Math.round(distKm * 1000) + ' m' : distKm.toFixed(2) + ' km'}</b> (${bear}° ${Tools.compassLabel(bear)})`;
+      }
+    }
+  }
+
+  function switchTab(tab) {
+    state.tab = tab;
+    render();
+  }
+
+  function render() {
+    renderTopBar();
+    renderBottomNav();
+    const main = document.getElementById('main-view');
+    if (!main) return;
+    if (state.tab === 'emergency') main.innerHTML = renderEmergencyTab();
+    else if (state.tab === 'map') main.innerHTML = renderMapTab();
+    else if (state.tab === 'tools') main.innerHTML = renderToolsTab();
+    else if (state.tab === 'vault') main.innerHTML = renderVaultTab();
+
+    bindDynamicEvents();
+    renderOnboarding();
+    renderBeaconOverlay();
+  }
+
+  function renderTopBar() {
+    const usb = Usb.getMountedStatus();
+    const offlineEl = document.getElementById('top-status-pill');
+    if (offlineEl) {
+      offlineEl.className = `pill-btn ${usb.connected ? 'status-usb' : 'status-ok'}`;
+      offlineEl.textContent = usb.connected ? `🔌 ${t('usbConnected')} (${usb.files.length})` : `🟢 ${t('offlineOk')}`;
+    }
+    const langBtn = document.getElementById('top-lang-btn');
+    if (langBtn) {
+      const cur = LANGUAGES.find((l) => l.code === getLang()) || LANGUAGES[0];
+      langBtn.textContent = `${cur.flag} ${cur.code.toUpperCase()}`;
+    }
+    const brand = document.getElementById('brand-name');
+    if (brand) brand.textContent = t('appName');
+  }
+
+  function renderBottomNav() {
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      const key = btn.dataset.tab;
+      btn.classList.toggle('active', key === state.tab);
+      const label = btn.querySelector('.nav-label');
+      if (label) {
+        if (key === 'emergency') label.textContent = t('navEmergency');
+        if (key === 'map') label.textContent = t('navMap');
+        if (key === 'tools') label.textContent = t('navTools');
+        if (key === 'vault') label.textContent = t('navVault');
+      }
+    });
+  }
+
+  // ==================== TAB 1: ACİL ====================
+  function renderEmergencyTab() {
+    const guideCards = Data.guides.map((g) => `
+      <button class="hero-card ${g.accent}" data-open-guide="${g.id}">
+        <div>
+          <span class="badge ${g.accent === 'critical' ? 'red' : g.accent === 'orange-accent' ? 'orange' : 'cyan'}">${g.badge}</span>
+          <div class="hero-card-title" style="margin-top:6px">${g.title}</div>
+          <div class="hero-card-sub">${g.subtitle}</div>
+        </div>
+        <span style="font-size:22px;color:var(--text-secondary)">›</span>
+      </button>
+    `).join('');
+
+    return `
+      ${getLang() !== 'tr' ? `<div class="warn-banner">${t('langNotice')}</div>` : ''}
+      <div class="quick-signals">
+        <button id="btn-quick-sos" class="action-btn orange ${state.sosOn ? 'active' : ''}">🔦 ${t('btnFlash')}</button>
+        <button id="btn-quick-beacon" class="action-btn red">📡 ${t('btnBeacon')}</button>
+      </div>
+
+      <button id="btn-open-triage" class="hero-card critical">
+        <div>
+          <div class="hero-card-title">🚨 ${t('btnTriage')}</div>
+          <div class="hero-card-sub">${t('btnTriageSub')}</div>
+        </div>
+        <span class="badge red">BAŞLA ›</span>
+      </button>
+
+      <div class="section-label">${t('secFirstAid')}</div>
+      ${guideCards}
+
+      <div class="section-label">${t('secTools')}</div>
+      <div class="grid-2">
+        <button id="btn-quick-whistle" class="action-btn ${state.whistleOn ? 'red active' : ''}">🚨 3 kHz Düdük</button>
+        <button id="btn-quick-cpr" class="action-btn ${state.cprOn ? 'green active' : ''}">🫀 KPR ${state.cprOn ? state.cprCount : '105 BPM'}</button>
+      </div>
+    `;
+  }
+
+  // ==================== TAB 2: HARİTA & TELEMETRİ ====================
+  function renderMapTab() {
+    const dms = `${Tools.toDMS(state.gps.lat, true)} ${Tools.toDMS(state.gps.lon, false)}`;
+    const utm = Tools.toUTM(state.gps.lat, state.gps.lon).text;
+    const mgrs = Tools.toMGRS(state.gps.lat, state.gps.lon);
+    const sun = Tools.calcSunInfo(state.gps.lat, state.gps.lon);
+    const distKm = Tools.haversineKm(state.gps.lat, state.gps.lon, state.targetCoord.lat, state.targetCoord.lon);
+    const bear = Math.round(Tools.bearingDeg(state.gps.lat, state.gps.lon, state.targetCoord.lat, state.targetCoord.lon));
+    const walkMin = Math.max(1, Math.round((distKm / 4) * 60));
+    const relAngle = (bear - state.headingDeg + 360) % 360;
+    const elevDiff = (state.targetCoord.altM || 0) - state.gps.altM;
+    const smsPayload = `SOS|${state.gps.lat.toFixed(5)},${state.gps.lon.toFixed(5)}|MGRS:${mgrs.replace(/\s+/g, '')}|ALT:${state.gps.altM}m|ACC:${state.gps.accM}m`;
+
+    const poiRows = Data.pois.map((p) => {
+      const dk = Tools.haversineKm(state.gps.lat, state.gps.lon, p.lat, p.lon);
+      const b = Math.round(Tools.bearingDeg(state.gps.lat, state.gps.lon, p.lat, p.lon));
+      return `
+        <button class="hero-card" data-select-poi="${p.id}" style="min-height:60px;padding:10px 12px">
+          <div>
+            <div class="hero-card-title" style="font-size:14px">${p.name}</div>
+            <div class="hero-card-sub mono">${p.type} • ${dk < 1 ? Math.round(dk * 1000) + ' m' : dk.toFixed(1) + ' km'} • ${b}° ${Tools.compassLabel(b)}</div>
+          </div>
+          <span class="badge ${state.targetCoord.name === p.name ? 'green' : ''}">${state.targetCoord.name === p.name ? 'SEÇİLİ' : 'YÖNEL'}</span>
+        </button>
+      `;
+    }).join('');
+
+    return `
+      <div class="section-label">${t('secMapTelemetry')}</div>
+      <div class="card">
+        <div class="card-title-row">
+          <span class="card-title">🛰️ ${state.gps.source}</span>
+          <span class="badge green">±${state.gps.accM} m</span>
+        </div>
+        <div id="live-gps-summary" class="mono" style="font-size:13px;color:var(--cyan)">
+          ${state.gps.lat.toFixed(5)}, ${state.gps.lon.toFixed(5)} • Rakım: <b>${state.gps.altM}m</b><br>
+          MGRS (AFAD): <b>${mgrs}</b>
+        </div>
+        <div class="grid-2">
+          <div class="stat-box"><div class="stat-label">DMS</div><div class="stat-value mono" style="font-size:12px">${dms}</div></div>
+          <div class="stat-box"><div class="stat-label">UTM</div><div class="stat-value mono" style="font-size:12px">${utm}</div></div>
+          <div class="stat-box"><div class="stat-label">Gün Doğumu / Batımı</div><div class="stat-value mono" style="font-size:13px">🌅 ${sun.sunrise} • 🌇 ${sun.sunset}</div></div>
+          <div class="stat-box"><div class="stat-label">Güneş Azimutu</div><div class="stat-value mono" style="font-size:13px">☀️ ${sun.sunAzimuth}° • Kutup: 0°</div></div>
+        </div>
+        <div class="grid-2">
+          <button id="btn-ios-compass" class="action-btn">🧭 Pusula İzni (iOS)</button>
+          <button id="btn-sim-step" class="action-btn">👣 Adım: ${state.stepsWalked} (~${Math.round(state.stepsWalked * 0.72)}m)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <span class="card-title">🧭 Haritasız Yön Oku</span>
+          <span class="badge cyan">${bear}° ${Tools.compassLabel(bear)}</span>
+        </div>
+        <div class="compass-ring">
+          <div class="compass-arrow" style="transform: rotate(${relAngle}deg);"></div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-weight:800;font-size:15px">${state.targetCoord.name}</div>
+          <div class="mono" style="font-size:13px;color:var(--green)">
+            ${distKm < 1 ? Math.round(distKm * 1000) + ' metre' : distKm.toFixed(2) + ' km'} • ~${walkMin} dk yürüyüş • Δh: ${elevDiff >= 0 ? '+' : ''}${elevDiff}m
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📲 Çevrimdışı Konum Gönder & Al (3 Kanal)</div>
+        <div class="stat-box mono" style="font-size:11px;word-break:break-all">${smsPayload}</div>
+        <div class="grid-2">
+          <a class="action-btn green" style="text-decoration:none" href="sms:?body=${encodeURIComponent(smsPayload)}">✉️ SMS Gönder</a>
+          <button id="btn-acoustic-tx" class="action-btn orange">📻 Telsize Ton Çal</button>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div>${Tools.renderCoordinateMatrixSvg(smsPayload)}</div>
+          <div style="font-size:12px;color:var(--text-secondary)">
+            <b style="color:#fff">NATO Fonetik Okuma:</b><br>
+            <span class="mono" style="font-size:11px">${Tools.toNatoPhonetic(mgrs)}</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <input id="input-decode-sms" class="input" placeholder="Gelen SMS / Koordinat yapıştır (40.98, 29.03)">
+          <button id="btn-decode-sms" class="action-btn cyan" style="flex:0 0 90px">Çöz</button>
+        </div>
+      </div>
+
+      <div class="section-label">YAKINDAKİ TOPLANMA & SU NOKTALARI (POI)</div>
+      ${poiRows}
+    `;
+  }
+
+  // ==================== TAB 3: ARAÇLAR & TELSİZ ====================
+  function renderToolsTab() {
+    const horizonKm = Tools.calcRadioHorizonKm(state.gps.altM, 50);
+    const ant = Tools.calcAntennaCm(145.5);
+
+    const sortedRepeaters = [...Data.radioStations.repeaters]
+      .map((r) => ({ ...r, distKm: Tools.haversineKm(state.gps.lat, state.gps.lon, r.lat, r.lon), bear: Math.round(Tools.bearingDeg(state.gps.lat, state.gps.lon, r.lat, r.lon)) }))
+      .sort((a, b) => a.distKm - b.distKm);
+
+    const repHtml = sortedRepeaters.map((r) => `
+      <div class="stat-box">
+        <div class="card-title-row">
+          <b>${r.call} • ${r.city}</b>
+          <span class="badge cyan mono">${r.distKm.toFixed(1)} km • ${r.bear}°</span>
+        </div>
+        <div class="mono" style="font-size:12px;color:var(--green);margin-top:4px">
+          RX: ${r.rxMhz.toFixed(3)} MHz | Shift: ${r.offset} | Ton: ${r.tone} Hz | Rakım: ${r.altM}m
+        </div>
+      </div>
+    `).join('');
+
+    const bcastHtml = Data.radioStations.broadcasts.map((b) => `
+      <div class="stat-box">
+        <div class="card-title-row"><b>${b.name}</b><span class="badge orange mono">${b.freq}</span></div>
+        <div style="font-size:12px;color:var(--text-secondary)">${b.band} • ${b.role}</div>
+      </div>
+    `).join('');
+
+    const blackboxHtml = state.blackbox.slice(0, 5).map((entry) => `
+      <div class="stat-box" style="font-size:12px">
+        <div class="mono" style="color:var(--cyan)">${entry.time} • ${entry.mgrs}</div>
+        <div>${entry.note}</div>
+      </div>
+    `).join('') || '<div style="font-size:12px;color:var(--text-secondary)">Henüz saha kaydı yok.</div>';
+
+    return `
+      <div class="section-label">${t('secRadio')}</div>
+      <div class="card">
+        <div class="card-title-row">
+          <span class="card-title">📡 Radyo Ufku & Saha Anten</span>
+          <button id="btn-export-chirp" class="pill-btn status-ok">⬇️ CHIRP .CSV</button>
+        </div>
+        <div class="grid-2">
+          <div class="stat-box">
+            <div class="stat-label">VHF/UHF Görüş Hattı</div>
+            <div id="horizon-out" class="stat-value mono" style="color:var(--cyan)">~${horizonKm} km</div>
+            <div style="font-size:11px;color:var(--text-secondary)">Sen: ${state.gps.altM}m ↔ Karşı: <input id="in-target-alt" type="number" value="50" style="width:52px;background:#16181D;color:#fff;border:1px solid #262932;border-radius:4px;padding:2px 4px">m</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">1/4 Dalga Anten Boyu</div>
+            <div id="ant-out" class="stat-value mono" style="color:var(--orange)">${ant.quarterCm} cm</div>
+            <div style="font-size:11px;color:var(--text-secondary)">Frekans: <input id="in-ant-freq" type="number" step="0.1" value="145.5" style="width:62px;background:#16181D;color:#fff;border:1px solid #262932;border-radius:4px;padding:2px 4px"> MHz</div>
+          </div>
+        </div>
+        <div class="section-label">GPS'E GÖRE EN YAKIN TRAC RÖLELERİ</div>
+        ${repHtml}
+        <div class="section-label">BÖLGESEL ACİL FM / AM / SW YAYINLARI</div>
+        ${bcastHtml}
+      </div>
+
+      <div class="section-label">${t('secCalc')}</div>
+      <div class="card">
+        <div class="card-title">💧 Su Klorlama (%5 Kokusuz Çamaşır Suyu) & ORS</div>
+        <div class="grid-3">
+          <input id="in-water-l" class="input" type="number" value="5" placeholder="Litre">
+          <input id="in-bleach-pct" class="input" type="number" value="5" placeholder="%">
+          <select id="in-water-cloudy" class="select"><option value="0">Berrak</option><option value="1">Bulanık</option></select>
+        </div>
+        <div id="chlorine-result" class="stat-box mono" style="color:var(--cyan)"></div>
+        <button id="btn-chlorine-timer" class="action-btn cyan">${state.chlorineTimerSec > 0 ? `⏳ Bekleme: ${Math.floor(state.chlorineTimerSec / 60)}:${String(state.chlorineTimerSec % 60).padStart(2, '0')}` : '⏱️ 30 Dakika Dezenfeksiyon Sayacını Başlat'}</button>
+        <div class="stat-box" style="font-size:12px">
+          <b>ORS (İshal/Sıvı Kaybı Formülü):</b> 1 Litre temiz su + <b>6 çay kaşığı şeker</b> + <b>1/2 çay kaşığı tuz</b>.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🥫 Su Tayınlama (Rationing) Hesaplayıcı</div>
+        <div class="grid-3">
+          <input id="in-rat-liters" class="input" type="number" value="40" placeholder="Toplam L">
+          <input id="in-rat-people" class="input" type="number" value="3" placeholder="Kişi">
+          <input id="in-rat-temp" class="input" type="number" value="22" placeholder="°C">
+        </div>
+        <div id="ration-result" class="stat-box mono" style="color:var(--green)"></div>
+      </div>
+
+      <div class="card" style="border-color:rgba(255,59,48,0.45)">
+        <div class="card-title-row">
+          <span class="card-title">☢️ Nükleer Serpinti 7/10 Hesaplayıcı</span>
+          <button id="btn-open-nuclear-guide" class="pill-btn" style="color:var(--red)">5 Aşama ›</button>
+        </div>
+        <div style="font-size:12px;color:var(--text-secondary)">Patlamadan geçen saati seçin veya girin (7/10 azalma kuralı):</div>
+        <div class="chip-row">
+          <button class="chip ${state.falloutHours === 1 ? 'active' : ''}" data-fallout-h="1">1 Saat</button>
+          <button class="chip ${state.falloutHours === 7 ? 'active' : ''}" data-fallout-h="7">7 Saat</button>
+          <button class="chip ${state.falloutHours === 49 ? 'active' : ''}" data-fallout-h="49">49 Saat (2 Gün)</button>
+          <button class="chip ${state.falloutHours === 336 ? 'active' : ''}" data-fallout-h="336">336 Saat (14 Gün)</button>
+        </div>
+        <input id="in-fallout-hours" class="input" type="number" step="1" min="1" max="720" value="${state.falloutHours}" placeholder="Geçen saat">
+        <div id="fallout-result" class="stat-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎧 Enkaz Dinleme, Sarsıntı & Nefes</div>
+        <div class="grid-2">
+          <button id="btn-rubble-audio" class="action-btn ${state.rubbleAudioOn ? 'cyan active' : ''}">🎧 Ses Filtresi (300-3kHz)</button>
+          <button id="btn-quake-alarm" class="action-btn ${state.quakeAlarmOn ? 'red active' : ''}">📳 Artçı Sarsıntı Alarmı</button>
+        </div>
+        <button id="btn-open-breath" class="action-btn">🫁 4-4-4-4 Panik & Oksijen Nefes Regülatörü</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📓 Saha Kara Kutusu (Zaman + GPS Seyir Defteri)</div>
+        <div style="display:flex;gap:8px">
+          <input id="in-blackbox-note" class="input" placeholder="Örn: Turnike 14:20 uygulandı / Blok B ses duyuldu">
+          <button id="btn-add-blackbox" class="action-btn green" style="flex:0 0 88px">Kaydet</button>
+        </div>
+        ${blackboxHtml}
+      </div>
+    `;
+  }
+
+  // ==================== TAB 4: ARŞİV, WİKİPEDA, PAKETLER & HARİCİ USB ====================
+  function renderVaultTab() {
+    const usb = Usb.getMountedStatus();
+    const packs = (state.catalog && state.catalog.packs) || [];
+    const installedCount = Object.keys(state.installedPacks).length;
+    const readiness = Math.min(100, 35 + (installedCount * 15) + (state.iceData.name ? 15 : 0) + (usb.connected ? 20 : 0));
+
+    const subTabsHtml = `
+      <div class="seg-tabs">
+        <button class="seg-tab ${state.vaultSubTab === 'wiki' ? 'active' : ''}" data-vault-sub="wiki">📖 WİKİ OKU</button>
+        <button class="seg-tab ${state.vaultSubTab === 'packs' ? 'active' : ''}" data-vault-sub="packs">📦 PAKET İNDİR</button>
+        <button class="seg-tab ${state.vaultSubTab === 'usb' ? 'active' : ''}" data-vault-sub="usb">🔌 USB & KİMLİK</button>
+      </div>
+    `;
+
+    if (state.vaultSubTab === 'wiki') {
+      const zimFiles = usb.files.filter((f) => f.name.toLowerCase().endsWith('.zim'));
+      const q = state.wikiQuery.trim().toLowerCase();
+      const activeLang = getLang();
+      const articles = (Data.wikiArticles || []).filter((a) => {
+        const langMatch = !q ? (a.lang === activeLang || a.lang === 'tr' || activeLang === 'tr') : true;
+        const textMatch = !q || (a.title + ' ' + a.summary + ' ' + a.category + ' ' + a.sections.map((s) => s.heading + ' ' + s.text).join(' ')).toLowerCase().includes(q);
+        return langMatch && textMatch;
+      });
+
+      return `
+        ${subTabsHtml}
+        <div class="card" style="border-color:rgba(0,209,255,0.45)">
+          <div class="card-title-row">
+            <span class="card-title">📖 Çevrimdışı Wikipedia Okuyucu</span>
+            <span class="badge green">OFFLINE HAZIR</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-secondary);line-height:1.45">
+            <b>Nasıl okunur?</b><br>
+            1) <b>Dahili Seçki:</b> Aşağıdaki arama kutusundan KBRN, iyot, serpinti, turnike ve ORS maddelerini hemen okuyabilirsiniz.<br>
+            2) <b>Tam Vikipedi (.zim — 9–45 GB):</b> Telefon hafızasından veya USB-C diskten indirdiğiniz <span class="mono">.zim</span> dosyasını aşağıdan seçtiğinizde tarayıcı kotası dolmadan doğrudan okunur.
+          </div>
+          <div class="grid-2">
+            <label class="action-btn cyan" style="cursor:pointer;font-size:13px">
+              📂 .zim Dosyası Aç
+              <input id="in-wiki-zim" type="file" accept=".zim" class="hidden">
+            </label>
+            <button id="btn-go-wiki-packs" class="action-btn" style="font-size:13px">⬇️ Dil Seçkisi İndir</button>
+          </div>
+          ${zimFiles.length > 0 ? `
+            <div class="stat-box" style="border-color:var(--green)">
+              <div style="font-size:12px;color:var(--green);font-weight:800">✅ Bağlı ZIM Arşivi (${zimFiles.length})</div>
+              ${zimFiles.map((zf, idx) => `
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:12px">
+                  <span class="mono">${zf.name} (${(zf.size / (1024 * 1024)).toFixed(1)} MB)</span>
+                  <button class="pill-btn status-ok" data-verify-zim="${zf.name}">Doğrula</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+
+        <input id="in-wiki-search" class="input" placeholder="🔍 Vikipedi maddelerinde ara (iyot, serpinti, klor, turnike...)" value="${state.wikiQuery}">
+        <div class="section-label">ÇEVRİMDIŞI ANSİKLOPEDİ MADDELERİ (${articles.length})</div>
+        ${articles.map((a) => `
+          <button class="hero-card cyan-accent" data-open-wiki="${a.id}" style="min-height:68px">
+            <div>
+              <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px">
+                <span class="badge cyan">${a.category}</span>
+                <span class="badge">${a.lang.toUpperCase()}</span>
+              </div>
+              <div class="hero-card-title" style="font-size:15px">${a.title}</div>
+              <div class="hero-card-sub">${a.summary}</div>
+            </div>
+            <span style="font-size:20px;color:var(--text-secondary)">›</span>
+          </button>
+        `).join('') || '<div class="stat-box">Aramanızla eşleşen madde bulunamadı.</div>'}
+      `;
+    }
+
+    if (state.vaultSubTab === 'packs') {
+      const filteredPacks = packs.filter((p) => {
+        const layerOk = p.layer === state.packFilterLayer;
+        const langOk = state.packLangFilter === 'all' || !p.lang || p.lang === state.packLangFilter || p.lang === 'multi';
+        return layerOk && langOk;
+      });
+
+      const packRows = filteredPacks.map((p) => {
+        const isInst = Boolean(state.installedPacks[p.id]);
+        const mb = (p.sizeBytes / (1024 * 1024)).toFixed(1);
+        return `
+          <div class="stat-box">
+            <div class="card-title-row">
+              <b style="font-size:14px">${p.title}</b>
+              <span class="badge ${isInst ? 'green' : 'cyan'}">${mb} MB</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px">
+              <span class="mono" style="font-size:11px;color:var(--text-secondary)">${p.detailLevel || p.layer} • ${p.lang || 'GLOBAL'} • v${p.version}</span>
+              ${isInst
+                ? `<button class="pill-btn" data-remove-pack="${p.id}" style="color:var(--red)">🗑️ Sil</button>`
+                : `<button class="pill-btn status-ok" data-install-pack="${p.id}">⬇️ İndir</button>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        ${subTabsHtml}
+        <div class="card">
+          <div class="card-title-row">
+            <span class="card-title">🛡️ Afet Öncesi Hazırlık Skoru</span>
+            <span class="badge green mono">%${readiness}</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${readiness}%"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary)">
+            <span>Depolama: <b id="storage-readout" class="mono">...</b></span>
+            <span>Çekirdek: 4 MB ✅</span>
+          </div>
+        </div>
+
+        <div class="section-label">${t('secPacks')}</div>
+        <div class="seg-tabs">
+          <button class="seg-tab ${state.packFilterLayer === 'content' ? 'active' : ''}" data-pack-layer="content">📚 İçerik & Radyo & Wiki</button>
+          <button class="seg-tab ${state.packFilterLayer === 'map' ? 'active' : ''}" data-pack-layer="map">🗺️ Harita & POI</button>
+        </div>
+        <div class="chip-row">
+          <button class="chip ${state.packLangFilter === 'all' ? 'active' : ''}" data-pack-lang="all">Tümü</button>
+          ${LANGUAGES.map((l) => `<button class="chip ${state.packLangFilter === l.code ? 'active' : ''}" data-pack-lang="${l.code}">${l.flag} ${l.code.toUpperCase()}</button>`).join('')}
+        </div>
+        <div class="card">${packRows}</div>
+      `;
+    }
+
+    const usbListHtml = usb.files.length > 0
+      ? usb.files.slice(0, 8).map((f, idx) => `
+          <div class="stat-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div style="min-width:0">
+              <div style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.name}</div>
+              <div class="mono" style="font-size:11px;color:var(--cyan)">${f.kind} • ${(f.size / (1024 * 1024)).toFixed(2)} MB</div>
+            </div>
+            <button class="pill-btn" data-read-usb="${idx}">Oku</button>
+          </div>
+        `).join('')
+      : '<div style="font-size:12px;color:var(--text-secondary)">Henüz harici USB-C / OTG disk bağlanmadı. Telefon hafızanız dolduğunda ağır .zim Vikipedi ve .pmtiles haritaları 0 MB kopyalamayla buradan okuyabilirsiniz.</div>';
+
+    return `
+      ${subTabsHtml}
+      <div class="card" style="border-color:rgba(0,209,255,0.5)">
+        <div class="card-title-row">
+          <span class="card-title">🔌 ${t('usbTitle')}</span>
+          <span class="badge cyan">0 MB KOTA</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-secondary)">${t('usbSub')}</div>
+        <div class="grid-2">
+          <button id="btn-mount-usb-dir" class="action-btn cyan">📂 USB Klasörü Seç (Android)</button>
+          <label class="action-btn" style="cursor:pointer">
+            📄 USB Dosya Seç (iOS/Genel)
+            <input id="in-usb-files" type="file" multiple class="hidden">
+          </label>
+        </div>
+        <button id="btn-dl-usb-manifest" class="pill-btn" style="justify-content:center">⬇️ USB için manifest-usb.json İndir</button>
+        ${usbListHtml}
+      </div>
+
+      <div class="card">
+        <div class="card-title">🪪 Kilit Ekranı Acil Kimlik (ICE Duvar Kağıdı)</div>
+        <div style="font-size:12px;color:var(--text-secondary)">Bilinciniz kapalıyken kurtarma ekibi şifreli kasayı açamaz; bu bilgileri telefonunuzun kilit ekranı yapın.</div>
+        <input id="ice-name" class="input" placeholder="Ad Soyad" value="${state.iceData.name}">
+        <div class="grid-2">
+          <input id="ice-blood" class="input" placeholder="Kan Grubu (A Rh+)" value="${state.iceData.blood}">
+          <input id="ice-allergy" class="input" placeholder="Alerji" value="${state.iceData.allergy}">
+        </div>
+        <input id="ice-meds" class="input" placeholder="Kronik Hastalık / İlaç (Örn: İnsülin)" value="${state.iceData.meds}">
+        <input id="ice-contact" class="input" placeholder="Yakın Tel (05xx...)" value="${state.iceData.contact}">
+        <button id="btn-gen-ice" class="action-btn green-solid">🖼️ 1080×1920 ICE Kilit Ekranı İndir</button>
+      </div>
+    `;
+  }
+
+  // ==================== MODALLAR & OLAYLAR ====================
+  function openModal(html) {
+    const backdrop = document.getElementById('modal-backdrop');
+    const sheet = document.getElementById('modal-sheet');
+    if (!backdrop || !sheet) return;
+    sheet.innerHTML = html;
+    backdrop.classList.remove('hidden');
+  }
+
+  function closeModal() {
+    const backdrop = document.getElementById('modal-backdrop');
+    if (backdrop) backdrop.classList.add('hidden');
+  }
+
+  function openGuide(guideId, stepIdx = 0) {
+    const guide = Data.guides.find((g) => g.id === guideId);
+    if (!guide) return;
+    state.activeGuideId = guideId;
+    state.activeGuideStep = stepIdx;
+    const step = guide.steps[stepIdx];
+    const isLast = stepIdx >= guide.steps.length - 1;
+
+    openModal(`
+      <div class="card-title-row">
+        <button class="pill-btn" id="m-close">✕ Kapat</button>
+        <span class="badge red">ADIM ${stepIdx + 1} / ${guide.steps.length}</span>
+      </div>
+      <div style="font-size:18px;font-weight:800">${guide.title}</div>
+      <div class="alert-banner">${guide.warning}</div>
+      <div>${step.svg}</div>
+      <div style="font-size:17px;font-weight:800">${step.title}</div>
+      <ul style="margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:8px">
+        ${step.bullets.map((b) => `<li>${b}</li>`).join('')}
+      </ul>
+      ${guide.linkedTool ? `<button id="m-linked-tool" class="action-btn cyan">${guide.linkedTool.label}</button>` : ''}
+      <div class="grid-2">
+        <button id="m-prev" class="action-btn" ${stepIdx === 0 ? 'disabled style="opacity:0.4"' : ''}>‹ Önceki</button>
+        <button id="m-next" class="action-btn green-solid">${isLast ? 'Tamamla ✓' : 'Sonraki Adım ›'}</button>
+      </div>
+    `);
+
+    document.getElementById('m-close').onclick = closeModal;
+    document.getElementById('m-prev').onclick = () => { if (stepIdx > 0) openGuide(guideId, stepIdx - 1); };
+    document.getElementById('m-next').onclick = () => { if (isLast) closeModal(); else openGuide(guideId, stepIdx + 1); };
+    const lt = document.getElementById('m-linked-tool');
+    if (lt) {
+      lt.onclick = () => {
+        if (guide.linkedTool.id === 'tourniquet') openTourniquetModal();
+        else if (guide.linkedTool.id === 'cpr') {
+          closeModal();
+          document.getElementById('btn-quick-cpr')?.click();
+        } else if (guide.linkedTool.id === 'breath') openBreathModal();
+        else if (guide.linkedTool.id === 'calc_water') { closeModal(); switchTab('tools'); }
+        else if (guide.linkedTool.id === 'calc_fallout') { closeModal(); switchTab('tools'); }
+        else if (guide.linkedTool.id === 'open_wiki') { closeModal(); state.vaultSubTab = 'wiki'; switchTab('vault'); }
+        else if (guide.linkedTool.id === 'blackbox') { closeModal(); switchTab('tools'); }
+      };
+    }
+  }
+
+  function openWikiArticleModal(articleId) {
+    const art = (Data.wikiArticles || []).find((a) => a.id === articleId);
+    if (!art) return;
+    const related = (Data.wikiArticles || []).filter((x) => x.id !== art.id && x.lang === art.lang).slice(0, 3);
+    openModal(`
+      <div class="card-title-row">
+        <button class="pill-btn" id="m-close">✕ Kapat</button>
+        <span class="badge cyan">${art.category} • ${art.lang.toUpperCase()}</span>
+      </div>
+      <div style="font-size:19px;font-weight:800;line-height:1.3">${art.title}</div>
+      <div class="stat-box" style="font-size:13px;color:var(--cyan)">${art.summary}</div>
+      ${art.sections.map((s) => `
+        <div class="card" style="padding:12px">
+          <div style="font-size:15px;font-weight:800;color:#FFFFFF">${s.heading}</div>
+          <div style="font-size:14px;color:#E2E4EC;line-height:1.55">${s.text}</div>
+        </div>
+      `).join('')}
+      ${related.length ? `
+        <div class="section-label">İLGİLİ MADDELER</div>
+        <div class="chip-row">
+          ${related.map((r) => `<button class="chip" data-wiki-rel="${r.id}">${r.title}</button>`).join('')}
+        </div>
+      ` : ''}
+    `);
+    document.getElementById('m-close').onclick = closeModal;
+    document.querySelectorAll('[data-wiki-rel]').forEach((b) => {
+      b.onclick = () => openWikiArticleModal(b.dataset.wikiRel);
+    });
+  }
+
+  function openTriageModal(nodeKey = 'start') {
+    const node = Data.triageNodes[nodeKey];
+    if (!node) return;
+    openModal(`
+      <div class="card-title-row">
+        <span class="badge red">PANİK TRİYAJ AKIŞI</span>
+        <button class="pill-btn" id="m-close">✕</button>
+      </div>
+      <div style="font-size:20px;font-weight:800;line-height:1.35;padding:12px 0">${node.question}</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <button id="triage-yes" class="action-btn green-solid" style="min-height:68px;font-size:18px">✓ EVET</button>
+        <button id="triage-no" class="action-btn red" style="min-height:68px;font-size:18px">✕ HAYIR</button>
+      </div>
+    `);
+    document.getElementById('m-close').onclick = closeModal;
+    document.getElementById('triage-yes').onclick = () => {
+      if (node.yesAction) openGuide(node.yesAction.guideId, 0);
+      else openTriageModal(node.yes);
+    };
+    document.getElementById('triage-no').onclick = () => {
+      if (node.noAction) openGuide(node.noAction.guideId, 0);
+      else openTriageModal(node.no);
+    };
+  }
+
+  function openTourniquetModal() {
+    if (!state.tourniquetStartTs) state.tourniquetStartTs = Date.now();
+    const draw = () => {
+      const elapsedSec = Math.floor((Date.now() - state.tourniquetStartTs) / 1000);
+      const mm = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+      const ss = String(elapsedSec % 60).padStart(2, '0');
+      const warn = elapsedSec >= 7200 ? '⚠️ 2 SAAT AŞILDI! ACİL TIBBİ EKİP GEREKLİ!' : '2 saati aşmamak için alarm aktif.';
+      openModal(`
+        <div class="card-title-row">
+          <span class="badge red">TURNİKE ZAMANLAYICISI</span>
+          <button class="pill-btn" id="m-close">✕</button>
+        </div>
+        <div class="mono" style="font-size:48px;font-weight:800;text-align:center;color:var(--red)">${mm}:${ss}</div>
+        <div class="warn-banner" style="text-align:center">${warn}</div>
+        <button id="m-tq-reset" class="action-btn">Sıfırla / Durdur</button>
+      `);
+      document.getElementById('m-close').onclick = () => { clearInterval(tqInterval); closeModal(); };
+      document.getElementById('m-tq-reset').onclick = () => { state.tourniquetStartTs = null; clearInterval(tqInterval); closeModal(); };
+    };
+    draw();
+    clearInterval(tqInterval);
+    tqInterval = setInterval(draw, 1000);
+  }
+
+  function openBreathModal() {
+    const phases = ['NEFES AL', 'TUT', 'YAVAŞÇA VER', 'BEKLE'];
+    let sec = 0;
+    const draw = () => {
+      const pIdx = Math.floor(sec / 4) % 4;
+      const count = 4 - (sec % 4);
+      const scale = pIdx === 0 ? 1.15 : pIdx === 2 ? 0.85 : 1.0;
+      openModal(`
+        <div class="card-title-row">
+          <span class="badge cyan">ENKAZ NEFES REGÜLATÖRÜ</span>
+          <button class="pill-btn" id="m-close">✕</button>
+        </div>
+        <div style="font-size:13px;color:var(--text-secondary)">Bağırmak tozu ciğere doldurur ve oksijeni tüketir. 4-4-4-4 ritmiyle nabzı düşürün.</div>
+        <div class="breath-circle" style="transform:scale(${scale})">
+          <div style="font-size:13px;font-weight:800;color:var(--cyan)">${phases[pIdx]}</div>
+          <div class="mono" style="font-size:28px;font-weight:800">${count}</div>
+        </div>
+        <button id="m-go-beacon" class="action-btn red">📡 Pil Tasarruflu Enkaz Beacon Başlat</button>
+      `);
+      document.getElementById('m-close').onclick = () => { clearInterval(breathInterval); closeModal(); };
+      document.getElementById('m-go-beacon').onclick = () => { clearInterval(breathInterval); closeModal(); toggleBeaconMode(); };
+    };
+    draw();
+    clearInterval(breathInterval);
+    breathInterval = setInterval(() => { sec += 1; draw(); }, 1000);
+  }
+
+  function toggleBeaconMode() {
+    state.beaconActive = !state.beaconActive;
+    if (state.beaconActive) {
+      Tools.startBeacon(
+        state.beaconIntervalSec,
+        (on) => document.getElementById('strobe-overlay')?.classList.toggle('on', on),
+        (rem) => {
+          state.beaconCountdown = rem;
+          const cEl = document.getElementById('beacon-cd');
+          if (cEl) cEl.textContent = `${rem} sn`;
+        }
+      );
+    } else {
+      Tools.stopBeacon();
+      document.getElementById('strobe-overlay')?.classList.remove('on');
+    }
+    renderBeaconOverlay();
+  }
+
+  function renderBeaconOverlay() {
+    const el = document.getElementById('beacon-blackout');
+    if (!el) return;
+    el.classList.toggle('hidden', !state.beaconActive);
+    if (state.beaconActive) {
+      el.innerHTML = `
+        <div class="badge red">ARALIKLI ENKAZ BEACON AKTİF</div>
+        <div>
+          <div style="font-size:14px;color:var(--text-secondary)">Ekran OLED siyahında enerji koruyor. Sonraki 3 kHz düdük & flaş sinyali:</div>
+          <div id="beacon-cd" class="mono" style="font-size:52px;font-weight:800;color:var(--red);margin:14px 0">${state.beaconCountdown} sn</div>
+          <div class="mono" style="font-size:12px;color:var(--cyan)">Konum: ${state.gps.lat.toFixed(5)}, ${state.gps.lon.toFixed(5)}</div>
+        </div>
+        <button id="btn-stop-beacon" class="action-btn red active" style="width:100%;max-width:340px">BEACON MODUNU DURDUR</button>
+      `;
+      document.getElementById('btn-stop-beacon').onclick = toggleBeaconMode;
+    }
+  }
+
+  function renderOnboarding() {
+    const overlay = document.getElementById('onboarding-modal');
+    if (!overlay) return;
+    overlay.classList.toggle('hidden', !state.showOnboarding);
+    if (!state.showOnboarding) return;
+    overlay.innerHTML = `
+      <div class="modal-sheet" style="max-height:95dvh;border-radius:18px;margin:auto">
+        <div class="badge cyan">PREPPER DISK • v1.0 OFFLINE PWA</div>
+        <div style="font-size:20px;font-weight:800">${t('onboardingTitle')}</div>
+        <div style="font-size:13px;color:var(--text-secondary)">${t('onboardingSub')}</div>
+        <div class="section-label">1. DİL SEÇİMİ (5 DİL TABANI)</div>
+        <div class="grid-2">
+          ${LANGUAGES.map((l) => `
+            <button class="action-btn ${getLang() === l.code ? 'cyan' : ''}" data-pick-lang="${l.code}">
+              ${l.flag} ${l.label}
+            </button>
+          `).join('')}
+        </div>
+        <div class="warn-banner" style="font-size:12px">
+          <b>Afet Öncesi Kuralı:</b> Çekirdek (~4 MB) şimdi kilitlenir. İl haritanızı, telsiz rölelerini ve Wikipedia'yı <b>Arşiv & USB</b> sekmesinden Wi-Fi ile indirin; telefon hafızanız dolarsa <b>Harici USB-C/OTG</b> bağlayın.
+        </div>
+        <button id="onb-finish" class="action-btn green-solid">${t('onboardingDone')}</button>
+        <button id="onb-skip" class="pill-btn" style="justify-content:center">${t('onboardingSkip')}</button>
+      </div>
+    `;
+    overlay.querySelectorAll('[data-pick-lang]').forEach((btn) => {
+      btn.onclick = () => {
+        setLang(btn.dataset.pickLang);
+        render();
+      };
+    });
+    document.getElementById('onb-finish').onclick = () => {
+      localStorage.setItem('prepper_onboarded_v1', '1');
+      state.showOnboarding = false;
+      Usb.requestPersistentStorage();
+      render();
+    };
+    document.getElementById('onb-skip').onclick = () => {
+      localStorage.setItem('prepper_onboarded_v1', '1');
+      state.showOnboarding = false;
+      render();
+    };
+  }
+
+  function bindDynamicEvents() {
+    document.getElementById('top-lang-btn').onclick = () => {
+      state.showOnboarding = true;
+      renderOnboarding();
+    };
+
+    document.getElementById('top-status-pill').onclick = () => switchTab('vault');
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.onclick = () => switchTab(btn.dataset.tab);
+    });
+
+    // Tab 1 bindings
+    document.querySelectorAll('[data-open-guide]').forEach((btn) => {
+      btn.onclick = () => openGuide(btn.dataset.openGuide, 0);
+    });
+    const triageBtn = document.getElementById('btn-open-triage');
+    if (triageBtn) triageBtn.onclick = () => openTriageModal('start');
+
+    const sosBtn = document.getElementById('btn-quick-sos');
+    if (sosBtn) {
+      sosBtn.onclick = () => {
+        state.sosOn = Tools.toggleMorseSos((isOn) => {
+          document.getElementById('strobe-overlay')?.classList.toggle('on', isOn);
+        });
+        render();
+      };
+    }
+
+    const beaconBtn = document.getElementById('btn-quick-beacon');
+    if (beaconBtn) beaconBtn.onclick = toggleBeaconMode;
+
+    const whistleBtn = document.getElementById('btn-quick-whistle');
+    if (whistleBtn) {
+      whistleBtn.onclick = () => {
+        state.whistleOn = Tools.toggleWhistle();
+        render();
+      };
+    }
+
+    const cprBtn = document.getElementById('btn-quick-cpr');
+    if (cprBtn) {
+      cprBtn.onclick = () => {
+        state.cprOn = Tools.toggleCprMetronome((cnt) => {
+          state.cprCount = cnt;
+          const b = document.getElementById('btn-quick-cpr');
+          if (b) b.textContent = `🫀 KPR ${cnt}`;
+        });
+        render();
+      };
+    }
+
+    // Tab 2 bindings
+    document.querySelectorAll('[data-select-poi]').forEach((btn) => {
+      btn.onclick = () => {
+        const poi = Data.pois.find((p) => p.id === btn.dataset.selectPoi);
+        if (poi) {
+          state.targetCoord = { name: poi.name, lat: poi.lat, lon: poi.lon, altM: poi.altM };
+          render();
+        }
+      };
+    });
+
+    const iosBtn = document.getElementById('btn-ios-compass');
+    if (iosBtn) iosBtn.onclick = enableIosSensors;
+
+    const stepBtn = document.getElementById('btn-sim-step');
+    if (stepBtn) stepBtn.onclick = () => { state.stepsWalked += 25; render(); };
+
+    const acousticBtn = document.getElementById('btn-acoustic-tx');
+    if (acousticBtn) {
+      acousticBtn.onclick = () => {
+        acousticBtn.textContent = '🔊 Telsize Çalınıyor...';
+        Tools.playAcousticLocation(state.gps.lat, state.gps.lon, () => {
+          acousticBtn.textContent = '📻 Telsize Ton Çal';
+        });
+      };
+    }
+
+    const decodeBtn = document.getElementById('btn-decode-sms');
+    if (decodeBtn) {
+      decodeBtn.onclick = () => {
+        const val = document.getElementById('input-decode-sms').value;
+        const parsed = Tools.parseCoordString(val);
+        if (!parsed) return alert('Geçerli koordinat bulunamadı. Örn: 40.985, 29.055');
+        state.targetCoord = { name: 'Çözülen SMS Hedefi', lat: parsed.lat, lon: parsed.lon, altM: state.gps.altM };
+        render();
+      };
+    }
+
+    // Tab 3 bindings
+    const exportChirp = document.getElementById('btn-export-chirp');
+    if (exportChirp) exportChirp.onclick = () => Tools.exportChirpCsv(Data.radioStations.repeaters);
+
+    const inAlt = document.getElementById('in-target-alt');
+    if (inAlt) {
+      inAlt.oninput = () => {
+        document.getElementById('horizon-out').textContent = `~${Tools.calcRadioHorizonKm(state.gps.altM, inAlt.value)} km`;
+      };
+    }
+
+    const inFreq = document.getElementById('in-ant-freq');
+    if (inFreq) {
+      inFreq.oninput = () => {
+        const a = Tools.calcAntennaCm(inFreq.value);
+        document.getElementById('ant-out').textContent = `${a.quarterCm} cm`;
+      };
+    }
+
+    const updateCalc = () => {
+      const l = document.getElementById('in-water-l')?.value;
+      const pct = document.getElementById('in-bleach-pct')?.value;
+      const cl = document.getElementById('in-water-cloudy')?.value === '1';
+      const out = document.getElementById('chlorine-result');
+      if (out && l) {
+        const res = Tools.calcChlorine(l, pct, cl);
+        out.innerHTML = `Eklenecek Miktar: <b>${res.drops} Damla</b> (~${res.ml} mL) • Çalkala & 30 dk bekle`;
+      }
+      const rl = document.getElementById('in-rat-liters')?.value;
+      const rp = document.getElementById('in-rat-people')?.value;
+      const rt = document.getElementById('in-rat-temp')?.value;
+      const rout = document.getElementById('ration-result');
+      if (rout && rl) {
+        const rres = Tools.calcRationing(rl, rp, rt);
+        rout.innerHTML = `Yetme Süresi: <b>${rres.totalDays} Gün</b> (Kişi başı min. ${rres.dailyBudgetMl} mL/gün)`;
+      }
+      const fh = document.getElementById('in-fallout-hours')?.value || state.falloutHours;
+      const fout = document.getElementById('fallout-result');
+      if (fout) {
+        const fres = Tools.calcFalloutDecay(fh);
+        fout.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="mono" style="font-size:18px;font-weight:800;color:${fres.statusColor}">%${fres.remainingPct} Radyasyon</span>
+            <span class="badge">${fres.foldReduction}× Azaldı</span>
+          </div>
+          <div style="font-size:12px;font-weight:800;color:${fres.statusColor};margin-top:4px">${fres.statusLabel}</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">${fres.safeExitNote}</div>
+        `;
+      }
+    };
+    ['in-water-l', 'in-bleach-pct', 'in-water-cloudy', 'in-rat-liters', 'in-rat-people', 'in-rat-temp', 'in-fallout-hours'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.oninput = updateCalc;
+    });
+    updateCalc();
+
+    document.querySelectorAll('[data-fallout-h]').forEach((btn) => {
+      btn.onclick = () => {
+        state.falloutHours = Number(btn.dataset.falloutH);
+        render();
+      };
+    });
+    const nucBtn = document.getElementById('btn-open-nuclear-guide');
+    if (nucBtn) nucBtn.onclick = () => openGuide('nuclear_fallout', 0);
+
+    const chBtn = document.getElementById('btn-chlorine-timer');
+    if (chBtn) {
+      chBtn.onclick = () => {
+        if (chlorineInterval) {
+          clearInterval(chlorineInterval);
+          chlorineInterval = null;
+          state.chlorineTimerSec = 0;
+          render();
+          return;
+        }
+        state.chlorineTimerSec = 1800;
+        chlorineInterval = setInterval(() => {
+          state.chlorineTimerSec -= 1;
+          if (state.chlorineTimerSec <= 0) {
+            clearInterval(chlorineInterval);
+            chlorineInterval = null;
+            Tools.playTone(1200, 600, 'sine', 0.5);
+            alert('30 dakikalık su dezenfeksiyon süresi doldu! Su içilmeye hazır.');
+          }
+          const b = document.getElementById('btn-chlorine-timer');
+          if (b && state.chlorineTimerSec > 0) {
+            b.textContent = `⏳ Bekleme: ${Math.floor(state.chlorineTimerSec / 60)}:${String(state.chlorineTimerSec % 60).padStart(2, '0')}`;
+          }
+        }, 1000);
+        render();
+      };
+    }
+
+    const rubBtn = document.getElementById('btn-rubble-audio');
+    if (rubBtn) {
+      rubBtn.onclick = async () => {
+        if (state.rubbleAudioOn) {
+          Tools.stopRubbleAudioFilter();
+          state.rubbleAudioOn = false;
+          render();
+        } else {
+          try {
+            await Tools.startRubbleAudioFilter(2.2);
+            state.rubbleAudioOn = true;
+            render();
+          } catch (err) {
+            alert('Mikrofon izni verilmedi veya cihaz desteklemiyor: ' + err.message);
+          }
+        }
+      };
+    }
+
+    const qBtn = document.getElementById('btn-quake-alarm');
+    if (qBtn) {
+      qBtn.onclick = () => {
+        if (state.quakeAlarmOn) {
+          window.removeEventListener('devicemotion', motionHandler);
+          state.quakeAlarmOn = false;
+          render();
+          return;
+        }
+        motionHandler = (ev) => {
+          const a = ev.acceleration || ev.accelerationIncludingGravity;
+          if (!a) return;
+          const mag = Math.abs(a.x || 0) + Math.abs(a.y || 0);
+          if (mag > 4.5 && !state.quakeTriggered) {
+            state.quakeTriggered = true;
+            Tools.playTone(2600, 1200, 'square', 0.6);
+            setTimeout(() => { state.quakeTriggered = false; }, 3000);
+          }
+        };
+        window.addEventListener('devicemotion', motionHandler);
+        state.quakeAlarmOn = true;
+        render();
+      };
+    }
+
+    const bBtn = document.getElementById('btn-open-breath');
+    if (bBtn) bBtn.onclick = openBreathModal;
+
+    const bbBtn = document.getElementById('btn-add-blackbox');
+    if (bbBtn) {
+      bbBtn.onclick = () => {
+        const note = document.getElementById('in-blackbox-note').value.trim();
+        if (!note) return;
+        state.blackbox.unshift({
+          time: new Date().toLocaleTimeString('tr-TR'),
+          mgrs: Tools.toMGRS(state.gps.lat, state.gps.lon),
+          note
+        });
+        localStorage.setItem('prepper_blackbox_v1', JSON.stringify(state.blackbox));
+        render();
+      };
+    }
+
+    // Tab 4 bindings
+    document.querySelectorAll('[data-vault-sub]').forEach((btn) => {
+      btn.onclick = () => { state.vaultSubTab = btn.dataset.vaultSub; render(); };
+    });
+    const wikiSearch = document.getElementById('in-wiki-search');
+    if (wikiSearch) {
+      wikiSearch.oninput = () => {
+        state.wikiQuery = wikiSearch.value;
+        render();
+        const nextInput = document.getElementById('in-wiki-search');
+        if (nextInput) {
+          nextInput.focus();
+          nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length);
+        }
+      };
+    }
+    document.querySelectorAll('[data-open-wiki]').forEach((btn) => {
+      btn.onclick = () => openWikiArticleModal(btn.dataset.openWiki);
+    });
+    const goWikiPacks = document.getElementById('btn-go-wiki-packs');
+    if (goWikiPacks) {
+      goWikiPacks.onclick = () => {
+        state.vaultSubTab = 'packs';
+        state.packFilterLayer = 'content';
+        render();
+      };
+    }
+    const zimInput = document.getElementById('in-wiki-zim');
+    if (zimInput) {
+      zimInput.onchange = () => {
+        Usb.mountUsbFilesFallback(zimInput.files);
+        render();
+      };
+    }
+    document.querySelectorAll('[data-verify-zim]').forEach((btn) => {
+      btn.onclick = async () => {
+        const usbStatus = Usb.getMountedStatus();
+        const idx = usbStatus.files.findIndex((f) => f.name === btn.dataset.verifyZim);
+        if (idx >= 0) {
+          const res = await Usb.readSlicePreview(idx);
+          if (res) alert(`${res.name} (${res.sizeMB} MB)\nBaşlık: ${res.headerHex}\n${res.note}`);
+        }
+      };
+    });
+    document.querySelectorAll('[data-pack-layer]').forEach((btn) => {
+      btn.onclick = () => { state.packFilterLayer = btn.dataset.packLayer; render(); };
+    });
+    document.querySelectorAll('[data-pack-lang]').forEach((btn) => {
+      btn.onclick = () => { state.packLangFilter = btn.dataset.packLang; render(); };
+    });
+    document.querySelectorAll('[data-install-pack]').forEach((btn) => {
+      btn.onclick = async () => {
+        const pack = state.catalog.packs.find((p) => p.id === btn.dataset.installPack);
+        if (!pack) return;
+        if (pack.sizeBytes > 25 * 1024 * 1024 && !confirm(`${(pack.sizeBytes / (1024 * 1024)).toFixed(0)} MB boyutunda paket indirilecek. Wi-Fi üzerinde devam edilsin mi?`)) return;
+        state.installedPacks = await Usb.installPack(pack);
+        render();
+        updateStorageReadout();
+      };
+    });
+    document.querySelectorAll('[data-remove-pack]').forEach((btn) => {
+      btn.onclick = async () => {
+        state.installedPacks = await Usb.removePack(btn.dataset.removePack);
+        render();
+        updateStorageReadout();
+      };
+    });
+
+    const usbDirBtn = document.getElementById('btn-mount-usb-dir');
+    if (usbDirBtn) {
+      usbDirBtn.onclick = async () => {
+        try {
+          await Usb.mountUsbDirectory();
+          render();
+        } catch (err) {
+          alert('Bu tarayıcıda doğrudan klasör seçici kapalı; yanındaki "USB Dosya Seç" butonunu kullanın.');
+        }
+      };
+    }
+    const usbFileIn = document.getElementById('in-usb-files');
+    if (usbFileIn) {
+      usbFileIn.onchange = () => {
+        Usb.mountUsbFilesFallback(usbFileIn.files);
+        render();
+      };
+    }
+    document.querySelectorAll('[data-read-usb]').forEach((btn) => {
+      btn.onclick = async () => {
+        const res = await Usb.readSlicePreview(Number(btn.dataset.readUsb));
+        if (res) alert(`${res.name} (${res.sizeMB} MB)\nBaşlık: ${res.headerHex}\n${res.note}`);
+      };
+    });
+    const dlUsbBtn = document.getElementById('btn-dl-usb-manifest');
+    if (dlUsbBtn) dlUsbBtn.onclick = () => Usb.downloadUsbManifest();
+
+    const genIceBtn = document.getElementById('btn-gen-ice');
+    if (genIceBtn) {
+      genIceBtn.onclick = () => {
+        state.iceData = {
+          name: document.getElementById('ice-name').value.trim(),
+          blood: document.getElementById('ice-blood').value.trim(),
+          allergy: document.getElementById('ice-allergy').value.trim(),
+          meds: document.getElementById('ice-meds').value.trim(),
+          contact: document.getElementById('ice-contact').value.trim()
+        };
+        localStorage.setItem('prepper_ice_v1', JSON.stringify(state.iceData));
+        Tools.generateIceWallpaper(state.iceData);
+        render();
+      };
+    }
+
+    updateStorageReadout();
+  }
+
+  return { init, switchTab };
+})();
+
+document.addEventListener('DOMContentLoaded', () => window.PrepperApp.init());

@@ -1,0 +1,21 @@
+{
+  "name": "Prepper Disk — Çevrimdışı Afet Kütüphanesi",
+  "short_name": "PrepperDisk",
+  "description": "İnternet ve şebeke çöktüğünde Android ve iOS cihazlarda %100 çevrimdışı çalışan hayatta kalma, ilk yardım, GPS/MGRS, telsiz ve modüler harita kütüphanesi.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "tr",
+  "categories": ["utilities", "medical", "navigation"],
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

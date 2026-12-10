@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-10T12:00:00Z",
+  "core": {
+    "id": "core-app",
+    "version": "1.0.0",
+    "sizeBytes": 4194304,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "supportedLanguages": [
+    { "code": "tr", "label": "Türkçe", "dir": "ltr", "status": "Tam Aktif" },
+    { "code": "en", "label": "English", "dir": "ltr", "status": "Core UI + Packs" },
+    { "code": "de", "label": "Deutsch", "dir": "ltr", "status": "Core UI + Packs" },
+    { "code": "ar", "label": "العربية", "dir": "rtl", "status": "Core UI + RTL" },
+    { "code": "es", "label": "Español", "dir": "ltr", "status": "Core UI + Packs" }
+  ],
+  "categories": [
+    { "id": "content/medical", "title": "Sağlık ve Saha Tıbbı", "layer": "content" },
+    { "id": "content/survival", "title": "Hayatta Kalma, Su ve Barınma", "layer": "content" },
+    { "id": "content/radio-freq", "title": "Bölgesel Radyo ve Telsiz Röleleri", "layer": "content" },
+    { "id": "content/wikipedia", "title": "Çok Dilli Wikipedia Seçkileri", "layer": "content" },
+    { "id": "content/manuals-pdf", "title": "Resmi El Kitapları (PDF)", "layer": "content" },
+    { "id": "maps/tr", "title": "Modüler Harita & POI Paketleri", "layer": "map" }
+  ],
+  "packs": [
+    {
+      "id": "medical-trauma",
+      "title": "İleri Travma, Crush ve Saha Müdahalesi",
+      "layer": "content",
+      "parentId": "content/medical",
+      "lang": "tr",
+      "detailLevel": "lite",
+      "version": "1.0.2",
+      "sizeBytes": 2097152,
+      "sha256": "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/medical/medical-trauma-v1.0.2.json", "type": "application/json" }
+      ]
+    },
+    {
+      "id": "survival-urban-quake",
+      "title": "Deprem Enkaz, Gaz/CO Güvenliği & Şehirde Barınma",
+      "layer": "content",
+      "parentId": "content/survival",
+      "lang": "tr",
+      "detailLevel": "lite",
+      "version": "1.1.0",
+      "sizeBytes": 3145728,
+      "sha256": "b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef01",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/survival/urban-quake-v1.1.0.json", "type": "application/json" }
+      ]
+    },
+    {
+      "id": "radio-country-tr",
+      "title": "Türkiye Acil FM/AM Radyo ve 81 İl TRAC Röleleri",
+      "layer": "content",
+      "parentId": "content/radio-freq",
+      "regionCode": "TR",
+      "lang": "tr",
+      "detailLevel": "lite",
+      "version": "2026.12",
+      "sizeBytes": 1048576,
+      "sha256": "556677889900aabbccddeeff11223344123456789abcdef0123456789abcdef7",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/radio-freq/tr-broadcast-fm-am-2026.12.json", "type": "application/json" },
+        { "url": "./packs/content/radio-freq/tr-repeaters-trac-2026.12.json", "type": "application/json" }
+      ]
+    },
+    {
+      "id": "radio-global-sw-maritime",
+      "title": "Küresel Kısa Dalga (SW), Deniz, Havacılık & IARU Bantları",
+      "layer": "content",
+      "parentId": "content/radio-freq",
+      "regionCode": "GLOBAL",
+      "lang": "multi",
+      "detailLevel": "lite",
+      "version": "2026.12",
+      "sizeBytes": 1572864,
+      "sha256": "4433221100ffeeddccbbaa9988776655123456789abcdef0123456789abcdef6",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/radio-freq/global-sw-maritime-2026.12.json", "type": "application/json" }
+      ]
+    },
+    {
+      "id": "wiki-tr-medicine-nopic",
+      "title": "Türkçe Vikipedi — Tıp ve İlk Yardım Seçkisi (Resimsiz)",
+      "layer": "content",
+      "parentId": "content/wikipedia",
+      "lang": "tr",
+      "detailLevel": "lite",
+      "version": "2026.12",
+      "sizeBytes": 125829120,
+      "sha256": "7766554433221100ffeeddccbbaa9988123456789abcdef0123456789abcdef5",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/wikipedia/tr/wiki-tr-medicine-nopic-2026.12.zim", "type": "application/octet-stream" }
+      ]
+    },
+    {
+      "id": "wiki-en-medicine-nopic",
+      "title": "English Wikipedia — Medicine & Emergency Selection (Nopic)",
+      "layer": "content",
+      "parentId": "content/wikipedia",
+      "lang": "en",
+      "detailLevel": "lite",
+      "version": "2026.12",
+      "sizeBytes": 188743680,
+      "sha256": "8877665544332211ffeeddccbbaa9988123456789abcdef0123456789abcdef8",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/wikipedia/en/wiki-en-medicine-nopic-2026.12.zim", "type": "application/octet-stream" }
+      ]
+    },
+    {
+      "id": "pdf-afad-aile",
+      "title": "AFAD Aile Afet Planı & Kızılay İlk Yardım PDF Paketi",
+      "layer": "content",
+      "parentId": "content/manuals-pdf",
+      "lang": "tr",
+      "detailLevel": "rich",
+      "version": "2026.12",
+      "sizeBytes": 31457280,
+      "sha256": "9900aabbccddeeff1122334455667788123456789abcdef0123456789abcdef9",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/manuals-pdf/afad-aile-2026.12.pdf", "type": "application/pdf" }
+      ]
+    },
+    {
+      "id": "tr-34-istanbul-poi",
+      "title": "İstanbul — Toplanma Alanları, Hastane & Su Kaynakları (POI)",
+      "layer": "map",
+      "parentId": "maps/tr",
+      "regionCode": "TR-34",
+      "mapTier": "city",
+      "detailLevel": "poi-only",
+      "version": "2026.12",
+      "sizeBytes": 2621440,
+      "sha256": "11223344556677889900aabbccddeeff123456789abcdef0123456789abcdef3",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/maps/tr/34-istanbul-poi-2026.12.geojson", "type": "application/geo+json" }
+      ]
+    },
+    {
+      "id": "tr-34-istanbul-vector",
+      "title": "İstanbul — Tam Vektör Sokak Haritası (.pmtiles)",
+      "layer": "map",
+      "parentId": "maps/tr",
+      "regionCode": "TR-34",
+      "mapTier": "city",
+      "detailLevel": "vector-base",
+      "version": "2026.12",
+      "sizeBytes": 57671680,
+      "sha256": "abcdef0123456789fedcba9876543210123456789abcdef0123456789abcdef4",
+      "dependencies": ["tr-34-istanbul-poi"],
+      "assets": [
+        { "url": "./packs/maps/tr/34-istanbul-vector-2026.12.pmtiles", "type": "application/octet-stream" }
+      ]
+    },
+    {
+      "id": "marmara-topo",
+      "title": "Marmara Bölgesi — Eşyükselti & Kabartma Topoğrafya",
+      "layer": "map",
+      "parentId": "maps/tr",
+      "regionCode": "TR-MARMARA",
+      "mapTier": "region",
+      "detailLevel": "topo-terrain",
+      "version": "2026.12",
+      "sizeBytes": 83886080,
+      "sha256": "99887766554433221100ffeeddccbbaa123456789abcdef0123456789abcdef2",
+      "dependencies": ["tr-34-istanbul-poi"],
+      "assets": [
+        { "url": "./packs/maps/tr/marmara-topo-2026.12.pmtiles", "type": "application/octet-stream" }
+      ]
+    }
+  ]
+}
