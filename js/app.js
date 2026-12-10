@@ -40,6 +40,9 @@ window.PrepperApp = (() => {
     breathActive: false,
     chlorineTimerSec: 0,
     stepsWalked: 0,
+    activeMapPackId: localStorage.getItem('prepper_active_map_v1') || null,
+    packNotice: '',
+    afadChecklistDone: JSON.parse(localStorage.getItem('prepper_afad_chk_v1') || '{}'),
     blackbox: JSON.parse(localStorage.getItem('prepper_blackbox_v1') || '[]'),
     iceData: JSON.parse(localStorage.getItem('prepper_ice_v1') || '{"name":"","blood":"A Rh+","allergy":"Yok","meds":"","contact":""}'),
     showOnboarding: !localStorage.getItem('prepper_onboarded_v1')
@@ -49,6 +52,7 @@ window.PrepperApp = (() => {
   let breathInterval = null;
   let chlorineInterval = null;
   let motionHandler = null;
+  let swReloaded = false;
 
   async function init() {
     registerSW();
@@ -60,6 +64,12 @@ window.PrepperApp = (() => {
 
   function registerSW() {
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!swReloaded) {
+          swReloaded = true;
+          window.location.reload();
+        }
+      });
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   }
@@ -245,8 +255,44 @@ window.PrepperApp = (() => {
       `;
     }).join('');
 
+    const activeMapPack = state.activeMapPackId && Data.packContents[state.activeMapPackId];
+    const radarDots = Data.pois.map((p) => {
+      const dk = Tools.haversineKm(state.gps.lat, state.gps.lon, p.lat, p.lon);
+      if (dk > 5) return '';
+      const br = (Tools.bearingDeg(state.gps.lat, state.gps.lon, p.lat, p.lon) * Math.PI) / 180;
+      const distR = Math.min(72, Math.max(16, (dk / 3) * 72));
+      const x = Math.round(110 + distR * Math.sin(br));
+      const y = Math.round(90 - distR * Math.cos(br));
+      const col = p.type === 'Sağlık' ? '#FF3B30' : p.type.includes('Su') ? '#00D1FF' : '#30D158';
+      const isSel = state.targetCoord.name === p.name;
+      return `<g data-select-poi="${p.id}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${isSel ? 8 : 6}" fill="${col}" stroke="#FFFFFF" stroke-width="${isSel ? 2 : 1}"/><text x="${x + 9}" y="${y + 3}" fill="#FFFFFF" font-size="9" font-family="sans-serif">${p.name.split(' ')[0]}</text></g>`;
+    }).join('');
+    const isTopo = state.activeMapPackId === 'marmara-topo' || Boolean(state.installedPacks['marmara-topo']);
+
     return `
       <div class="section-label">${t('secMapTelemetry')}</div>
+      <div class="card">
+        <div class="card-title-row">
+          <span class="card-title">🗺️ Çevrimdışı Taktik Harita & Radar</span>
+          <span class="badge ${activeMapPack ? 'green' : 'cyan'}">${activeMapPack ? activeMapPack.layerLabel.split(' ')[0] + ' AKTİF' : 'POI RADAR'}</span>
+        </div>
+        ${activeMapPack ? `<div style="font-size:12px;color:var(--green)">✅ ${activeMapPack.layerLabel}</div>` : ''}
+        <svg viewBox="0 0 220 180" width="100%" height="180" style="background:#0B0C0F;border:1px solid #262932;border-radius:10px">
+          ${isTopo ? '<ellipse cx="110" cy="90" rx="95" ry="62" fill="none" stroke="#FF9500" stroke-opacity="0.25" stroke-dasharray="4 3"/><ellipse cx="110" cy="90" rx="68" ry="44" fill="none" stroke="#FF9500" stroke-opacity="0.25" stroke-dasharray="4 3"/>' : ''}
+          <circle cx="110" cy="90" r="24" fill="none" stroke="#262932"/>
+          <circle cx="110" cy="90" r="48" fill="none" stroke="#262932"/>
+          <circle cx="110" cy="90" r="72" fill="none" stroke="#262932"/>
+          <line x1="110" y1="10" x2="110" y2="170" stroke="#1E2128"/>
+          <line x1="20" y1="90" x2="200" y2="90" stroke="#1E2128"/>
+          <text x="106" y="18" fill="#9E9EA7" font-size="9" font-family="monospace">K</text>
+          <text x="114" y="46" fill="#9E9EA7" font-size="8" font-family="monospace">1km</text>
+          <text x="114" y="22" fill="#9E9EA7" font-size="8" font-family="monospace">3km</text>
+          <circle cx="110" cy="90" r="5" fill="#00D1FF"/>
+          ${radarDots}
+        </svg>
+        <div style="font-size:11px;color:var(--text-secondary)">🟢 Toplanma • 🔴 Sağlık • 🔵 Su (Noktaya dokunarak yönelin)</div>
+      </div>
+
       <div class="card">
         <div class="card-title-row">
           <span class="card-title">🛰️ ${state.gps.source}</span>
@@ -516,16 +562,18 @@ window.PrepperApp = (() => {
         const isInst = Boolean(state.installedPacks[p.id]);
         const mb = (p.sizeBytes / (1024 * 1024)).toFixed(1);
         return `
-          <div class="stat-box">
+          <div class="stat-box" ${isInst ? `data-open-pack="${p.id}" style="cursor:pointer;border-color:rgba(48,209,88,0.55)"` : ''}>
             <div class="card-title-row">
-              <b style="font-size:14px">${p.title}</b>
+              <b style="font-size:14px;color:${isInst ? '#FFFFFF' : '#E2E4EC'}">${isInst ? '✅ ' : ''}${p.title}</b>
               <span class="badge ${isInst ? 'green' : 'cyan'}">${mb} MB</span>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px">
               <span class="mono" style="font-size:11px;color:var(--text-secondary)">${p.detailLevel || p.layer} • ${p.lang || 'GLOBAL'} • v${p.version}</span>
-              ${isInst
-                ? `<button class="pill-btn" data-remove-pack="${p.id}" style="color:var(--red)">🗑️ Sil</button>`
-                : `<button class="pill-btn status-ok" data-install-pack="${p.id}">⬇️ İndir</button>`}
+              <div style="display:flex;gap:6px;align-items:center">
+                ${isInst
+                  ? `<button class="pill-btn status-ok" data-open-pack="${p.id}">📂 Aç</button><button class="pill-btn" data-remove-pack="${p.id}" style="color:var(--red)">🗑️ Sil</button>`
+                  : `<button class="pill-btn status-ok" data-install-pack="${p.id}">⬇️ İndir</button>`}
+              </div>
             </div>
           </div>
         `;
@@ -533,6 +581,7 @@ window.PrepperApp = (() => {
 
       return `
         ${subTabsHtml}
+        ${state.packNotice ? `<div class="warn-banner" style="border-color:var(--green);background:rgba(48,209,88,0.14);color:#D6FFE0">${state.packNotice}</div>` : ''}
         <div class="card">
           <div class="card-title-row">
             <span class="card-title">🛡️ Afet Öncesi Hazırlık Skoru</span>
@@ -691,6 +740,126 @@ window.PrepperApp = (() => {
     document.getElementById('m-close').onclick = closeModal;
     document.querySelectorAll('[data-wiki-rel]').forEach((b) => {
       b.onclick = () => openWikiArticleModal(b.dataset.wikiRel);
+    });
+  }
+
+  function openInstalledPack(packId) {
+    const content = (Data.packContents && Data.packContents[packId]) || null;
+    if (!content) {
+      alert('Bu paket çevrimdışı önbelleğe alındı.');
+      return;
+    }
+    if (content.kind === 'wiki') {
+      state.vaultSubTab = 'wiki';
+      state.wikiQuery = '';
+      if (content.lang) setLang(content.lang);
+      state.packNotice = `✅ ${content.title} açıldı.`;
+      render();
+      return;
+    }
+    if (content.kind === 'map_pack') {
+      state.activeMapPackId = packId;
+      localStorage.setItem('prepper_active_map_v1', packId);
+      switchTab('map');
+      return;
+    }
+    if (content.kind === 'radio_tr') {
+      openModal(`
+        <div class="card-title-row">
+          <button class="pill-btn" id="m-close">✕ Kapat</button>
+          <button class="pill-btn status-ok" id="m-chirp-dl">⬇️ CHIRP .CSV</button>
+        </div>
+        <div style="font-size:18px;font-weight:800">${content.title}</div>
+        <div class="section-label">TRAC VHF / UHF RÖLELERİ (${Data.radioStations.repeaters.length} İSTASYON)</div>
+        ${Data.radioStations.repeaters.map((r) => `
+          <div class="stat-box">
+            <div class="card-title-row"><b>${r.call} • ${r.city}</b><span class="badge cyan mono">${r.rxMhz.toFixed(3)} MHz</span></div>
+            <div class="mono" style="font-size:11px;color:var(--green)">TX: ${r.txMhz.toFixed(3)} • Shift: ${r.offset} • Ton: ${r.tone} Hz • Rakım: ${r.altM}m</div>
+          </div>
+        `).join('')}
+        <div class="section-label">RESMİ ACİL FM / AM / SW YAYINLARI</div>
+        ${Data.radioStations.broadcasts.map((b) => `
+          <div class="stat-box">
+            <div class="card-title-row"><b>${b.name}</b><span class="badge orange mono">${b.freq}</span></div>
+            <div style="font-size:12px;color:var(--text-secondary)">${b.band} • ${b.role}</div>
+          </div>
+        `).join('')}
+      `);
+      document.getElementById('m-close').onclick = closeModal;
+      document.getElementById('m-chirp-dl').onclick = () => Tools.exportChirpCsv(Data.radioStations.repeaters);
+      return;
+    }
+    if (content.kind === 'radio_global') {
+      openModal(`
+        <div class="card-title-row">
+          <button class="pill-btn" id="m-close">✕ Kapat</button>
+          <span class="badge cyan">GLOBAL • OFFLINE</span>
+        </div>
+        <div style="font-size:18px;font-weight:800">${content.title}</div>
+        ${Data.radioStations.universal.map((u) => `
+          <div class="stat-box">
+            <div class="card-title-row"><b>${u.band} (${u.ch})</b><span class="badge orange mono">${u.freq}</span></div>
+            <div style="font-size:12px;color:var(--text-secondary)">${u.region} • ${u.role}</div>
+          </div>
+        `).join('')}
+      `);
+      document.getElementById('m-close').onclick = closeModal;
+      return;
+    }
+    if (content.kind === 'afad_checklist') {
+      const renderChecklist = () => {
+        const items = Data.afadBagChecklist || [];
+        const doneCount = items.filter((_, i) => state.afadChecklistDone[i]).length;
+        openModal(`
+          <div class="card-title-row">
+            <button class="pill-btn" id="m-close">✕ Kapat</button>
+            <span class="badge green mono">${doneCount}/${items.length} HAZIR</span>
+          </div>
+          <div style="font-size:18px;font-weight:800">${content.title}</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${Math.round((doneCount / items.length) * 100)}%"></div></div>
+          ${items.map((txt, idx) => `
+            <label class="stat-box" style="display:flex;align-items:center;gap:10px;cursor:pointer">
+              <input type="checkbox" data-afad-check="${idx}" ${state.afadChecklistDone[idx] ? 'checked' : ''} style="width:20px;height:20px;accent-color:#30D158">
+              <span style="font-size:13px;${state.afadChecklistDone[idx] ? 'text-decoration:line-through;color:var(--text-secondary)' : ''}">${txt}</span>
+            </label>
+          `).join('')}
+        `);
+        document.getElementById('m-close').onclick = closeModal;
+        document.querySelectorAll('[data-afad-check]').forEach((chk) => {
+          chk.onchange = () => {
+            state.afadChecklistDone[chk.dataset.afadCheck] = chk.checked;
+            localStorage.setItem('prepper_afad_chk_v1', JSON.stringify(state.afadChecklistDone));
+            renderChecklist();
+          };
+        });
+      };
+      renderChecklist();
+      return;
+    }
+    // manual pack
+    openModal(`
+      <div class="card-title-row">
+        <button class="pill-btn" id="m-close">✕ Kapat</button>
+        <span class="badge green">${content.badge || 'ÇEVRİMDIŞI PAKET'}</span>
+      </div>
+      <div style="font-size:18px;font-weight:800">${content.title}</div>
+      <div class="stat-box" style="font-size:13px;color:var(--cyan)">${content.summary}</div>
+      ${content.sections.map((s) => `
+        <div class="card" style="padding:12px">
+          <div style="font-size:15px;font-weight:800">${s.heading}</div>
+          <div style="font-size:13px;color:#E2E4EC;line-height:1.5">${s.text}</div>
+        </div>
+      `).join('')}
+      ${(content.quickLinks || []).map((q) => `
+        <button class="action-btn cyan" data-pack-link-type="${q.type}" data-pack-link-id="${q.id}">${q.label}</button>
+      `).join('')}
+    `);
+    document.getElementById('m-close').onclick = closeModal;
+    document.querySelectorAll('[data-pack-link-type]').forEach((b) => {
+      b.onclick = () => {
+        if (b.dataset.packLinkType === 'guide') openGuide(b.dataset.packLinkId, 0);
+        else { closeModal(); switchTab(b.dataset.packLinkId); }
+      };
     });
   }
 
@@ -1152,13 +1321,26 @@ window.PrepperApp = (() => {
         if (!pack) return;
         if (pack.sizeBytes > 25 * 1024 * 1024 && !confirm(`${(pack.sizeBytes / (1024 * 1024)).toFixed(0)} MB boyutunda paket indirilecek. Wi-Fi üzerinde devam edilsin mi?`)) return;
         state.installedPacks = await Usb.installPack(pack);
+        state.packNotice = `✅ "${pack.title}" indirildi! Açmak için kartın üzerine veya "📂 Aç" butonuna dokunun.`;
         render();
         updateStorageReadout();
       };
     });
+    document.querySelectorAll('[data-open-pack]').forEach((el) => {
+      el.onclick = (ev) => {
+        if (ev.target && ev.target.closest && ev.target.closest('[data-remove-pack]')) return;
+        openInstalledPack(el.dataset.openPack);
+      };
+    });
     document.querySelectorAll('[data-remove-pack]').forEach((btn) => {
-      btn.onclick = async () => {
+      btn.onclick = async (ev) => {
+        ev.stopPropagation();
         state.installedPacks = await Usb.removePack(btn.dataset.removePack);
+        if (state.activeMapPackId === btn.dataset.removePack) {
+          state.activeMapPackId = null;
+          localStorage.removeItem('prepper_active_map_v1');
+        }
+        state.packNotice = '';
         render();
         updateStorageReadout();
       };

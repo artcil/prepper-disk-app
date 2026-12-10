@@ -415,6 +415,80 @@ window.PrepperCoreData = {
           text: 'For every 7-fold increase in time after detonation, fallout radiation drops by a factor of 10 (1h = 100%, 7h = 10%, 49h = 1%, 14 days = 0.1%).'
         }
       ]
+    },
+    {
+      id: 'antibiyotik-ve-enfeksiyon',
+      lang: 'tr',
+      title: 'Afet Sahasında Yara Enfeksiyonu ve Temiz Pansuman',
+      category: 'Acil Tıp (Seçki)',
+      packId: 'wiki-tr-medicine-nopic',
+      summary: 'Enkaz sıyrıklarında tetanos, sepsis ve yara temizliği için temel saha antiseptik ilkeleri.',
+      sections: [
+        {
+          heading: 'Yara Yıkama (İrrigasyon)',
+          text: 'Enfeksiyonu önlemenin en etkili yolu yarayı temiz/kaynamış ılık suyla bolca yıkamaktır. Yaranın içine alkol veya tentürdiyot dökmek sağlam dokuyu yakar; antiseptik sadece yara kenarındaki sağlam deriye sürülmelidir.'
+        },
+        {
+          heading: 'Sepsis Kırmızı Bayrakları',
+          text: 'Yara çevresinde yayılan kızarıklık, ateş, kötü kokulu akıntı veya titreme varsa enfeksiyon kana karışıyor olabilir; acil tıbbi destek gerektirir.'
+        }
+      ]
+    },
+    {
+      id: 'yanik-dereceleri',
+      lang: 'tr',
+      title: 'Yanık Dereceleri ve Dokuzlar Kuralı (% Yanık Alanı)',
+      category: 'Acil Tıp (Seçki)',
+      packId: 'wiki-tr-medicine-nopic',
+      summary: '1., 2. ve 3. derece yanıkların ayrımı, soğutma süresi ve kesinlikle sürülmemesi gereken maddeler.',
+      sections: [
+        {
+          heading: 'İlk 20 Dakika Kuralı',
+          text: 'Yanık bölgeyi buz yerine serin (15–20 °C) akan su altında 15–20 dakika soğutun. Diş macunu, yoğurt, salça veya yağ ASLA sürmeyin; su kabarcıklarını patlatmayın ve yapışmış kıyafeti çekerek sökmeyin.'
+        }
+      ]
+    },
+    {
+      id: 'hipotermi-ve-donma',
+      lang: 'tr',
+      title: 'Hipotermi Evreleri ve Soğukta Hayatta Kalma',
+      category: 'Acil Tıp (Seçki)',
+      packId: 'wiki-tr-medicine-nopic',
+      summary: 'Vücut çekirdek sıcaklığı 35°C altına indiğinde gelişen bulgular ve güvenli yeniden ısıtma.',
+      sections: [
+        {
+          heading: 'Afterdrop Tehlikesi',
+          text: 'Şiddetli hipotermide kol ve bacakları hızla ovmak veya sıcak suya sokmak soğuk kanı kalbe döndürerek ritim bozukluğuna yol açar. Göğüs, boyun ve kasık bölgesi yavaşça ısıtılmalıdır.'
+        }
+      ]
+    },
+    {
+      id: 'tourniquet-hemorrhage-en',
+      lang: 'en',
+      title: 'Tourniquet Application & Hemorrhagic Shock',
+      category: 'Emergency Medicine',
+      packId: 'wiki-en-medicine-nopic',
+      summary: 'Direct pressure, windlass tourniquet placement 5–7 cm above limb wound, and 2-hour safety window.',
+      sections: [
+        {
+          heading: 'Core Steps',
+          text: 'Apply firm direct pressure first. If life-threatening limb bleeding continues, place a 4+ cm wide tourniquet 5–7 cm above the wound (never on a joint), tighten until bleeding stops, and write the exact time on the patient.'
+        }
+      ]
+    },
+    {
+      id: 'water-disinfection-en',
+      lang: 'en',
+      title: 'Emergency Water Disinfection (Boiling, Chlorine, SODIS)',
+      category: 'Public Health',
+      packId: 'wiki-en-medicine-nopic',
+      summary: 'How to make contaminated water safe to drink during grid failures.',
+      sections: [
+        {
+          heading: 'Standard Field Methods',
+          text: 'Bring filtered water to a rolling boil for 1 full minute (3 minutes above 2000 m). If fuel is unavailable, add unscented 5% sodium hypochlorite bleach (~2 drops per liter for clear water) and wait 30 minutes.'
+        }
+      ]
     }
   ],
 
@@ -441,14 +515,121 @@ window.PrepperCoreData = {
       { call: 'YM2KTR', city: 'Ankara (Elmadağ)', rxMhz: 145.775, txMhz: 145.175, offset: '-0.600', tone: 88.5, mode: 'FM', lat: 39.8165, lon: 32.9890, altM: 1855 },
       { call: 'YM3KTR', city: 'İzmir (Yamanlar)', rxMhz: 145.675, txMhz: 145.075, offset: '-0.600', tone: 88.5, mode: 'FM', lat: 38.5180, lon: 27.1630, altM: 1070 },
       { call: 'YM1KBR', city: 'Bursa (Uludağ)', rxMhz: 145.725, txMhz: 145.125, offset: '-0.600', tone: 88.5, mode: 'FM', lat: 40.1050, lon: 29.1330, altM: 1820 },
-      { call: 'YM4KTR', city: 'Antalya (Tünektepe)', rxMhz: 145.650, txMhz: 145.050, offset: '-0.600', tone: 88.5, mode: 'FM', lat: 36.8260, lon: 30.5920, altM: 618 }
+      { call: 'YM4KTR', city: 'Antalya (Tünektepe)', rxMhz: 145.650, txMhz: 145.050, offset: '-0.600', tone: 88.5, mode: 'FM', lat: 36.8260, lon: 30.5920, altM: 618 },
+      { call: 'YM1KKC', city: 'Kocaeli (Kartepe)', rxMhz: 145.625, txMhz: 145.025, offset: '-0.600', tone: 88.5, mode: 'FM', lat: 40.6550, lon: 30.1060, altM: 1601 },
+      { call: 'YM5KAD', city: 'Adana (Karaisalı)', rxMhz: 145.700, txMhz: 145.100, offset: '-0.600', tone: 88.5, mode: 'FM', lat: 37.2600, lon: 35.0600, altM: 940 },
+      { call: 'YM8KGZ', city: 'Gaziantep (Sofdağı)', rxMhz: 145.650, txMhz: 145.050, offset: '-0.600', tone: 88.5, mode: 'FM', lat: 37.1200, lon: 37.1100, altM: 1450 },
+      { call: 'YM7KTR', city: 'Trabzon (Boztepe)', rxMhz: 145.675, txMhz: 145.075, offset: '-0.600', tone: 88.5, mode: 'FM', lat: 40.9960, lon: 39.7260, altM: 250 }
     ],
     broadcasts: [
       { name: 'TRT Radyo 1 (İstanbul/Marmara)', band: 'FM', freq: '95.6 MHz', role: 'Resmi Afet & Acil Durum Yayını', lat: 41.0278, lon: 29.0672 },
       { name: 'TRT Radyo 1 (Ankara)', band: 'FM', freq: '93.3 MHz', role: 'Resmi Afet & Acil Durum Yayını', lat: 39.9208, lon: 32.8541 },
       { name: 'TRT Radyo 1 (İzmir)', band: 'FM', freq: '94.7 MHz', role: 'Resmi Afet & Acil Durum Yayını', lat: 38.4237, lon: 27.1428 },
+      { name: 'TRT Radyo 1 (Adana/Hatay/Çukurova)', band: 'FM', freq: '92.5 MHz', role: 'Resmi Afet & Acil Durum Yayını', lat: 37.0017, lon: 35.3289 },
       { name: 'TRT AM / Uzun Dalga (Çukurova/Polatlı)', band: 'AM/LW', freq: '180 / 630 kHz', role: 'Geniş Kapsamlı Şebekesiz Haber', lat: 39.5840, lon: 32.1470 },
-      { name: 'BBC World Service / Voice of Türkiye (SW)', band: 'SW (Kısa Dalga)', freq: '9.410 / 11.795 MHz', role: 'Küresel Kıtalararası Haber Yayını', lat: 0, lon: 0 }
+      { name: 'BBC World Service / Voice of Türkiye (SW)', band: 'SW (Kısa Dalga)', freq: '9.410 / 11.795 MHz', role: 'Küresel Kıtalararası Haber Yayını', lat: 0, lon: 0 },
+      { name: 'Türk Radyo NAVTEX (İstanbul/Antalya/Samsun)', band: 'MF', freq: '518 kHz', role: 'Denizcilik Meteoroloji & Seyir Uyarıları', lat: 41.01, lon: 28.98 }
     ]
+  },
+
+  afadBagChecklist: [
+    'Kişi başı en az 4 Litre içme suyu (72 saatlik)',
+    'Bozulmayan yüksek kalorili gıda (konserve, hurma, bisküvi) + açacak',
+    'İlk yardım kiti, turnike, sargı bezi ve düzenli kullanılan 7 günlük ilaçlar',
+    'Pilli / dinamolu el feneri + yedek piller ve enkaz düdüğü',
+    'Pilli FM/AM/SW radyo (şebeke çöktüğünde resmi duyurular için)',
+    'Powerbank + şarj kablosu + 1 adet kalem/not defteri',
+    'N95/FFP3 toz maskesi, iş eldiveni, yağmurluk ve acil durum termal battaniye',
+    'Kimlik/tapu/sigorta fotokopileri, bir miktar nakit para ve yedek gözlük',
+    'Islak mendil, çöp poşeti, hijyen malzemeleri ve çok amaçlı çakı',
+    'Bebek/evcil hayvan veya kronik hasta (insülin vb.) özel ihtiyaçları'
+  ],
+
+  packContents: {
+    'medical-trauma': {
+      kind: 'manual',
+      title: '🏥 İleri Travma, Crush & Saha Müdahalesi',
+      badge: 'SAHA TIBBI • ÇEVRİMDIŞI',
+      summary: 'Ağır deprem ve saha yaralanmalarında hastane öncesi hayat kurtaran ileri müdahale protokolleri.',
+      sections: [
+        {
+          heading: '1. Açık Kırık & Atel Sabitleme',
+          text: 'Kemik ucu dışarı çıkmışsa içeri itmeye çalışmayın; üzerini nemli temiz gazlı bezle örtün. Kırığın bir alt ve bir üst eklemini kapsayacak şekilde tahta, karton veya rulo dergi ile sabitleyin (alt kısımda nabız ve parmak rengini kontrol edin).'
+        },
+        {
+          heading: '2. Göğüs Yaralanması (Emici Göğüs Yarası)',
+          text: 'Göğüste nefesle hava emen delici yara varsa plastik/alüminyum poşeti yaranın üzerine koyup yalnızca 3 kenarını bantlayın, 1 kenarını açık bırakın (tek yönlü valf etkisi; içeride basınç birikmesini önler).'
+        },
+        {
+          heading: '3. Geniş Yanık & Sıvı Kaybı',
+          text: 'Avuç içiniz hastanın vücut yüzeyinin ~%1’idir. %15 üzeri yanıklarda bilinç açıksa yudum yudum ORS tuz-şeker sıvısı verin; yanık dokuyu temiz streç film veya ıslak olmayan steril bezle gevşek sarın.'
+        }
+      ],
+      quickLinks: [
+        { type: 'guide', id: 'bleeding', label: '🩸 Turnike Adımlarını Aç' },
+        { type: 'guide', id: 'crush', label: '🧱 Ezilme (Crush) Protokolünü Aç' }
+      ]
+    },
+    'survival-urban-quake': {
+      kind: 'manual',
+      title: '🏚️ Deprem Enkaz, Gaz/CO & Şehirde Barınma',
+      badge: 'DEPREM • BARINMA',
+      summary: 'Büyük deprem sonrası ilk 72 saatte bina tahliyesi, tesisat kapatma ve güvenli barınma kuralları.',
+      sections: [
+        {
+          heading: '1. Tesisat Kapatma Sırası (Gaz • Elektrik • Su)',
+          text: 'Gaz kokusu veya şüpheli sarsıntıda önce bina dışı/sayaç doğal gaz vanasını boruya dik konuma getirerek kapatın; kıvılcım çıkaracak elektrik düğmesi ve zil kullanmayın. Ardından ana şalteri ve su vanasını kapatın.'
+        },
+        {
+          heading: '2. Bina Hasar Hızlı Kontrolü',
+          text: 'Kolon ve kirişlerde çapraz (X şeklinde) derin çatlaklar, dökülmüş beton içinden görünen eğilmiş demir donatılar veya kapı/pencere kasalarının kasılması ağır taşıyıcı hasar işaretidir; binaya kesinlikle geri girmeyin.'
+        },
+        {
+          heading: '3. Kışın Çadır / Araç İçi Isınma Güvenliği',
+          text: 'Çadır veya kapalı araçta asla mangal, kömür veya piknik tüpü yakmayın. Araç motoruyla ısınılıyorsa egzozun açık olduğundan emin olun ve camı 2 cm aralayın.'
+        }
+      ],
+      quickLinks: [
+        { type: 'guide', id: 'co_hypothermia', label: '🔥 CO & Hipotermi Kartını Aç' },
+        { type: 'tab', id: 'map', label: '🗺️ En Yakın Toplanma Alanına Git' }
+      ]
+    },
+    'radio-country-tr': {
+      kind: 'radio_tr',
+      title: '📻 Türkiye Acil FM/AM Radyo & TRAC Röle Paketi'
+    },
+    'radio-global-sw-maritime': {
+      kind: 'radio_global',
+      title: '🌍 Küresel Kısa Dalga (SW), Deniz, Havacılık & IARU'
+    },
+    'wiki-tr-medicine-nopic': {
+      kind: 'wiki',
+      lang: 'tr',
+      title: '📖 Türkçe Vikipedi Tıp & İlk Yardım Seçkisi'
+    },
+    'wiki-en-medicine-nopic': {
+      kind: 'wiki',
+      lang: 'en',
+      title: '📖 English Wikipedia Medicine Selection'
+    },
+    'pdf-afad-aile': {
+      kind: 'afad_checklist',
+      title: '🎒 AFAD Aile Afet Planı & 72 Saat Çanta Listesi'
+    },
+    'tr-34-istanbul-poi': {
+      kind: 'map_pack',
+      layerLabel: 'İstanbul POI (Toplanma, Hastane, Su)',
+      title: '📍 İstanbul Toplanma & Su Noktaları Aktif'
+    },
+    'tr-34-istanbul-vector': {
+      kind: 'map_pack',
+      layerLabel: 'İstanbul Vektör Sokak & Altyapı Katmanı',
+      title: '🗺️ İstanbul Vektör Harita Katmanı Aktif'
+    },
+    'marmara-topo': {
+      kind: 'map_pack',
+      layerLabel: 'Marmara Eşyükselti & Rakım Topoğrafyası',
+      title: '⛰️ Marmara Topoğrafya Katmanı Aktif'
+    }
   }
 };
