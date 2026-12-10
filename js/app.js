@@ -3,6 +3,7 @@ window.PrepperApp = (() => {
   const Data = window.PrepperCoreData;
   const Tools = window.PrepperTools;
   const Usb = window.PrepperUsbStorage;
+  const MapEngine = window.PrepperOfflineMap;
 
   const state = {
     tab: 'emergency',
@@ -25,7 +26,16 @@ window.PrepperApp = (() => {
       source: 'Simülasyon (Kadıköy)'
     },
     headingDeg: 0,
+    compassActive: false,
+    compassSource: 'Sensör Bekleniyor',
+    hasAbsoluteOrientation: false,
     targetCoord: { name: Data.pois[0].name, lat: Data.pois[0].lat, lon: Data.pois[0].lon, altM: Data.pois[0].altM },
+    mapStyle: 'dark',
+    mapZoom: 13,
+    mapCenterLat: 40.99281,
+    mapCenterLon: 29.02714,
+    mapCachedCount: 0,
+    mapDownloadText: '',
     whistleOn: false,
     sosOn: false,
     cprOn: false,
@@ -53,6 +63,8 @@ window.PrepperApp = (() => {
   let chlorineInterval = null;
   let motionHandler = null;
   let swReloaded = false;
+  let mapController = null;
+  let orientationBound = false;
 
   async function init() {
     registerSW();
@@ -89,10 +101,41 @@ window.PrepperApp = (() => {
     if (el) el.textContent = `${est.usageMB} MB / ${est.quotaMB} MB`;
   }
 
+  function handleOrientationEvent(e, isAbsoluteEvent) {
+    if (isAbsoluteEvent) state.hasAbsoluteOrientation = true;
+    else if (state.hasAbsoluteOrientation && e.webkitCompassHeading == null && e.absolute !== true) return;
+
+    let heading = null;
+    let src = 'Manyetik Pusula';
+    if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading)) {
+      heading = e.webkitCompassHeading;
+      src = 'iOS Pusula';
+    } else if (typeof e.alpha === 'number' && !Number.isNaN(e.alpha)) {
+      const screenAngle = (window.screen && window.screen.orientation && window.screen.orientation.angle) || window.orientation || 0;
+      heading = (360 - e.alpha + screenAngle) % 360;
+      src = (isAbsoluteEvent || e.absolute) ? 'Android Pusula' : 'Jiroskop Yönü';
+    }
+    if (heading != null && !Number.isNaN(heading)) {
+      state.headingDeg = Math.round((heading + 360) % 360);
+      state.compassActive = true;
+      state.compassSource = src;
+      refreshTelemetryDom();
+    }
+  }
+
+  function attachOrientationListeners() {
+    if (orientationBound) return;
+    orientationBound = true;
+    window.addEventListener('deviceorientationabsolute', (e) => handleOrientationEvent(e, true), true);
+    window.addEventListener('deviceorientation', (e) => handleOrientationEvent(e, false), true);
+  }
+
   function startSensors() {
     if (navigator.geolocation) {
+      let firstFix = true;
       navigator.geolocation.watchPosition(
         (pos) => {
+          const prevSource = state.gps.source;
           state.gps = {
             lat: pos.coords.latitude,
             lon: pos.coords.longitude,
@@ -101,6 +144,18 @@ window.PrepperApp = (() => {
             speedKmh: pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0,
             source: 'Canlı Uydu GPS'
           };
+          if (firstFix || prevSource.startsWith('Simülasyon')) {
+            firstFix = false;
+            if (!state.activeMapPackId) {
+              state.mapCenterLat = state.gps.lat;
+              state.mapCenterLon = state.gps.lon;
+              if (mapController) mapController.setCenter(state.gps.lat, state.gps.lon);
+            }
+          }
+          if (!state.compassActive && typeof pos.coords.heading === 'number' && !Number.isNaN(pos.coords.heading) && pos.coords.speed > 0.5) {
+            state.headingDeg = Math.round(pos.coords.heading);
+            state.compassSource = 'GPS Hareket Yönü';
+          }
           refreshTelemetryDom();
         },
         () => {},
@@ -108,33 +163,74 @@ window.PrepperApp = (() => {
       );
     }
 
-    window.addEventListener('deviceorientation', (e) => {
-      const heading = e.webkitCompassHeading ?? (e.alpha != null ? (360 - e.alpha) % 360 : null);
-      if (heading != null && !Number.isNaN(heading)) {
-        state.headingDeg = Math.round(heading);
-        refreshTelemetryDom();
-      }
-    });
+    attachOrientationListeners();
+    if (MapEngine) {
+      MapEngine.getCachedTileCount().then((cnt) => {
+        state.mapCachedCount = cnt;
+        const badge = document.getElementById('map-cached-badge');
+        if (badge) badge.textContent = `${cnt} karo önbellekte`;
+      });
+    }
   }
 
   async function enableIosSensors() {
+    let statusMsg = 'Canlı pusula dinleniyor. Telefonu düz tutup 8 şeklinde çevirin.';
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-      try { await DeviceOrientationEvent.requestPermission(); } catch {}
+      try {
+        const res = await DeviceOrientationEvent.requestPermission();
+        if (res !== 'granted') {
+          statusMsg = 'iOS Pusula izni reddedildi. Ayarlar > Safari > Hareket ve Yön Erişimi kontrol edin.';
+        }
+      } catch (err) {
+        statusMsg = 'Pusula izni alınamadı: ' + err.message;
+      }
     }
     if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
       try { await DeviceMotionEvent.requestPermission(); } catch {}
     }
-    alert('Pusula ve hareket sensörleri etkinleştirildi.');
+    orientationBound = false;
+    attachOrientationListeners();
+    state.compassSource = 'Sensör Dinleniyor...';
+    refreshTelemetryDom();
+    const noteEl = document.getElementById('compass-status-note');
+    if (noteEl) noteEl.textContent = statusMsg;
   }
 
   function refreshTelemetryDom() {
     if (state.tab === 'map' || state.tab === 'tools') {
+      const mgrs = Tools.toMGRS(state.gps.lat, state.gps.lon);
+      const distKm = Tools.haversineKm(state.gps.lat, state.gps.lon, state.targetCoord.lat, state.targetCoord.lon);
+      const bear = Math.round(Tools.bearingDeg(state.gps.lat, state.gps.lon, state.targetCoord.lat, state.targetCoord.lon));
+      const relAngle = (bear - state.headingDeg + 360) % 360;
+      const walkMin = Math.max(1, Math.round((distKm / 4) * 60));
+      const elevDiff = (state.targetCoord.altM || 0) - state.gps.altM;
+
       const el = document.getElementById('live-gps-summary');
       if (el) {
-        const mgrs = Tools.toMGRS(state.gps.lat, state.gps.lon);
-        const distKm = Tools.haversineKm(state.gps.lat, state.gps.lon, state.targetCoord.lat, state.targetCoord.lon);
-        const bear = Math.round(Tools.bearingDeg(state.gps.lat, state.gps.lon, state.targetCoord.lat, state.targetCoord.lon));
         el.innerHTML = `${state.gps.lat.toFixed(5)}, ${state.gps.lon.toFixed(5)} • Rakım: <b>${state.gps.altM}m</b> • MGRS: <span class="mono">${mgrs}</span><br>Hedefe: <b>${distKm < 1 ? Math.round(distKm * 1000) + ' m' : distKm.toFixed(2) + ' km'}</b> (${bear}° ${Tools.compassLabel(bear)})`;
+      }
+      const arrowEl = document.getElementById('compass-arrow-el');
+      if (arrowEl) arrowEl.style.transform = `rotate(${relAngle}deg)`;
+      const bezelEl = document.getElementById('compass-bezel-ring');
+      if (bezelEl) bezelEl.style.transform = `rotate(${-state.headingDeg}deg)`;
+      const hTxt = document.getElementById('compass-heading-text');
+      if (hTxt) hTxt.textContent = `${state.headingDeg}° ${Tools.compassLabel(state.headingDeg)} • Hedef: ${bear}°`;
+      const sBadge = document.getElementById('compass-sensor-badge');
+      if (sBadge) {
+        sBadge.textContent = state.compassActive ? `🟢 ${state.compassSource}` : `🟡 ${state.compassSource}`;
+        sBadge.className = `badge ${state.compassActive ? 'green' : 'orange'}`;
+      }
+      const tMeta = document.getElementById('compass-target-meta');
+      if (tMeta) {
+        tMeta.textContent = `${distKm < 1 ? Math.round(distKm * 1000) + ' metre' : distKm.toFixed(2) + ' km'} • ~${walkMin} dk yürüyüş • Δh: ${elevDiff >= 0 ? '+' : ''}${elevDiff}m`;
+      }
+      if (mapController && state.tab === 'map') {
+        mapController.updateOverlay({
+          gps: state.gps,
+          headingDeg: state.headingDeg,
+          targetCoord: state.targetCoord,
+          pois: Data.pois
+        });
       }
     }
   }
@@ -256,41 +352,31 @@ window.PrepperApp = (() => {
     }).join('');
 
     const activeMapPack = state.activeMapPackId && Data.packContents[state.activeMapPackId];
-    const radarDots = Data.pois.map((p) => {
-      const dk = Tools.haversineKm(state.gps.lat, state.gps.lon, p.lat, p.lon);
-      if (dk > 5) return '';
-      const br = (Tools.bearingDeg(state.gps.lat, state.gps.lon, p.lat, p.lon) * Math.PI) / 180;
-      const distR = Math.min(72, Math.max(16, (dk / 3) * 72));
-      const x = Math.round(110 + distR * Math.sin(br));
-      const y = Math.round(90 - distR * Math.cos(br));
-      const col = p.type === 'Sağlık' ? '#FF3B30' : p.type.includes('Su') ? '#00D1FF' : '#30D158';
-      const isSel = state.targetCoord.name === p.name;
-      return `<g data-select-poi="${p.id}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${isSel ? 8 : 6}" fill="${col}" stroke="#FFFFFF" stroke-width="${isSel ? 2 : 1}"/><text x="${x + 9}" y="${y + 3}" fill="#FFFFFF" font-size="9" font-family="sans-serif">${p.name.split(' ')[0]}</text></g>`;
-    }).join('');
-    const isTopo = state.activeMapPackId === 'marmara-topo' || Boolean(state.installedPacks['marmara-topo']);
 
     return `
       <div class="section-label">${t('secMapTelemetry')}</div>
       <div class="card">
         <div class="card-title-row">
-          <span class="card-title">🗺️ Çevrimdışı Taktik Harita & Radar</span>
-          <span class="badge ${activeMapPack ? 'green' : 'cyan'}">${activeMapPack ? activeMapPack.layerLabel.split(' ')[0] + ' AKTİF' : 'POI RADAR'}</span>
+          <span class="card-title">🗺️ Çevrimdışı Harita Görüntüleyici</span>
+          <span id="map-cached-badge" class="badge ${state.mapCachedCount > 0 ? 'green' : 'cyan'}">${state.mapCachedCount} karo önbellekte</span>
         </div>
         ${activeMapPack ? `<div style="font-size:12px;color:var(--green)">✅ ${activeMapPack.layerLabel}</div>` : ''}
-        <svg viewBox="0 0 220 180" width="100%" height="180" style="background:#0B0C0F;border:1px solid #262932;border-radius:10px">
-          ${isTopo ? '<ellipse cx="110" cy="90" rx="95" ry="62" fill="none" stroke="#FF9500" stroke-opacity="0.25" stroke-dasharray="4 3"/><ellipse cx="110" cy="90" rx="68" ry="44" fill="none" stroke="#FF9500" stroke-opacity="0.25" stroke-dasharray="4 3"/>' : ''}
-          <circle cx="110" cy="90" r="24" fill="none" stroke="#262932"/>
-          <circle cx="110" cy="90" r="48" fill="none" stroke="#262932"/>
-          <circle cx="110" cy="90" r="72" fill="none" stroke="#262932"/>
-          <line x1="110" y1="10" x2="110" y2="170" stroke="#1E2128"/>
-          <line x1="20" y1="90" x2="200" y2="90" stroke="#1E2128"/>
-          <text x="106" y="18" fill="#9E9EA7" font-size="9" font-family="monospace">K</text>
-          <text x="114" y="46" fill="#9E9EA7" font-size="8" font-family="monospace">1km</text>
-          <text x="114" y="22" fill="#9E9EA7" font-size="8" font-family="monospace">3km</text>
-          <circle cx="110" cy="90" r="5" fill="#00D1FF"/>
-          ${radarDots}
-        </svg>
-        <div style="font-size:11px;color:var(--text-secondary)">🟢 Toplanma • 🔴 Sağlık • 🔵 Su (Noktaya dokunarak yönelin)</div>
+        <div style="position:relative">
+          <canvas id="offline-map-canvas" style="width:100%;height:320px;display:block;border-radius:10px;border:1px solid #262932;touch-action:none"></canvas>
+          <div style="position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px">
+            <button id="btn-map-zoom-in" class="pill-btn" style="width:36px;height:36px;justify-content:center;font-size:17px">+</button>
+            <button id="btn-map-zoom-out" class="pill-btn" style="width:36px;height:36px;justify-content:center;font-size:17px">−</button>
+            <button id="btn-map-recenter" class="pill-btn" style="width:36px;height:36px;justify-content:center;font-size:15px">📍</button>
+          </div>
+        </div>
+        <div class="chip-row">
+          <button class="chip ${state.mapStyle === 'dark' ? 'active' : ''}" data-map-style="dark">🌑 Koyu</button>
+          <button class="chip ${state.mapStyle === 'street' ? 'active' : ''}" data-map-style="street">☀️ Sokak</button>
+          <button class="chip ${state.mapStyle === 'topo' ? 'active' : ''}" data-map-style="topo">⛰️ Topoğrafya</button>
+        </div>
+        <button id="btn-download-area-tiles" class="action-btn green">⬇️ Bu Bölgeyi Çevrimdışı İndir (~2.5 MB)</button>
+        ${state.mapDownloadText ? `<div class="mono" style="font-size:12px;color:var(--cyan)">${state.mapDownloadText}</div>` : ''}
+        <div style="font-size:11px;color:var(--text-secondary)">🟢 Toplanma • 🔴 Sağlık • 🔵 Su • Sürükleyerek gezinin, noktaya dokunup yönelin.</div>
       </div>
 
       <div class="card">
@@ -309,24 +395,38 @@ window.PrepperApp = (() => {
           <div class="stat-box"><div class="stat-label">Güneş Azimutu</div><div class="stat-value mono" style="font-size:13px">☀️ ${sun.sunAzimuth}° • Kutup: 0°</div></div>
         </div>
         <div class="grid-2">
-          <button id="btn-ios-compass" class="action-btn">🧭 Pusula İzni (iOS)</button>
           <button id="btn-sim-step" class="action-btn">👣 Adım: ${state.stepsWalked} (~${Math.round(state.stepsWalked * 0.72)}m)</button>
+          <button id="btn-refresh-gps" class="action-btn cyan">🛰️ GPS Güncelle</button>
         </div>
       </div>
 
       <div class="card">
         <div class="card-title-row">
-          <span class="card-title">🧭 Haritasız Yön Oku</span>
-          <span class="badge cyan">${bear}° ${Tools.compassLabel(bear)}</span>
+          <span class="card-title">🧭 Canlı Yön Oku & Pusula</span>
+          <span id="compass-sensor-badge" class="badge ${state.compassActive ? 'green' : 'orange'}">${state.compassActive ? '🟢 ' + state.compassSource : '🟡 ' + state.compassSource}</span>
+        </div>
+        <div id="compass-heading-text" class="mono" style="font-size:12px;text-align:center;color:var(--cyan)">
+          ${state.headingDeg}° ${Tools.compassLabel(state.headingDeg)} • Hedef: ${bear}°
         </div>
         <div class="compass-ring">
-          <div class="compass-arrow" style="transform: rotate(${relAngle}deg);"></div>
+          <div id="compass-bezel-ring" style="position:absolute;inset:6px;pointer-events:none;transition:transform 0.12s linear;transform:rotate(${-state.headingDeg}deg)">
+            <span style="position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:900;color:var(--red)">K</span>
+            <span style="position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;color:var(--text-secondary)">G</span>
+            <span style="position:absolute;right:5px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:700;color:var(--text-secondary)">D</span>
+            <span style="position:absolute;left:5px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:700;color:var(--text-secondary)">B</span>
+          </div>
+          <div id="compass-arrow-el" class="compass-arrow" style="transform: rotate(${relAngle}deg);"></div>
         </div>
         <div style="text-align:center">
           <div style="font-weight:800;font-size:15px">${state.targetCoord.name}</div>
-          <div class="mono" style="font-size:13px;color:var(--green)">
+          <div id="compass-target-meta" class="mono" style="font-size:13px;color:var(--green)">
             ${distKm < 1 ? Math.round(distKm * 1000) + ' metre' : distKm.toFixed(2) + ' km'} • ~${walkMin} dk yürüyüş • Δh: ${elevDiff >= 0 ? '+' : ''}${elevDiff}m
           </div>
+        </div>
+        <button id="btn-ios-compass" class="action-btn cyan">🧭 Canlı Pusulayı Başlat / İzin Ver</button>
+        <div id="compass-status-note" style="font-size:11px;color:var(--text-secondary)">
+          Sensör yoksa manuel yön testi: <span class="mono">${state.headingDeg}°</span>
+          <input id="in-manual-heading" type="range" min="0" max="359" value="${state.headingDeg}" style="width:100%;accent-color:#00D1FF;margin-top:4px">
         </div>
       </div>
 
@@ -760,6 +860,12 @@ window.PrepperApp = (() => {
     if (content.kind === 'map_pack') {
       state.activeMapPackId = packId;
       localStorage.setItem('prepper_active_map_v1', packId);
+      if (content.centerLat && content.centerLon) {
+        state.mapCenterLat = content.centerLat;
+        state.mapCenterLon = content.centerLon;
+      }
+      if (content.zoom) state.mapZoom = content.zoom;
+      if (content.mapStyle) state.mapStyle = content.mapStyle;
       switchTab('map');
       return;
     }
@@ -1073,11 +1179,118 @@ window.PrepperApp = (() => {
     }
 
     // Tab 2 bindings
+    if (mapController) {
+      mapController.destroy();
+      mapController = null;
+    }
+    const mapCanvas = document.getElementById('offline-map-canvas');
+    if (mapCanvas && MapEngine) {
+      mapController = MapEngine.createMapController(mapCanvas, {
+        lat: state.mapCenterLat,
+        lon: state.mapCenterLon,
+        zoom: state.mapZoom,
+        style: state.mapStyle,
+        gps: state.gps,
+        headingDeg: state.headingDeg,
+        targetCoord: state.targetCoord,
+        pois: Data.pois,
+        onSelectPoi: (poi) => {
+          state.targetCoord = { name: poi.name, lat: poi.lat, lon: poi.lon, altM: poi.altM };
+          render();
+        }
+      });
+      MapEngine.getCachedTileCount().then((cnt) => {
+        state.mapCachedCount = cnt;
+        const badge = document.getElementById('map-cached-badge');
+        if (badge) badge.textContent = `${cnt} karo önbellekte`;
+      });
+    }
+
+    const zIn = document.getElementById('btn-map-zoom-in');
+    if (zIn) zIn.onclick = () => { if (mapController) state.mapZoom = mapController.zoomIn(); };
+    const zOut = document.getElementById('btn-map-zoom-out');
+    if (zOut) zOut.onclick = () => { if (mapController) state.mapZoom = mapController.zoomOut(); };
+    const recBtn = document.getElementById('btn-map-recenter');
+    if (recBtn) {
+      recBtn.onclick = () => {
+        state.mapCenterLat = state.gps.lat;
+        state.mapCenterLon = state.gps.lon;
+        if (mapController) mapController.setCenter(state.gps.lat, state.gps.lon, 14);
+        state.mapZoom = 14;
+      };
+    }
+    document.querySelectorAll('[data-map-style]').forEach((btn) => {
+      btn.onclick = () => {
+        state.mapStyle = btn.dataset.mapStyle;
+        if (mapController) mapController.setStyle(state.mapStyle);
+        render();
+      };
+    });
+    const dlAreaBtn = document.getElementById('btn-download-area-tiles');
+    if (dlAreaBtn && MapEngine) {
+      dlAreaBtn.onclick = async () => {
+        dlAreaBtn.disabled = true;
+        dlAreaBtn.textContent = '⏳ Karolar indiriliyor...';
+        try {
+          const res = await MapEngine.downloadAreaTiles({
+            centerLat: state.mapCenterLat || state.gps.lat,
+            centerLon: state.mapCenterLon || state.gps.lon,
+            zoomLevels: [11, 12, 13, 14],
+            radiusTiles: 2,
+            style: state.mapStyle,
+            onProgress: ({ done, total, saved }) => {
+              state.mapDownloadText = `İndiriliyor: ${done}/${total} karo (kaydedilen: ${saved})`;
+              dlAreaBtn.textContent = `⏳ ${done}/${total} karo...`;
+            }
+          });
+          state.mapCachedCount = await MapEngine.getCachedTileCount();
+          state.mapDownloadText = `✅ Bölge indirildi: ${res.saved}/${res.total} karo çevrimdışı hazır! Uçak modunda çalışır.`;
+        } catch (err) {
+          state.mapDownloadText = '⚠️ İndirme hatası: ' + err.message;
+        }
+        render();
+      };
+    }
+
+    const refGpsBtn = document.getElementById('btn-refresh-gps');
+    if (refGpsBtn && navigator.geolocation) {
+      refGpsBtn.onclick = () => {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            state.gps = {
+              lat: pos.coords.latitude,
+              lon: pos.coords.longitude,
+              altM: pos.coords.altitude != null ? Math.round(pos.coords.altitude) : state.gps.altM,
+              accM: Math.round(pos.coords.accuracy || 10),
+              speedKmh: pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0,
+              source: 'Canlı Uydu GPS'
+            };
+            state.mapCenterLat = state.gps.lat;
+            state.mapCenterLon = state.gps.lon;
+            render();
+          },
+          (err) => alert('GPS konumu alınamadı: ' + err.message),
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      };
+    }
+
+    const manHeading = document.getElementById('in-manual-heading');
+    if (manHeading) {
+      manHeading.oninput = () => {
+        state.headingDeg = Number(manHeading.value);
+        state.compassSource = 'Manuel Test';
+        refreshTelemetryDom();
+      };
+    }
+
     document.querySelectorAll('[data-select-poi]').forEach((btn) => {
       btn.onclick = () => {
         const poi = Data.pois.find((p) => p.id === btn.dataset.selectPoi);
         if (poi) {
           state.targetCoord = { name: poi.name, lat: poi.lat, lon: poi.lon, altM: poi.altM };
+          state.mapCenterLat = poi.lat;
+          state.mapCenterLon = poi.lon;
           render();
         }
       };
@@ -1320,8 +1533,32 @@ window.PrepperApp = (() => {
         const pack = state.catalog.packs.find((p) => p.id === btn.dataset.installPack);
         if (!pack) return;
         if (pack.sizeBytes > 25 * 1024 * 1024 && !confirm(`${(pack.sizeBytes / (1024 * 1024)).toFixed(0)} MB boyutunda paket indirilecek. Wi-Fi üzerinde devam edilsin mi?`)) return;
+
+        const packMeta = Data.packContents && Data.packContents[pack.id];
+        let extraNote = '';
+        if (packMeta && packMeta.kind === 'map_pack' && MapEngine && navigator.onLine) {
+          btn.disabled = true;
+          btn.textContent = '⏳ İndiriliyor...';
+          try {
+            const tileRes = await MapEngine.downloadAreaTiles({
+              centerLat: packMeta.centerLat || state.gps.lat,
+              centerLon: packMeta.centerLon || state.gps.lon,
+              zoomLevels: packMeta.downloadZooms || [11, 12, 13],
+              radiusTiles: packMeta.radiusTiles || 2,
+              style: packMeta.mapStyle || 'dark',
+              onProgress: ({ done, total }) => {
+                btn.textContent = `⏳ ${done}/${total}`;
+              }
+            });
+            state.mapCachedCount = await MapEngine.getCachedTileCount();
+            extraNote = ` (${tileRes.saved} harita karosu çevrimdışı kaydedildi)`;
+          } catch {
+            extraNote = ' (Harita karosu çevrimiçi olduğunda indirilebilir)';
+          }
+        }
+
         state.installedPacks = await Usb.installPack(pack);
-        state.packNotice = `✅ "${pack.title}" indirildi! Açmak için kartın üzerine veya "📂 Aç" butonuna dokunun.`;
+        state.packNotice = `✅ "${pack.title}" indirildi${extraNote}! Açmak için "📂 Aç" butonuna dokunun.`;
         render();
         updateStorageReadout();
       };

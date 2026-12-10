@@ -1,5 +1,6 @@
-const CORE_CACHE = 'prepper-core-v1.1.0';
-const PACKS_CACHE = 'prepper-packs-v1.1.0';
+const CORE_CACHE = 'prepper-core-v1.2.0';
+const PACKS_CACHE = 'prepper-packs-v1.2.0';
+const TILE_CACHE = 'prepper-map-tiles-v1';
 
 const CORE_ASSETS = [
   './',
@@ -12,6 +13,7 @@ const CORE_ASSETS = [
   './js/core-data.js',
   './js/tools.js',
   './js/usb-storage.js',
+  './js/offline-map.js',
   './js/app.js'
 ];
 
@@ -28,7 +30,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== CORE_CACHE && key !== PACKS_CACHE)
+          .filter((key) => key !== CORE_CACHE && key !== PACKS_CACHE && key !== TILE_CACHE)
           .map((key) => caches.delete(key))
       )
     ).then(() => self.clients.claim())

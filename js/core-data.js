@@ -496,6 +496,9 @@ window.PrepperCoreData = {
     { id: 'poi-1', name: 'Yoğurtçu Parkı Toplanma Alanı', type: 'Toplanma', lat: 40.9847, lon: 29.0338, altM: 8 },
     { id: 'poi-2', name: 'Göztepe Prof. Dr. Süleyman Yalçın Hastanesi', type: 'Sağlık', lat: 40.9854, lon: 29.0558, altM: 34 },
     { id: 'poi-3', name: 'Kalamış Parkı Acil Su & Açık Alan', type: 'Su / Alan', lat: 40.9762, lon: 29.0378, altM: 4 },
+    { id: 'poi-6', name: 'Gülhane Parkı / Sultanahmet Toplanma', type: 'Toplanma', lat: 41.0133, lon: 28.9815, altM: 22 },
+    { id: 'poi-7', name: 'Taksim Gezi Parkı Açık Toplanma', type: 'Toplanma', lat: 41.0383, lon: 28.9873, altM: 72 },
+    { id: 'poi-8', name: 'Cerrahpaşa Tıp Fakültesi Acil', type: 'Sağlık', lat: 41.0047, lon: 28.9403, altM: 35 },
     { id: 'poi-4', name: 'Ankara Kuğulu / Güvenpark Toplanma', type: 'Toplanma', lat: 39.9189, lon: 32.8543, altM: 865 },
     { id: 'poi-5', name: 'İzmir Kültürpark Afet Toplanma', type: 'Toplanma', lat: 38.4267, lon: 27.1436, altM: 12 }
   ],
@@ -619,17 +622,35 @@ window.PrepperCoreData = {
     'tr-34-istanbul-poi': {
       kind: 'map_pack',
       layerLabel: 'İstanbul POI (Toplanma, Hastane, Su)',
-      title: '📍 İstanbul Toplanma & Su Noktaları Aktif'
+      title: '📍 İstanbul Toplanma & Su Noktaları',
+      centerLat: 40.99281,
+      centerLon: 29.02714,
+      zoom: 13,
+      mapStyle: 'dark',
+      downloadZooms: [12, 13],
+      radiusTiles: 2
     },
     'tr-34-istanbul-vector': {
       kind: 'map_pack',
-      layerLabel: 'İstanbul Vektör Sokak & Altyapı Katmanı',
-      title: '🗺️ İstanbul Vektör Harita Katmanı Aktif'
+      layerLabel: 'İstanbul Sokak Haritası (Çevrimdışı Karo)',
+      title: '🗺️ İstanbul Sokak Haritası',
+      centerLat: 41.0082,
+      centerLon: 28.9784,
+      zoom: 13,
+      mapStyle: 'street',
+      downloadZooms: [11, 12, 13, 14],
+      radiusTiles: 2
     },
     'marmara-topo': {
       kind: 'map_pack',
-      layerLabel: 'Marmara Eşyükselti & Rakım Topoğrafyası',
-      title: '⛰️ Marmara Topoğrafya Katmanı Aktif'
+      layerLabel: 'Marmara Eşyükselti & Topoğrafya Haritası',
+      title: '⛰️ Marmara Topoğrafya Haritası',
+      centerLat: 40.85,
+      centerLon: 29.15,
+      zoom: 11,
+      mapStyle: 'topo',
+      downloadZooms: [10, 11, 12],
+      radiusTiles: 2
     }
   }
 };
