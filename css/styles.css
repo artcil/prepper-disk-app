@@ -78,15 +78,15 @@ html, body {
 }
 
 .brand-sub {
-  font-size: 9.5px;
+  font-size: 12.5px;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.03em;
   color: var(--red);
   white-space: nowrap;
 }
 
 .brand-main {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.03em;
   color: var(--text-primary);
@@ -96,7 +96,14 @@ html, body {
 .top-badges {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.top-badges .pill-btn {
+  padding: 5px 8px;
+  font-size: 11px;
+  min-height: 30px;
 }
 
 .pill-btn {

@@ -530,11 +530,11 @@ window.PrepperCoreData = {
 
   pois: [
     { id: 'poi-1', name: 'Yoğurtçu Parkı Toplanma Alanı', type: 'Toplanma', lat: 40.9847, lon: 29.0338, altM: 8 },
-    { id: 'poi-2', name: 'Göztepe Prof. Dr. Süleyman Yalçın Hastanesi', type: 'Sağlık', lat: 40.9854, lon: 29.0558, altM: 34 },
+    { id: 'poi-2', name: 'Göztepe Prof. Dr. Süleyman Yalçın Hastanesi', type: 'Hastane', lat: 40.9854, lon: 29.0558, altM: 34 },
     { id: 'poi-3', name: 'Kalamış Parkı Acil Su & Açık Alan', type: 'Su / Alan', lat: 40.9762, lon: 29.0378, altM: 4 },
     { id: 'poi-6', name: 'Gülhane Parkı / Sultanahmet Toplanma', type: 'Toplanma', lat: 41.0133, lon: 28.9815, altM: 22 },
     { id: 'poi-7', name: 'Taksim Gezi Parkı Açık Toplanma', type: 'Toplanma', lat: 41.0383, lon: 28.9873, altM: 72 },
-    { id: 'poi-8', name: 'Cerrahpaşa Tıp Fakültesi Acil', type: 'Sağlık', lat: 41.0047, lon: 28.9403, altM: 35 },
+    { id: 'poi-8', name: 'Cerrahpaşa Tıp Fakültesi Acil', type: 'Hastane', lat: 41.0047, lon: 28.9403, altM: 35 },
     { id: 'poi-4', name: 'Ankara Kuğulu / Güvenpark Toplanma', type: 'Toplanma', lat: 39.9189, lon: 32.8543, altM: 865 },
     { id: 'poi-5', name: 'İzmir Kültürpark Afet Toplanma', type: 'Toplanma', lat: 38.4267, lon: 27.1436, altM: 12 }
   ],
@@ -654,6 +654,68 @@ window.PrepperCoreData = {
     'pdf-afad-aile': {
       kind: 'afad_checklist',
       title: '🎒 AFAD Aile Afet Planı & 72 Saat Çanta Listesi'
+    },
+    'tr-poi-all': {
+      kind: 'poi_pack',
+      useGpsCenter: true,
+      layerLabel: 'Türkiye 81 İl — 41.582 Acil Durum Noktası',
+      title: '🇹🇷 Türkiye 81 İl Acil Noktaları'
+    },
+    'tr-poi-marmara': {
+      kind: 'poi_pack',
+      centerLat: 40.99281,
+      centerLon: 29.02714,
+      zoom: 11,
+      layerLabel: 'Marmara Bölgesi — 14.244 Acil Nokta',
+      title: '📍 Marmara Acil Noktaları'
+    },
+    'tr-poi-ege': {
+      kind: 'poi_pack',
+      centerLat: 38.4237,
+      centerLon: 27.1428,
+      zoom: 11,
+      layerLabel: 'Ege Bölgesi — 6.714 Acil Nokta',
+      title: '📍 Ege Acil Noktaları'
+    },
+    'tr-poi-ic-anadolu': {
+      kind: 'poi_pack',
+      centerLat: 39.9208,
+      centerLon: 32.8541,
+      zoom: 11,
+      layerLabel: 'İç Anadolu — 5.225 Acil Nokta',
+      title: '📍 İç Anadolu Acil Noktaları'
+    },
+    'tr-poi-akdeniz': {
+      kind: 'poi_pack',
+      centerLat: 36.8969,
+      centerLon: 30.7133,
+      zoom: 11,
+      layerLabel: 'Akdeniz — 6.593 Acil Nokta',
+      title: '📍 Akdeniz Acil Noktaları'
+    },
+    'tr-poi-karadeniz': {
+      kind: 'poi_pack',
+      centerLat: 41.2867,
+      centerLon: 36.33,
+      zoom: 11,
+      layerLabel: 'Karadeniz — 3.599 Acil Nokta',
+      title: '📍 Karadeniz Acil Noktaları'
+    },
+    'tr-poi-dogu-anadolu': {
+      kind: 'poi_pack',
+      centerLat: 39.9043,
+      centerLon: 41.2679,
+      zoom: 11,
+      layerLabel: 'Doğu Anadolu — 2.088 Acil Nokta',
+      title: '📍 Doğu Anadolu Acil Noktaları'
+    },
+    'tr-poi-guneydogu': {
+      kind: 'poi_pack',
+      centerLat: 37.0662,
+      centerLon: 37.3833,
+      zoom: 11,
+      layerLabel: 'Güneydoğu Anadolu — 3.119 Acil Nokta',
+      title: '📍 Güneydoğu Acil Noktaları'
     },
     'tr-34-istanbul-poi': {
       kind: 'map_pack',

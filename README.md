@@ -47,7 +47,8 @@ Canlı adres: **`https://artcil.github.io/prepper-disk-app/`**
 * **Su Klorlama (Çamaşır Suyu Damla + 30 dk Sayaç), ORS Tuz/Şeker & Su Tayınlama Hesaplayıcıları.**
 
 ### 🛰️ 3. Çevrimdışı Harita, Gerçek Bölge Noktaları (POI) & Telsiz Kokpiti
-* **Gerçek Çevrimdışı Bölge İndirici (API Anahtarsız):** `HARİTA` sekmesinde tek dokunuşla 3 km çevredeki gerçek hastane/eczane, emniyet/itfaiye, içme suyu çeşmesi ve toplanma alanlarını OpenStreetMap Overpass üzerinden çekip çevrimdışı kaydeder; ayrıca kullanıcının kendi resmi e-Devlet AFAD toplanma alanını eklemesine izin verir.
+* **Türkiye 81 İl & 7 Bölge Acil Nokta Paketleri (41.582 Gerçek POI):** OpenStreetMap / HOTOSM verilerinden derlenen hastane (2.062), polis/emniyet (1.633), itfaiye (523), içme suyu/çeşme (6.327), toplanma/park (3.127), sağlık merkezi (2.846) ve eczane (25.064) noktaları **sadece ~1.8 MB** olarak tek tıkla çevrimdışı indirilebilir; kategori filtreleriyle harita ve en yakından en uzağa liste anlık süzülür.
+* **Gerçek Çevrimdışı Bölge İndirici (API Anahtarsız):** `HARİTA` sekmesinde tek dokunuşla 3 km çevredeki gerçek noktaları canlı çekip çevrimdışı kaydeder; ayrıca kullanıcının kendi resmi e-Devlet AFAD toplanma alanını eklemesine izin verir.
 * **Çoklu Koordinat Motoru:** Uçak modunda uydu GPS'i üzerinden Enlem/Boylam, Rakım, **DD, DMS, UTM ve MGRS (AFAD standardı)** dönüşümü; gün doğumu/batımı ve güneş azimutu.
 * **Haritasız Pusula Yön Oku:** Harita karosu olmadan bile Haversine mesafe, yürüyüş süresi, yükseklik farkı ($\Delta h$) ve yön oku.
 * **3 Kanallı Çevrimdışı Konum Paylaşımı:** GSM SMS şablonu (`sms:` + metin çözücü), görsel matris ve **telsize Web Audio DTMF tonu + NATO fonetik okuma**.

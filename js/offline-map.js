@@ -136,13 +136,13 @@ window.PrepperOfflineMap = (() => {
       return { type: 'Toplanma', subType: 'Toplanma Alanı', name: rawName || 'Afet Toplanma Alanı', priority: 1 };
     }
     if (am === 'hospital') {
-      return { type: 'Sağlık', subType: 'Hastane', name: rawName || 'Hastane', priority: 1 };
+      return { type: 'Hastane', subType: 'Hastane', name: rawName || 'Hastane', priority: 1 };
     }
     if (am === 'police') {
       return { type: 'Emniyet', subType: 'Emniyet / Polis', name: rawName || 'Emniyet / Polis Merkezi', priority: 1 };
     }
     if (am === 'fire_station') {
-      return { type: 'Emniyet', subType: 'İtfaiye', name: rawName || 'İtfaiye İstasyonu', priority: 1 };
+      return { type: 'İtfaiye', subType: 'İtfaiye', name: rawName || 'İtfaiye İstasyonu', priority: 1 };
     }
     if (am === 'drinking_water' || t.natural === 'spring') {
       return { type: 'Su', subType: 'İçme Suyu / Çeşme', name: rawName || 'İçme Suyu / Çeşme', priority: 1 };
@@ -154,7 +154,7 @@ window.PrepperOfflineMap = (() => {
       return { type: 'Toplanma', subType: 'Açık Alan / Park', name: rawName, priority: 2 };
     }
     if (am === 'pharmacy') {
-      return { type: 'Sağlık', subType: 'Eczane', name: rawName || 'Eczane', priority: 3 };
+      return { type: 'Eczane', subType: 'Eczane', name: rawName || 'Eczane', priority: 3 };
     }
     return null;
   }
@@ -233,7 +233,7 @@ window.PrepperOfflineMap = (() => {
           if (capped.length >= 220) break;
         }
 
-        const counts = { Toplanma: 0, Sağlık: 0, Emniyet: 0, Su: 0 };
+        const counts = { Toplanma: 0, Hastane: 0, Emniyet: 0, İtfaiye: 0, Su: 0, Sağlık: 0, Eczane: 0 };
         capped.forEach((p) => {
           if (counts[p.type] != null) counts[p.type] += 1;
         });
@@ -394,27 +394,64 @@ window.PrepperOfflineMap = (() => {
         ctx.restore();
       }
 
-      // Draw POIs
-      const drawnLabels = [];
+      // Draw POIs (Viewport-culled for 60fps performance even with 50,000+ nationwide POIs)
+      const cxT = lonToTileX(centerLon, zoom);
+      const cyT = latToTileY(centerLat, zoom);
+      const halfSpanX = (w / 2 + 40) / TILE_SIZE;
+      const halfSpanY = (h / 2 + 40) / TILE_SIZE;
+      const minLon = tileXToLon(cxT - halfSpanX, zoom);
+      const maxLon = tileXToLon(cxT + halfSpanX, zoom);
+      const maxLat = tileYToLat(cyT - halfSpanY, zoom);
+      const minLat = tileYToLat(cyT + halfSpanY, zoom);
+
       const poisList = overlay.pois || [];
-      const sortedForDraw = [...poisList].sort((a, b) => {
+      const inView = [];
+      let selectedPoi = null;
+      for (let i = 0; i < poisList.length; i += 1) {
+        const p = poisList[i];
+        const isSel = overlay.targetCoord && overlay.targetCoord.name === p.name;
+        if (isSel) selectedPoi = p;
+        if (p.lat >= minLat && p.lat <= maxLat && p.lon >= minLon && p.lon <= maxLon) {
+          inView.push(p);
+        }
+      }
+      let drawSet = inView;
+      if (inView.length > 350) {
+        drawSet = inView
+          .map((p) => ({ p, d: (p.lat - centerLat) ** 2 + (p.lon - centerLon) ** 2 }))
+          .sort((a, b) => a.d - b.d)
+          .slice(0, 350)
+          .map((x) => x.p);
+      }
+      if (selectedPoi && !drawSet.includes(selectedPoi)) {
+        drawSet.push(selectedPoi);
+      }
+      // Put selected last so it draws on top, and draw labels for selected first
+      drawSet.sort((a, b) => {
         const aSel = overlay.targetCoord && overlay.targetCoord.name === a.name ? 1 : 0;
         const bSel = overlay.targetCoord && overlay.targetCoord.name === b.name ? 1 : 0;
         return aSel - bSel;
       });
-      sortedForDraw.forEach((p) => {
-        const pt = latLonToScreen(p.lat, p.lon, w, h);
-        if (pt.x < -30 || pt.x > w + 30 || pt.y < -30 || pt.y > h + 30) return;
-        const isSel = overlay.targetCoord && overlay.targetCoord.name === p.name;
-        let col = '#30D158';
-        if (p.type === 'Sağlık') col = '#FF3B30';
-        else if (p.type === 'Emniyet') col = '#FF9500';
-        else if (p.type === 'Özel') col = '#FFD60A';
-        else if (p.type && p.type.includes('Su')) col = '#00D1FF';
 
-        ctx.fillStyle = col;
+      const poiColor = (t) => {
+        if (t === 'Hastane') return '#FF3B30';
+        if (t === 'Sağlık') return '#FF6482';
+        if (t === 'Eczane') return '#BF5AF2';
+        if (t === 'Emniyet') return '#FF9500';
+        if (t === 'İtfaiye') return '#FF6B00';
+        if (t === 'Özel') return '#FFD60A';
+        if (t && t.includes('Su')) return '#00D1FF';
+        return '#30D158';
+      };
+
+      const drawnLabels = [];
+      for (let i = drawSet.length - 1; i >= 0; i -= 1) {
+        const p = drawSet[i];
+        const pt = latLonToScreen(p.lat, p.lon, w, h);
+        const isSel = overlay.targetCoord && overlay.targetCoord.name === p.name;
+        ctx.fillStyle = poiColor(p.type);
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, isSel ? 8 : 5.5, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, isSel ? 8.5 : 5.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = '#FFFFFF';
         ctx.lineWidth = isSel ? 2.5 : 1.3;
@@ -426,12 +463,12 @@ window.PrepperOfflineMap = (() => {
           ctx.font = 'bold 10px sans-serif';
           const label = p.name.split(' ').slice(0, 2).join(' ');
           const tw = ctx.measureText(label).width;
-          ctx.fillStyle = isSel ? 'rgba(0,0,0,0.9)' : 'rgba(0,0,0,0.72)';
+          ctx.fillStyle = isSel ? 'rgba(0,0,0,0.92)' : 'rgba(0,0,0,0.72)';
           ctx.fillRect(pt.x + 8, pt.y - 8, tw + 8, 16);
           ctx.fillStyle = isSel ? '#30D158' : '#FFFFFF';
           ctx.fillText(label, pt.x + 12, pt.y + 3);
         }
-      });
+      }
 
       // Draw User GPS Dot + Live Heading Cone
       if (overlay.gps) {
@@ -482,13 +519,27 @@ window.PrepperOfflineMap = (() => {
       const rect = canvas.getBoundingClientRect();
       const x = clientX - rect.left;
       const y = clientY - rect.top;
+      const cxT = lonToTileX(centerLon, zoom);
+      const cyT = latToTileY(centerLat, zoom);
+      const halfSpanX = (rect.width / 2 + 40) / TILE_SIZE;
+      const halfSpanY = (rect.height / 2 + 40) / TILE_SIZE;
+      const minLon = tileXToLon(cxT - halfSpanX, zoom);
+      const maxLon = tileXToLon(cxT + halfSpanX, zoom);
+      const maxLat = tileYToLat(cyT - halfSpanY, zoom);
+      const minLat = tileYToLat(cyT + halfSpanY, zoom);
+
+      let closest = null;
+      let bestDist = 24;
       for (const p of overlay.pois || []) {
+        if (p.lat < minLat || p.lat > maxLat || p.lon < minLon || p.lon > maxLon) continue;
         const pt = latLonToScreen(p.lat, p.lon, rect.width, rect.height);
-        if (Math.hypot(pt.x - x, pt.y - y) < 22) {
-          onSelectPoi(p);
-          return;
+        const d = Math.hypot(pt.x - x, pt.y - y);
+        if (d < bestDist) {
+          bestDist = d;
+          closest = p;
         }
       }
+      if (closest) onSelectPoi(closest);
     }
 
     canvas.addEventListener('pointerdown', (e) => {

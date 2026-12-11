@@ -4,7 +4,7 @@ window.PrepperUsbStorage = (() => {
   const TARGET_KEY = 'prepper_storage_target_v1';
   const IDB_NAME = 'prepper_fs_handles_v1';
   const IDB_STORE = 'handles';
-  const PACKS_CACHE_NAME = 'prepper-packs-v1.7.0';
+  const PACKS_CACHE_NAME = 'prepper-packs-v1.8.0';
 
   let mountedUsbFiles = [];
   let mountedSourceName = null;
@@ -221,27 +221,53 @@ window.PrepperUsbStorage = (() => {
 
   async function installPack(pack) {
     const installed = getInstalledMap();
-    // Offline-safe local package registration in Cache Storage / OPFS metadata
+    let poiCount = null;
+    const assetUrl = pack.assets && pack.assets[0] && pack.assets[0].url;
+    const isRealPoiPack = Boolean(assetUrl && assetUrl.includes('/maps/tr/tr-poi-'));
+
     if ('caches' in window) {
       try {
         const cache = await caches.open(PACKS_CACHE_NAME);
-        const payload = new Blob([JSON.stringify({
-          packId: pack.id,
-          title: pack.title,
-          layer: pack.layer,
-          version: pack.version,
-          cachedAt: new Date().toISOString(),
-          note: 'Offline metadata & index placeholder ready for full CDN asset hydration.'
-        })], { type: 'application/json' });
-        await cache.put(`./__pack_meta/${pack.id}.json`, new Response(payload));
-      } catch {
-        // Ignore if insecure/file context restricts Cache API
+        if (isRealPoiPack) {
+          const res = await fetch(assetUrl);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          const parsed = JSON.parse(text);
+          if (!parsed || !Array.isArray(parsed.items)) {
+            throw new Error('Geçersiz POI paket formatı.');
+          }
+          poiCount = parsed.items.length;
+          await cache.put(assetUrl, new Response(text, {
+            status: 200,
+            headers: { 'Content-Type': 'application/json; charset=utf-8' }
+          }));
+          if (getStorageTarget().mode === 'usb_dir' && targetDirHandle) {
+            const okPerm = await ensureWritePermission(targetDirHandle);
+            if (okPerm) {
+              await writeTextFile(targetDirHandle, ['PrepperDisk', 'maps', `${pack.id}.json`], text);
+            }
+          }
+        } else {
+          const payload = new Blob([JSON.stringify({
+            packId: pack.id,
+            title: pack.title,
+            layer: pack.layer,
+            version: pack.version,
+            cachedAt: new Date().toISOString(),
+            note: 'Offline metadata & index placeholder ready.'
+          })], { type: 'application/json' });
+          await cache.put(`./__pack_meta/${pack.id}.json`, new Response(payload));
+        }
+      } catch (err) {
+        if (isRealPoiPack) throw err;
       }
     }
     installed[pack.id] = {
       version: pack.version,
       sizeBytes: pack.sizeBytes,
       layer: pack.layer,
+      assetUrl: assetUrl || null,
+      poiCount,
       installedAt: Date.now()
     };
     saveInstalledMap(installed);
@@ -251,17 +277,75 @@ window.PrepperUsbStorage = (() => {
 
   async function removePack(packId) {
     const installed = getInstalledMap();
+    const assetUrl = installed[packId] && installed[packId].assetUrl;
     delete installed[packId];
     saveInstalledMap(installed);
     if ('caches' in window) {
       try {
         const cache = await caches.open(PACKS_CACHE_NAME);
         await cache.delete(`./__pack_meta/${packId}.json`);
+        if (assetUrl) await cache.delete(assetUrl);
       } catch {
         // ignore
       }
     }
     return installed;
+  }
+
+  async function loadInstalledPoiPacks(catalog) {
+    const installed = getInstalledMap();
+    const allPacks = (catalog && catalog.packs) || [];
+    const poiPacks = allPacks.filter(
+      (p) => installed[p.id] && p.assets && p.assets[0] && p.assets[0].url && p.assets[0].url.includes('/maps/tr/tr-poi-')
+    );
+    if (poiPacks.length === 0) return [];
+
+    const dedup = new Map();
+    const cache = ('caches' in window) ? await caches.open(PACKS_CACHE_NAME).catch(() => null) : null;
+    for (const pack of poiPacks) {
+      const url = pack.assets[0].url;
+      let data = null;
+      try {
+        if (cache) {
+          const cached = await cache.match(url);
+          if (cached) data = await cached.json();
+        }
+        if (!data && navigator.onLine) {
+          const res = await fetch(url);
+          if (res.ok) {
+            const text = await res.text();
+            data = JSON.parse(text);
+            if (cache) {
+              await cache.put(url, new Response(text, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } }));
+            }
+          }
+        }
+      } catch {
+        data = null;
+      }
+      if (!data || !Array.isArray(data.items)) continue;
+      const types = data.types || ['Toplanma', 'Hastane', 'Emniyet', 'İtfaiye', 'Su', 'Sağlık', 'Eczane'];
+      data.items.forEach((it, idx) => {
+        const name = it[0];
+        const tName = types[it[1]] || 'Toplanma';
+        const lat = it[2];
+        const lon = it[3];
+        const key = `${lat.toFixed(4)}|${lon.toFixed(4)}|${tName}`;
+        if (!dedup.has(key)) {
+          dedup.set(key, {
+            id: `${pack.id}-${idx}`,
+            name,
+            type: tName,
+            subType: tName,
+            lat,
+            lon,
+            altM: 0,
+            source: pack.id
+          });
+        }
+      });
+    }
+    return Array.from(dedup.values());
   }
 
   function classifyFile(name, size) {
@@ -688,6 +772,7 @@ window.PrepperUsbStorage = (() => {
     getInstalledMap,
     installPack,
     removePack,
+    loadInstalledPoiPacks,
     formatBytes,
     getStorageEstimate,
     checkStorageForBytes,

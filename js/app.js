@@ -38,6 +38,7 @@ window.PrepperApp = (() => {
     mapCenterLon: 29.02714,
     mapCachedCount: 0,
     mapDownloadText: '',
+    packPois: [],
     downloadedPois: JSON.parse(localStorage.getItem('prepper_downloaded_pois_v1') || '[]'),
     customPois: JSON.parse(localStorage.getItem('prepper_custom_pois_v1') || '[]'),
     poiFilter: 'all',
@@ -94,6 +95,7 @@ window.PrepperApp = (() => {
     registerSW();
     await Usb.initSavedTargetHandle();
     await loadCatalog();
+    state.packPois = await Usb.loadInstalledPoiPacks(state.catalog);
     startSensors();
     render();
     updateStorageReadout();
@@ -261,15 +263,22 @@ window.PrepperApp = (() => {
   }
 
   function getAllPois() {
-    return [
-      ...(state.customPois || []),
-      ...(state.downloadedPois && state.downloadedPois.length > 0 ? state.downloadedPois : Data.pois)
-    ];
+    const base = [];
+    if (state.customPois && state.customPois.length) base.push(...state.customPois);
+    if (state.packPois && state.packPois.length) base.push(...state.packPois);
+    if (state.downloadedPois && state.downloadedPois.length) base.push(...state.downloadedPois);
+    if (base.length === 0) return Data.pois;
+    return base;
   }
 
   function matchesPoiCategory(p, filter) {
     if (!filter || filter === 'all') return true;
+    if (filter === 'Hastane') return p.type === 'Hastane';
+    if (filter === 'Toplanma') return p.type === 'Toplanma';
+    if (filter === 'Emniyet') return p.type === 'Emniyet';
+    if (filter === 'İtfaiye') return p.type === 'İtfaiye';
     if (filter === 'Su') return Boolean(p.type && p.type.includes('Su'));
+    if (filter === 'Sağlık') return p.type === 'Sağlık' || p.type === 'Eczane';
     if (filter === 'Özel') return p.type === 'Özel' || p.source === 'custom';
     return p.type === filter;
   }
@@ -423,6 +432,18 @@ window.PrepperApp = (() => {
     }).join('') || '<div class="stat-box" style="font-size:12px;color:var(--text-secondary)">Bu kategoride kayıtlı nokta bulunamadı.</div>';
 
     const countBy = (f) => allPois.filter((p) => matchesPoiCategory(p, f)).length;
+    const poiFilterChipsHtml = `
+      <div class="chip-row">
+        <button class="chip ${state.poiFilter === 'all' ? 'active' : ''}" data-poi-filter="all">Tümü (${allPois.length})</button>
+        <button class="chip ${state.poiFilter === 'Hastane' ? 'active' : ''}" data-poi-filter="Hastane">🏥 Hastane (${countBy('Hastane')})</button>
+        <button class="chip ${state.poiFilter === 'Toplanma' ? 'active' : ''}" data-poi-filter="Toplanma">🟢 Toplanma (${countBy('Toplanma')})</button>
+        <button class="chip ${state.poiFilter === 'Emniyet' ? 'active' : ''}" data-poi-filter="Emniyet">👮 Emniyet (${countBy('Emniyet')})</button>
+        <button class="chip ${state.poiFilter === 'İtfaiye' ? 'active' : ''}" data-poi-filter="İtfaiye">🚒 İtfaiye (${countBy('İtfaiye')})</button>
+        <button class="chip ${state.poiFilter === 'Su' ? 'active' : ''}" data-poi-filter="Su">🔵 Su (${countBy('Su')})</button>
+        <button class="chip ${state.poiFilter === 'Sağlık' ? 'active' : ''}" data-poi-filter="Sağlık">🩺 Sağlık/Ecz. (${countBy('Sağlık')})</button>
+        <button class="chip ${state.poiFilter === 'Özel' ? 'active' : ''}" data-poi-filter="Özel">🟡 Özel (${countBy('Özel')})</button>
+      </div>
+    `;
 
     const activeMapPack = state.activeMapPackId && Data.packContents[state.activeMapPackId];
 
@@ -448,6 +469,8 @@ window.PrepperApp = (() => {
           <button class="chip ${state.mapStyle === 'topo' ? 'active' : ''}" data-map-style="topo">⛰️ Topoğrafya</button>
           <button class="chip ${state.mapStyle === 'satellite' ? 'active' : ''}" data-map-style="satellite">🛰️ Uydu</button>
         </div>
+        <div style="font-size:11px;color:var(--text-secondary)"><b>Harita &amp; Liste Filtresi:</b> Kategori seçtiğinizde harita ve aşağıdaki en yakından en uzağa liste birlikte filtrelenir.</div>
+        ${poiFilterChipsHtml}
         <div style="display:flex;gap:8px;align-items:center">
           <button id="btn-download-area-tiles" class="action-btn green" style="flex:1">⬇️ Bu Bölgeyi Çevrimdışı İndir (~2.5 MB)</button>
           ${state.mapCachedCount > 0 ? '<button id="btn-clear-map-tiles" class="action-btn" style="flex:0 0 54px;color:var(--red)" title="Harita Karolarını Temizle">🗑️</button>' : ''}
@@ -456,9 +479,10 @@ window.PrepperApp = (() => {
           <button id="btn-download-area-pois" class="action-btn cyan" style="font-size:12px">📍 Çevremdeki Gerçek Noktaları İndir (3 km)</button>
           <button id="btn-add-custom-poi" class="action-btn orange" style="font-size:12px">📌 Kendi Noktamı Ekle</button>
         </div>
+        ${state.packPois.length === 0 ? '<button id="btn-go-map-packs" class="pill-btn status-ok" style="justify-content:center">🇹🇷 81 İl / 7 Bölge Acil Nokta Paketlerini İndir (1.8 MB) →</button>' : ''}
         ${state.mapDownloadText ? `<div class="mono" style="font-size:12px;color:var(--cyan)">${state.mapDownloadText}</div>` : ''}
         ${state.poiDownloadText ? `<div class="mono" style="font-size:12px;color:var(--green)">${state.poiDownloadText}</div>` : ''}
-        <div style="font-size:11px;color:var(--text-secondary)">🟢 Toplanma • 🔴 Sağlık • 🟠 Emniyet/İtfaiye • 🔵 Su • 🟡 Özel • Sürükleyerek gezinin, noktaya dokunup yönelin.</div>
+        <div style="font-size:11px;color:var(--text-secondary)">🟢 Toplanma • 🔴 Hastane • 🟠 Emniyet/İtfaiye • 🔵 Su • 🟡 Özel • Sürükleyerek gezinin, noktaya dokunup yönelin.</div>
       </div>
 
       <div class="card">
@@ -532,20 +556,13 @@ window.PrepperApp = (() => {
         </div>
       </div>
 
-      <div class="section-label">YAKINDAKİ ACİL NOKTALAR (${sortedPois.length})</div>
-      ${state.downloadedPois.length === 0 ? `
+      <div class="section-label">YAKINDAKİ ACİL NOKTALAR (${sortedPois.length} • EN YAKINDAN EN UZAĞA)</div>
+      ${(state.downloadedPois.length === 0 && state.packPois.length === 0) ? `
         <div class="stat-box" style="font-size:12px;color:var(--cyan);border-color:rgba(0,209,255,0.45)">
-          ℹ️ Şu an yalnızca <b>8 örnek başlangıç noktası</b> listeleniyor. Bulunduğunuz bölgedeki gerçek hastane, emniyet/polis, itfaiye, içme suyu çeşmesi ve toplanma alanlarını çevrimdışı indirmek için yukarıdaki <b>"📍 Çevremdeki Gerçek Noktaları İndir"</b> butonuna dokunun.
+          ℹ️ Şu an yalnızca <b>8 örnek başlangıç noktası</b> listeleniyor. Tüm Türkiye (41.582 nokta) veya bölgenizdeki hastane, emniyet, itfaiye, su ve toplanma alanlarını indirmek için <b>"🇹🇷 81 İl / 7 Bölge Paketlerini İndir"</b> veya <b>"📍 Çevremdeki Gerçek Noktaları İndir"</b> butonunu kullanın.
         </div>
       ` : ''}
-      <div class="chip-row">
-        <button class="chip ${state.poiFilter === 'all' ? 'active' : ''}" data-poi-filter="all">Tümü (${allPois.length})</button>
-        <button class="chip ${state.poiFilter === 'Toplanma' ? 'active' : ''}" data-poi-filter="Toplanma">🟢 Toplanma (${countBy('Toplanma')})</button>
-        <button class="chip ${state.poiFilter === 'Sağlık' ? 'active' : ''}" data-poi-filter="Sağlık">🔴 Sağlık (${countBy('Sağlık')})</button>
-        <button class="chip ${state.poiFilter === 'Emniyet' ? 'active' : ''}" data-poi-filter="Emniyet">🟠 Emniyet (${countBy('Emniyet')})</button>
-        <button class="chip ${state.poiFilter === 'Su' ? 'active' : ''}" data-poi-filter="Su">🔵 Su (${countBy('Su')})</button>
-        <button class="chip ${state.poiFilter === 'Özel' ? 'active' : ''}" data-poi-filter="Özel">🟡 Özel (${countBy('Özel')})</button>
-      </div>
+      ${poiFilterChipsHtml}
       ${poiRows}
       ${sortedPois.length > visibleLimit ? `<button id="btn-poi-show-all" class="action-btn">Tüm Noktaları Göster (${sortedPois.length})</button>` : ''}
     `;
@@ -1030,6 +1047,7 @@ window.PrepperApp = (() => {
     state.activeMapPackId = null;
     state.afadChecklistDone = {};
     state.blackbox = [];
+    state.packPois = [];
     state.downloadedPois = [];
     state.customPois = [];
     state.packNotice = '';
@@ -1163,7 +1181,22 @@ window.PrepperApp = (() => {
       }
     }
 
-    state.installedPacks = await Usb.installPack(pack);
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = '⏳ İndiriliyor...';
+    }
+    try {
+      state.installedPacks = await Usb.installPack(pack);
+    } catch (err) {
+      state.packNotice = `⚠️ "${pack.title}" indirilemedi: ${err.message} (İnternet bağlantınızı kontrol edin).`;
+      render();
+      return;
+    }
+    if (pack.assets && pack.assets[0] && pack.assets[0].url && pack.assets[0].url.includes('/maps/tr/tr-poi-')) {
+      state.packPois = await Usb.loadInstalledPoiPacks(state.catalog);
+      const cnt = state.installedPacks[pack.id] && state.installedPacks[pack.id].poiCount;
+      if (cnt) extraNote += ` (${cnt.toLocaleString('tr-TR')} gerçek acil nokta çevrimdışı yüklendi)`;
+    }
     state.lastMobileUsbFile = null;
     let usbNote = '';
     try {
@@ -1353,10 +1386,14 @@ window.PrepperApp = (() => {
       render();
       return;
     }
-    if (content.kind === 'map_pack') {
+    if (content.kind === 'map_pack' || content.kind === 'poi_pack') {
       state.activeMapPackId = packId;
       localStorage.setItem('prepper_active_map_v1', packId);
-      if (content.centerLat && content.centerLon) {
+      if (content.useGpsCenter) {
+        state.mapCenterLat = state.gps.lat;
+        state.mapCenterLon = state.gps.lon;
+        state.mapZoom = 12;
+      } else if (content.centerLat && content.centerLon) {
         state.mapCenterLat = content.centerLat;
         state.mapCenterLon = content.centerLon;
       }
@@ -1585,7 +1622,7 @@ window.PrepperApp = (() => {
     if (!state.showOnboarding) return;
     overlay.innerHTML = `
       <div class="modal-sheet" style="max-height:95dvh;border-radius:18px;margin:auto">
-        <div class="badge cyan">ACİL DURUM OFFLINE • MOBILE PREPPER DISK v1.7</div>
+        <div class="badge cyan">ACİL DURUM OFFLINE • MOBILE PREPPER DISK v1.8</div>
         <div style="font-size:20px;font-weight:800">${t('onboardingTitle')}</div>
         <div style="font-size:13px;color:var(--text-secondary)">${t('onboardingSub')}</div>
         <div class="section-label">1. DİL SEÇİMİ (5 DİL TABANI)</div>
@@ -1821,10 +1858,20 @@ window.PrepperApp = (() => {
           await Usb.writeAreaPoisToUsb(res.pois);
           state.poiFilter = 'all';
           state.poiShowAll = false;
-          state.poiDownloadText = `✅ ${res.pois.length} gerçek nokta çevrimdışı kaydedildi! (Toplanma: ${res.counts.Toplanma}, Sağlık: ${res.counts.Sağlık}, Emniyet: ${res.counts.Emniyet}, Su: ${res.counts.Su})`;
+          state.poiDownloadText = `✅ ${res.pois.length} gerçek nokta çevrimdışı kaydedildi! (Toplanma: ${res.counts.Toplanma}, Hastane: ${res.counts.Hastane}, Emniyet: ${res.counts.Emniyet}, İtfaiye: ${res.counts.İtfaiye}, Su: ${res.counts.Su})`;
         } catch (err) {
           state.poiDownloadText = '⚠️ ' + err.message;
         }
+        render();
+      };
+    }
+
+    const goMapPacksBtn = document.getElementById('btn-go-map-packs');
+    if (goMapPacksBtn) {
+      goMapPacksBtn.onclick = () => {
+        state.tab = 'vault';
+        state.vaultSubTab = 'packs';
+        state.packFilterLayer = 'map';
         render();
       };
     }
@@ -1843,10 +1890,12 @@ window.PrepperApp = (() => {
           <input id="in-cpoi-name" class="input" placeholder="Örn: Resmi AFAD Toplanma Alanım / Aile Parkı">
           <select id="in-cpoi-type" class="select">
             <option value="Toplanma">🟢 Toplanma Alanı</option>
-            <option value="Özel">🟡 Özel / Aile Buluşma Noktası</option>
-            <option value="Sağlık">🔴 Sağlık / Hastane</option>
-            <option value="Emniyet">🟠 Emniyet / İtfaiye</option>
+            <option value="Hastane">🏥 Hastane</option>
+            <option value="Emniyet">👮 Emniyet / Polis</option>
+            <option value="İtfaiye">🚒 İtfaiye</option>
             <option value="Su">🔵 Su Kaynağı</option>
+            <option value="Sağlık">🩺 Sağlık Merkezi / Eczane</option>
+            <option value="Özel">🟡 Özel / Aile Buluşma Noktası</option>
           </select>
           <select id="in-cpoi-src" class="select">
             <option value="gps">🛰️ Mevcut GPS Konumumu Kullan</option>
@@ -2229,6 +2278,7 @@ window.PrepperApp = (() => {
       btn.onclick = async (ev) => {
         ev.stopPropagation();
         state.installedPacks = await Usb.removePack(btn.dataset.removePack);
+        state.packPois = await Usb.loadInstalledPoiPacks(state.catalog);
         if (state.activeMapPackId === btn.dataset.removePack) {
           state.activeMapPackId = null;
           localStorage.removeItem('prepper_active_map_v1');
@@ -2273,6 +2323,7 @@ window.PrepperApp = (() => {
           if (iceRaw) state.iceData = JSON.parse(iceRaw);
           state.downloadedPois = JSON.parse(localStorage.getItem('prepper_downloaded_pois_v1') || '[]');
           state.customPois = JSON.parse(localStorage.getItem('prepper_custom_pois_v1') || '[]');
+          state.packPois = await Usb.loadInstalledPoiPacks(state.catalog);
           state.usbNotice = r.kind === 'full'
             ? `✅ USB tam yedeği geri yüklendi (${r.restoredPacks} paket + kara kutu/çanta kayıtları).`
             : `✅ "${r.packTitle}" USB üzerinden geri yüklendi.`;

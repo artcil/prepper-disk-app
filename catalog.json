@@ -195,6 +195,134 @@
       ]
     },
     {
+      "id": "tr-poi-all",
+      "title": "🇹🇷 Türkiye 81 İl — Tüm Acil Durum Noktaları (41.582 Nokta)",
+      "layer": "map",
+      "parentId": "maps/tr",
+      "regionCode": "TR",
+      "mapTier": "country",
+      "detailLevel": "poi-only",
+      "version": "2026.12",
+      "sizeBytes": 1852100,
+      "sha256": "hotosm-tur-all-2026-12",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/maps/tr/tr-poi-turkiye-all.json", "type": "application/json" }
+      ]
+    },
+    {
+      "id": "tr-poi-marmara",
+      "title": "📍 Marmara Bölgesi — Acil Durum Noktaları (14.244 Nokta)",
+      "layer": "map",
+      "parentId": "maps/tr",
+      "regionCode": "TR-MARMARA",
+      "mapTier": "region",
+      "detailLevel": "poi-only",
+      "version": "2026.12",
+      "sizeBytes": 643100,
+      "sha256": "hotosm-tur-marmara-2026-12",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/maps/tr/tr-poi-marmara.json", "type": "application/json" }
+      ]
+    },
+    {
+      "id": "tr-poi-ege",
+      "title": "📍 Ege Bölgesi — Acil Durum Noktaları (6.714 Nokta)",
+      "layer": "map",
+      "parentId": "maps/tr",
+      "regionCode": "TR-EGE",
+      "mapTier": "region",
+      "detailLevel": "poi-only",
+      "version": "2026.12",
+      "sizeBytes": 296981,
+      "sha256": "hotosm-tur-ege-2026-12",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/maps/tr/tr-poi-ege.json", "type": "application/json" }
+      ]
+    },
+    {
+      "id": "tr-poi-ic-anadolu",
+      "title": "📍 İç Anadolu Bölgesi — Acil Durum Noktaları (5.225 Nokta)",
+      "layer": "map",
+      "parentId": "maps/tr",
+      "regionCode": "TR-ICANADOLU",
+      "mapTier": "region",
+      "detailLevel": "poi-only",
+      "version": "2026.12",
+      "sizeBytes": 237051,
+      "sha256": "hotosm-tur-icanadolu-2026-12",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/maps/tr/tr-poi-ic-anadolu.json", "type": "application/json" }
+      ]
+    },
+    {
+      "id": "tr-poi-akdeniz",
+      "title": "📍 Akdeniz Bölgesi — Acil Durum Noktaları (6.593 Nokta)",
+      "layer": "map",
+      "parentId": "maps/tr",
+      "regionCode": "TR-AKDENIZ",
+      "mapTier": "region",
+      "detailLevel": "poi-only",
+      "version": "2026.12",
+      "sizeBytes": 287838,
+      "sha256": "hotosm-tur-akdeniz-2026-12",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/maps/tr/tr-poi-akdeniz.json", "type": "application/json" }
+      ]
+    },
+    {
+      "id": "tr-poi-karadeniz",
+      "title": "📍 Karadeniz Bölgesi — Acil Durum Noktaları (3.599 Nokta)",
+      "layer": "map",
+      "parentId": "maps/tr",
+      "regionCode": "TR-KARADENIZ",
+      "mapTier": "region",
+      "detailLevel": "poi-only",
+      "version": "2026.12",
+      "sizeBytes": 159870,
+      "sha256": "hotosm-tur-karadeniz-2026-12",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/maps/tr/tr-poi-karadeniz.json", "type": "application/json" }
+      ]
+    },
+    {
+      "id": "tr-poi-dogu-anadolu",
+      "title": "📍 Doğu Anadolu Bölgesi — Acil Durum Noktaları (2.088 Nokta)",
+      "layer": "map",
+      "parentId": "maps/tr",
+      "regionCode": "TR-DOGU",
+      "mapTier": "region",
+      "detailLevel": "poi-only",
+      "version": "2026.12",
+      "sizeBytes": 93058,
+      "sha256": "hotosm-tur-dogu-2026-12",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/maps/tr/tr-poi-dogu-anadolu.json", "type": "application/json" }
+      ]
+    },
+    {
+      "id": "tr-poi-guneydogu",
+      "title": "📍 Güneydoğu Anadolu — Acil Durum Noktaları (3.119 Nokta)",
+      "layer": "map",
+      "parentId": "maps/tr",
+      "regionCode": "TR-GUNEYDOGU",
+      "mapTier": "region",
+      "detailLevel": "poi-only",
+      "version": "2026.12",
+      "sizeBytes": 135750,
+      "sha256": "hotosm-tur-guneydogu-2026-12",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/maps/tr/tr-poi-guneydogu.json", "type": "application/json" }
+      ]
+    },
+    {
       "id": "tr-34-istanbul-poi",
       "title": "İstanbul — Toplanma Alanları, Hastane & Su Kaynakları (POI)",
       "layer": "map",
