@@ -529,67 +529,10 @@ window.PrepperApp = (() => {
 
     return `
       <div class="section-label">${t('secMapTelemetry')}</div>
-      <div class="card">
-        <div class="card-title-row">
-          <span class="card-title">🗺️ Harita &amp; Yakındaki Acil Noktalar</span>
-          <span class="badge ${state.hasRealGps ? 'green' : 'orange'}">${state.hasRealGps ? `🟢 GPS ±${state.gps.accM}m` : '🟡 Konum Bekleniyor'}</span>
-        </div>
-        ${state.gpsError ? `<div class="warn-banner" style="font-size:12px">⚠️ ${state.gpsError}</div>` : ''}
-        ${activeMapPack ? `<div style="font-size:12px;color:var(--green)">✅ ${activeMapPack.layerLabel}</div>` : ''}
-        <div style="position:relative">
-          <canvas id="offline-map-canvas" style="width:100%;height:280px;display:block;border-radius:10px;border:1px solid #262932;touch-action:none"></canvas>
-          <div style="position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px">
-            <button id="btn-map-zoom-in" class="pill-btn" style="width:36px;height:36px;justify-content:center;font-size:17px">+</button>
-            <button id="btn-map-zoom-out" class="pill-btn" style="width:36px;height:36px;justify-content:center;font-size:17px">−</button>
-            <button id="btn-map-recenter" class="pill-btn" style="width:36px;height:36px;justify-content:center;font-size:15px" title="Konumuma Odaklan">📍</button>
-          </div>
-        </div>
-        <div class="chip-row">
-          <button class="chip ${state.mapStyle === 'street' ? 'active' : ''}" data-map-style="street">☀️ Sokak</button>
-          <button class="chip ${state.mapStyle === 'dark' ? 'active' : ''}" data-map-style="dark">🌑 Koyu</button>
-          <button class="chip ${state.mapStyle === 'topo' ? 'active' : ''}" data-map-style="topo">⛰️ Topoğrafya</button>
-          <button class="chip ${state.mapStyle === 'satellite' ? 'active' : ''}" data-map-style="satellite">🛰️ Uydu</button>
-        </div>
-
-        <div style="border-top:1px solid var(--border-subtle);padding-top:10px;display:flex;flex-direction:column;gap:8px">
-          <div class="card-title-row">
-            <span style="font-size:12px;font-weight:800;color:var(--cyan)">📍 En Yakından En Uzağa (${sortedPois.length})</span>
-            <button id="btn-top-refresh-gps" class="pill-btn status-ok" style="min-height:28px;padding:4px 8px;font-size:11px">🛰️ Konumuma Git</button>
-          </div>
-          ${poiFilterChipsHtml}
-          ${noRealPoisYet ? `
-            <button id="btn-quick-install-tr-all" class="action-btn green-solid" style="font-size:13px">⚡ Türkiye 81 İl Acil Noktalarını Yükle (41.582 Nokta • 1.8 MB)</button>
-            <div style="font-size:11px;color:var(--orange)">⚠️ Şu an yalnızca 8 örnek başlangıç noktası görünüyor. Size en yakın hastane, emniyet, itfaiye, su ve toplanma noktalarını görmek için yukarıdaki butona dokunun.</div>
-          ` : ''}
-          <div class="poi-scroll-list">
-            ${poiRows}
-          </div>
-          ${sortedPois.length > visibleLimit ? `<button id="btn-poi-show-all" class="pill-btn" style="justify-content:center">Daha Fazla Göster (${sortedPois.length})</button>` : ''}
-          <div style="font-size:11px;color:var(--text-secondary)">🟢 Toplanma • 🔴 Hastane • 🟠 Emniyet/İtfaiye • 🔵 Su • 🟡 Özel • Noktaya dokununca harita &amp; pusula hemen o noktaya döner.</div>
-        </div>
-      </div>
 
       <div class="card">
         <div class="card-title-row">
-          <span class="card-title">⬇️ Harita &amp; Bölge Verisi İndir</span>
-          <span id="map-cached-badge" class="badge ${state.mapCachedCount > 0 ? 'green' : 'cyan'}">${state.mapCachedCount} karo önbellekte</span>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <button id="btn-download-area-tiles" class="action-btn green" style="flex:1">⬇️ Bu Bölge Haritasını Çevrimdışı İndir (~2.5 MB)</button>
-          ${state.mapCachedCount > 0 ? '<button id="btn-clear-map-tiles" class="action-btn" style="flex:0 0 54px;color:var(--red)" title="Harita Karolarını Temizle">🗑️</button>' : ''}
-        </div>
-        <div class="grid-2">
-          <button id="btn-download-area-pois" class="action-btn cyan" style="font-size:12px">📍 Çevremdeki Canlı Noktaları İndir (3 km)</button>
-          <button id="btn-add-custom-poi" class="action-btn orange" style="font-size:12px">📌 Kendi Noktamı Ekle</button>
-        </div>
-        <button id="btn-go-map-packs" class="pill-btn status-ok" style="justify-content:center">🇹🇷 7 Bölge / 81 İl Paket Seçimine Git →</button>
-        ${state.mapDownloadText ? `<div class="mono" style="font-size:12px;color:var(--cyan)">${state.mapDownloadText}</div>` : ''}
-        ${state.poiDownloadText ? `<div class="mono" style="font-size:12px;color:var(--green)">${state.poiDownloadText}</div>` : ''}
-      </div>
-
-      <div class="card">
-        <div class="card-title-row">
-          <span class="card-title">🧭 Canlı Yön Oku & Pusula</span>
+          <span class="card-title">🧭 Canlı Yön Oku &amp; Pusula</span>
           <span id="compass-sensor-badge" class="badge ${state.compassActive ? 'green' : 'orange'}">${state.compassActive ? '🟢 ' + state.compassSource : '🟡 ' + state.compassSource}</span>
         </div>
         <div id="compass-heading-text" class="mono" style="font-size:12px;text-align:center;color:var(--cyan)">
@@ -620,8 +563,9 @@ window.PrepperApp = (() => {
       <div class="card">
         <div class="card-title-row">
           <span class="card-title">🛰️ ${state.gps.source}</span>
-          <span class="badge ${state.hasRealGps ? 'green' : 'orange'}">±${state.gps.accM} m</span>
+          <span class="badge ${state.hasRealGps ? 'green' : 'orange'}">${state.hasRealGps ? `🟢 ±${state.gps.accM} m` : '🟡 Konum Bekleniyor'}</span>
         </div>
+        ${state.gpsError ? `<div class="warn-banner" style="font-size:12px">⚠️ ${state.gpsError}</div>` : ''}
         <div id="live-gps-summary" class="mono" style="font-size:13px;color:var(--cyan)">
           ${state.gps.lat.toFixed(5)}, ${state.gps.lon.toFixed(5)} • Rakım: <b>${state.gps.altM}m</b><br>
           MGRS (AFAD): <b>${mgrs}</b>
@@ -639,7 +583,7 @@ window.PrepperApp = (() => {
       </div>
 
       <div class="card">
-        <div class="card-title">📲 Çevrimdışı Konum Gönder & Al (3 Kanal)</div>
+        <div class="card-title">📲 Çevrimdışı Konum Gönder &amp; Al (3 Kanal)</div>
         <div class="stat-box mono" style="font-size:11px;word-break:break-all">${smsPayload}</div>
         <div class="grid-2">
           <a class="action-btn green" style="text-decoration:none" href="sms:?body=${encodeURIComponent(smsPayload)}">✉️ SMS Gönder</a>
@@ -656,6 +600,56 @@ window.PrepperApp = (() => {
           <input id="input-decode-sms" class="input" placeholder="Gelen SMS / Koordinat yapıştır (40.98, 29.03)">
           <button id="btn-decode-sms" class="action-btn cyan" style="flex:0 0 90px">Çöz</button>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <span class="card-title">🗺️ Çevrimdışı Harita Görüntüleyici</span>
+          <span id="map-cached-badge" class="badge ${state.mapCachedCount > 0 ? 'green' : 'cyan'}">${state.mapCachedCount} karo önbellekte</span>
+        </div>
+        ${activeMapPack ? `<div style="font-size:12px;color:var(--green)">✅ ${activeMapPack.layerLabel}</div>` : ''}
+        <div style="position:relative">
+          <canvas id="offline-map-canvas" style="width:100%;height:280px;display:block;border-radius:10px;border:1px solid #262932;touch-action:none"></canvas>
+          <div style="position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px">
+            <button id="btn-map-zoom-in" class="pill-btn" style="width:36px;height:36px;justify-content:center;font-size:17px">+</button>
+            <button id="btn-map-zoom-out" class="pill-btn" style="width:36px;height:36px;justify-content:center;font-size:17px">−</button>
+            <button id="btn-map-recenter" class="pill-btn" style="width:36px;height:36px;justify-content:center;font-size:15px" title="Konumuma Odaklan">📍</button>
+          </div>
+        </div>
+        <div class="chip-row">
+          <button class="chip ${state.mapStyle === 'street' ? 'active' : ''}" data-map-style="street">☀️ Sokak</button>
+          <button class="chip ${state.mapStyle === 'dark' ? 'active' : ''}" data-map-style="dark">🌑 Koyu</button>
+          <button class="chip ${state.mapStyle === 'topo' ? 'active' : ''}" data-map-style="topo">⛰️ Topoğrafya</button>
+          <button class="chip ${state.mapStyle === 'satellite' ? 'active' : ''}" data-map-style="satellite">🛰️ Uydu</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="btn-download-area-tiles" class="action-btn green" style="flex:1">⬇️ Bu Bölge Haritasını Çevrimdışı İndir (~2.5 MB)</button>
+          ${state.mapCachedCount > 0 ? '<button id="btn-clear-map-tiles" class="action-btn" style="flex:0 0 54px;color:var(--red)" title="Harita Karolarını Temizle">🗑️</button>' : ''}
+        </div>
+        <div class="grid-2">
+          <button id="btn-download-area-pois" class="action-btn cyan" style="font-size:12px">📍 Çevremdeki Canlı Noktaları İndir (3 km)</button>
+          <button id="btn-add-custom-poi" class="action-btn orange" style="font-size:12px">📌 Kendi Noktamı Ekle</button>
+        </div>
+        <button id="btn-go-map-packs" class="pill-btn status-ok" style="justify-content:center">🇹🇷 7 Bölge / 81 İl Paket Seçimine Git →</button>
+        ${state.mapDownloadText ? `<div class="mono" style="font-size:12px;color:var(--cyan)">${state.mapDownloadText}</div>` : ''}
+        ${state.poiDownloadText ? `<div class="mono" style="font-size:12px;color:var(--green)">${state.poiDownloadText}</div>` : ''}
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <span class="card-title">📍 Yakındaki Acil Noktalar &amp; Seçmeli Menü (${sortedPois.length})</span>
+          <button id="btn-top-refresh-gps" class="pill-btn status-ok" style="min-height:28px;padding:4px 8px;font-size:11px">🛰️ Konumuma Git</button>
+        </div>
+        ${poiFilterChipsHtml}
+        ${noRealPoisYet ? `
+          <button id="btn-quick-install-tr-all" class="action-btn green-solid" style="font-size:13px">⚡ Türkiye 81 İl Acil Noktalarını Yükle (41.582 Nokta • 1.8 MB)</button>
+          <div style="font-size:11px;color:var(--orange)">⚠️ Şu an yalnızca 8 örnek başlangıç noktası görünüyor. Size en yakın hastane, emniyet, itfaiye, su ve toplanma noktalarını görmek için yukarıdaki butona dokunun.</div>
+        ` : ''}
+        <div class="poi-scroll-list">
+          ${poiRows}
+        </div>
+        ${sortedPois.length > visibleLimit ? `<button id="btn-poi-show-all" class="pill-btn" style="justify-content:center">Daha Fazla Göster (${sortedPois.length})</button>` : ''}
+        <div style="font-size:11px;color:var(--text-secondary)">🟢 Toplanma • 🔴 Hastane • 🟠 Emniyet/İtfaiye • 🔵 Su • 🟡 Özel • Noktaya dokununca harita &amp; pusula hemen o noktaya döner.</div>
       </div>
     `;
   }
