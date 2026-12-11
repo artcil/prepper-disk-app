@@ -14,6 +14,8 @@ window.PrepperApp = (() => {
     vaultSubTab: 'wiki',
     wikiQuery: '',
     falloutHours: 7,
+    kiAge: 'adult',
+    kiForm: 'tab65',
     triageNode: 'start',
     activeGuideId: null,
     activeGuideStep: 0,
@@ -52,6 +54,8 @@ window.PrepperApp = (() => {
     stepsWalked: 0,
     activeMapPackId: localStorage.getItem('prepper_active_map_v1') || null,
     packNotice: '',
+    usbNotice: '',
+    lastMobileUsbFile: null,
     afadChecklistDone: JSON.parse(localStorage.getItem('prepper_afad_chk_v1') || '{}'),
     blackbox: JSON.parse(localStorage.getItem('prepper_blackbox_v1') || '[]'),
     iceData: JSON.parse(localStorage.getItem('prepper_ice_v1') || '{"name":"","blood":"A Rh+","allergy":"Yok","meds":"","contact":""}'),
@@ -83,6 +87,7 @@ window.PrepperApp = (() => {
       render();
     });
     registerSW();
+    await Usb.initSavedTargetHandle();
     await loadCatalog();
     startSensors();
     render();
@@ -576,6 +581,24 @@ window.PrepperApp = (() => {
         </div>
         <input id="in-fallout-hours" class="input" type="number" step="1" min="1" max="720" value="${state.falloutHours}" placeholder="Geçen saat">
         <div id="fallout-result" class="stat-box"></div>
+        <div style="border-top:1px solid var(--border-subtle);padding-top:10px;margin-top:4px">
+          <div style="font-size:13px;font-weight:800;margin-bottom:6px">💊 Potasyum İyodür (KI) Pratik Ölçü Rehberi (Tablet / Çay Kaşığı)</div>
+          <div class="grid-2">
+            <select id="in-ki-age" class="select">
+              <option value="adult" ${state.kiAge === 'adult' ? 'selected' : ''}>Yetişkin / 12+ yaş</option>
+              <option value="child" ${state.kiAge === 'child' ? 'selected' : ''}>Çocuk (3–12 yaş)</option>
+              <option value="toddler" ${state.kiAge === 'toddler' ? 'selected' : ''}>Bebek (1 ay–3 yaş)</option>
+              <option value="newborn" ${state.kiAge === 'newborn' ? 'selected' : ''}>Yenidoğan (&lt;1 ay)</option>
+            </select>
+            <select id="in-ki-form" class="select">
+              <option value="tab65" ${state.kiForm === 'tab65' ? 'selected' : ''}>65 mg Hazır Tablet (AFAD)</option>
+              <option value="tab130" ${state.kiForm === 'tab130' ? 'selected' : ''}>130 mg Hazır Tablet</option>
+              <option value="spoon" ${state.kiForm === 'spoon' ? 'selected' : ''}>Çay Kaşığı (Ez &amp; Suda Erit)</option>
+              <option value="liquid65" ${state.kiForm === 'liquid65' ? 'selected' : ''}>65 mg/mL Hazır Sıvı</option>
+            </select>
+          </div>
+          <div id="ki-dose-result" class="stat-box" style="margin-top:8px"></div>
+        </div>
       </div>
 
       <div class="card">
@@ -599,6 +622,37 @@ window.PrepperApp = (() => {
   }
 
   // ==================== TAB 4: ARŞİV, WİKİPEDA, PAKETLER & HARİCİ USB ====================
+  function renderStorageTargetCard() {
+    const target = Usb.getStorageTarget();
+    const isUsb = target.mode !== 'phone';
+    const isDirect = Usb.supportsDirectDirectoryWrite();
+    const syncTime = target.lastSyncedAt ? new Date(target.lastSyncedAt).toLocaleTimeString('tr-TR') : 'Henüz yapılmadı';
+    return `
+      <div class="card" style="border-color:${isUsb ? 'rgba(48,209,88,0.55)' : 'rgba(0,209,255,0.4)'}">
+        <div class="card-title-row">
+          <span class="card-title">💾 Aktif Kayıt Hedefi (USB / Klasör Seçimi)</span>
+          <span class="badge ${isUsb ? 'green' : 'cyan'}">${isUsb ? '🔌 USB / KLASÖR AKTİF' : '📱 TELEFON HAFIZASI'}</span>
+        </div>
+        <div class="stat-box" style="font-size:12px;line-height:1.5">
+          <div><b>Kayıt Yeri:</b> <span class="mono" style="color:${isUsb ? 'var(--green)' : 'var(--cyan)'}">${target.folderName}</span></div>
+          <div style="color:var(--text-secondary)">Mod: ${isDirect ? 'Doğrudan USB/Klasör Yazma Destekli' : 'Mobil USB / Dosyalarım Aktarım Modu'} • Son Kayıt: ${syncTime}</div>
+        </div>
+        <div class="grid-2">
+          <button class="action-btn cyan js-pick-save-dir" style="font-size:13px">📂 USB / Kayıt Klasörü Seç</button>
+          <button class="action-btn ${!isUsb ? 'green' : ''} js-pick-phone-dir" style="font-size:13px">📱 Telefon Hafızası</button>
+        </div>
+        ${isUsb ? `
+          <button class="action-btn green-solid js-sync-all-usb">💾 TÜM KURULU PAKETLERİ &amp; VERİLERİ USB'YE KAYDET</button>
+          ${target.mode === 'usb_mobile' ? `
+            <div style="font-size:11px;color:var(--text-secondary);line-height:1.45">
+              <b>Android Chrome İpucu:</b> Büyük dosyaların doğrudan USB diske inmesi için Chrome <b>⋮ → İndirilenler → ⚙️ → İndirme konumu</b> üzerinden Harici USB'yi seçebilirsiniz; yukarıdaki butonla da tüm arşivi tek dokunuşla USB/Dosyalarım'a kaydedebilirsiniz.
+            </div>
+          ` : ''}
+        ` : ''}
+      </div>
+    `;
+  }
+
   function renderVaultTab() {
     const usb = Usb.getMountedStatus();
     const packs = (state.catalog && state.catalog.packs) || [];
@@ -732,7 +786,13 @@ window.PrepperApp = (() => {
 
       return `
         ${subTabsHtml}
-        ${state.packNotice ? `<div class="warn-banner" style="border-color:var(--green);background:rgba(48,209,88,0.14);color:#D6FFE0">${state.packNotice}</div>` : ''}
+        ${state.packNotice ? `
+          <div class="warn-banner" style="border-color:var(--green);background:rgba(48,209,88,0.14);color:#D6FFE0">
+            <div>${state.packNotice}</div>
+            ${state.lastMobileUsbFile ? '<div style="margin-top:8px"><button class="pill-btn status-ok js-save-last-usb">💾 Paketi USB / Dosyalara Kaydet</button></div>' : ''}
+          </div>
+        ` : ''}
+        ${renderStorageTargetCard()}
         <div class="card">
           <div class="card-title-row">
             <span class="card-title">📱 Uygulama Kurulumu & Kaldırma</span>
@@ -782,6 +842,8 @@ window.PrepperApp = (() => {
 
     return `
       ${subTabsHtml}
+      ${state.usbNotice ? `<div class="warn-banner" style="border-color:var(--green);background:rgba(48,209,88,0.14);color:#D6FFE0">${state.usbNotice}</div>` : ''}
+      ${renderStorageTargetCard()}
       <div class="card" style="border-color:rgba(48,209,88,0.4)">
         <div class="card-title-row">
           <span class="card-title">📱 Uygulama Kurulumu & Verileri Sil</span>
@@ -803,13 +865,19 @@ window.PrepperApp = (() => {
         </div>
         <div style="font-size:12px;color:var(--text-secondary)">${t('usbSub')}</div>
         <div class="grid-2">
-          <button id="btn-mount-usb-dir" class="action-btn cyan">📂 USB Klasörü Seç (Android)</button>
+          <button id="btn-mount-usb-dir" class="action-btn cyan">📂 USB Klasörü Seç &amp; Oluştur</button>
           <label class="action-btn" style="cursor:pointer">
-            📄 USB Dosya Seç (iOS/Genel)
+            📄 USB Dosya Seç (Oku)
             <input id="in-usb-files" type="file" multiple class="hidden">
           </label>
         </div>
-        <button id="btn-dl-usb-manifest" class="pill-btn" style="justify-content:center">⬇️ USB için manifest-usb.json İndir</button>
+        <div class="grid-2">
+          <button id="btn-dl-usb-manifest" class="pill-btn" style="justify-content:center">⬇️ manifest-usb.json</button>
+          <label class="pill-btn status-ok" style="justify-content:center;cursor:pointer">
+            📥 USB Yedek Yükle (.json)
+            <input id="in-restore-usb-json" type="file" accept=".json,application/json" class="hidden">
+          </label>
+        </div>
         ${usbListHtml}
       </div>
 
@@ -940,6 +1008,7 @@ window.PrepperApp = (() => {
   async function openDualStorageModal(pack) {
     const check = await Usb.checkStorageForBytes(pack.sizeBytes);
     const spaceBox = renderStorageCheckBox(check);
+    const target = Usb.getStorageTarget();
     openModal(`
       <div class="card-title-row">
         <button class="pill-btn" id="m-close">✕ Kapat</button>
@@ -947,6 +1016,10 @@ window.PrepperApp = (() => {
       </div>
       <div style="font-size:18px;font-weight:800">${pack.title}</div>
       ${spaceBox}
+      <div class="stat-box" style="font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span><b>Aktif Kayıt Hedefi:</b> <span class="mono" style="color:var(--cyan)">${target.folderName}</span></span>
+        <button id="m-pick-usb-dir" class="pill-btn status-ok" style="flex-shrink:0">📂 Klasör Seç</button>
+      </div>
       <div class="card" style="padding:12px;border-color:rgba(0,209,255,0.45)">
         <div class="card-title-row">
           <span class="card-title">📱 Seçenek 1: Telefon Hafızasına İndir</span>
@@ -965,7 +1038,8 @@ window.PrepperApp = (() => {
           <span class="badge green">0 MB Telefon Kotası</span>
         </div>
         <div style="font-size:12px;color:var(--text-secondary);line-height:1.5">
-          <b>.zim</b> dosyasını exFAT formatlı bir USB-C / OTG belleğe kaydedip telefona taktığınızda, telefon hafızasından hiç yer harcamadan doğrudan USB üzerinden okuyabilirsiniz.
+          <b>.zim</b> dosyasını exFAT formatlı bir USB-C / OTG belleğe kaydedip telefona taktığınızda, telefon hafızasından hiç yer harcamadan doğrudan USB üzerinden okuyabilirsiniz.<br>
+          <b>Android Chrome İpucu:</b> <b>⋮ → İndirilenler → ⚙️ → İndirme konumu</b> üzerinden Harici USB'yi seçerseniz 2.8 GB dosya doğrudan USB diske iner.
         </div>
         <div class="grid-2">
           <button id="m-go-usb-tab" class="action-btn green" style="font-size:13px">🔌 USB & Kimlik Sekmesi</button>
@@ -974,6 +1048,10 @@ window.PrepperApp = (() => {
       </div>
     `);
     document.getElementById('m-close').onclick = closeModal;
+    document.getElementById('m-pick-usb-dir').onclick = async () => {
+      await handlePickSaveDirectory();
+      openDualStorageModal(pack);
+    };
     document.getElementById('m-go-usb-tab').onclick = () => {
       closeModal();
       state.vaultSubTab = 'usb';
@@ -1013,13 +1091,27 @@ window.PrepperApp = (() => {
     }
 
     state.installedPacks = await Usb.installPack(pack);
-    state.packNotice = `✅ "${pack.title}" indirildi${extraNote}! Açmak için "📂 Aç" butonuna dokunun.`;
+    state.lastMobileUsbFile = null;
+    let usbNote = '';
+    try {
+      const usbWrite = await Usb.writePackToUsbTarget(pack, packMeta, Data);
+      if (usbWrite.ok && usbWrite.method === 'direct_usb') {
+        usbNote = ` • 💾 Seçili USB klasörüne de yazıldı (${usbWrite.path})`;
+      } else if (usbWrite.ok && usbWrite.method === 'mobile_export_ready') {
+        state.lastMobileUsbFile = { fileName: usbWrite.fileName, content: usbWrite.jsonContent };
+        usbNote = ' • 🔌 USB / Dosyalara kaydetmek için alttaki butona basın';
+      }
+    } catch {
+      usbNote = '';
+    }
+    state.packNotice = `✅ "${pack.title}" indirildi${extraNote}${usbNote}! Açmak için "📂 Aç" butonuna dokunun.`;
     render();
     updateStorageReadout();
   }
 
   function openPackSpaceCheckModal(pack, check, triggerBtn) {
     const spaceBox = renderStorageCheckBox(check);
+    const target = Usb.getStorageTarget();
     openModal(`
       <div class="card-title-row">
         <button class="pill-btn" id="m-close">✕ Kapat</button>
@@ -1027,10 +1119,18 @@ window.PrepperApp = (() => {
       </div>
       <div style="font-size:18px;font-weight:800">${pack.title}</div>
       ${spaceBox}
-      <button id="m-confirm-phone-install" class="action-btn green-solid">📱 Telefon Hafızasına Yükle (${check.requiredText})</button>
+      <div class="stat-box" style="font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span><b>Kayıt Hedefi:</b> <span class="mono" style="color:var(--cyan)">${target.folderName}</span></span>
+        <button id="m-pick-usb-dir" class="pill-btn status-ok" style="flex-shrink:0">📂 Klasör Seç</button>
+      </div>
+      <button id="m-confirm-phone-install" class="action-btn green-solid">📱 Yükle &amp; Seçili Hedefe Kaydet (${check.requiredText})</button>
       <button id="m-switch-usb-opt" class="action-btn cyan">🔌 Harici USB-C / OTG Kullan (0 MB)</button>
     `);
     document.getElementById('m-close').onclick = closeModal;
+    document.getElementById('m-pick-usb-dir').onclick = async () => {
+      await handlePickSaveDirectory();
+      openPackSpaceCheckModal(pack, check, triggerBtn);
+    };
     document.getElementById('m-confirm-phone-install').onclick = async () => {
       closeModal();
       await executePackInstall(pack, triggerBtn);
@@ -1040,6 +1140,41 @@ window.PrepperApp = (() => {
       state.vaultSubTab = 'usb';
       render();
     };
+  }
+
+  async function handlePickSaveDirectory() {
+    try {
+      const res = await Usb.selectSaveDirectory();
+      if (res.mode === 'usb_dir') {
+        state.usbNotice = `✅ Harici kayıt klasörü hazır: ${res.folderName} (PrepperDisk klasörleri ve manifest-usb.json oluşturuldu). Artık tüm kurulan paketler otomatik buraya yazılır.`;
+      } else {
+        state.usbNotice = `✅ Mobil USB / Dosyalarım kayıt modu aktif edildi. Kurulu tüm paketleri "💾 TÜM KURULU PAKETLERİ & VERİLERİ USB'YE KAYDET" butonuyla USB/Dosyalarım'a aktarabilirsiniz.`;
+      }
+      state.packNotice = state.usbNotice;
+      render();
+      return res;
+    } catch (err) {
+      if (err && err.name !== 'AbortError') {
+        alert('Klasör seçilemedi: ' + err.message);
+      }
+      return null;
+    }
+  }
+
+  async function handleSyncAllToUsb() {
+    try {
+      const res = await Usb.syncAllToUsbDisk(state.catalog, Data, state);
+      if (res.cancelled) return;
+      if (res.method === 'direct_usb') {
+        state.usbNotice = `✅ Tüm paketler, harita/radyo verileri, TRAC CHIRP .csv ve kara kutu yedeği USB diske yazıldı (${res.count} dosya → ${res.folderName}).`;
+      } else {
+        state.usbNotice = `✅ Tam arşiv yedeği (${res.fileName}) USB / Dosyalara kaydedilmek üzere aktarıldı.`;
+      }
+      state.packNotice = state.usbNotice;
+      render();
+    } catch (err) {
+      alert('USB kaydı sırasında hata: ' + err.message);
+    }
   }
 
   function openModal(html) {
@@ -1377,7 +1512,7 @@ window.PrepperApp = (() => {
     if (!state.showOnboarding) return;
     overlay.innerHTML = `
       <div class="modal-sheet" style="max-height:95dvh;border-radius:18px;margin:auto">
-        <div class="badge cyan">ACİL DURUM OFFLINE • MOBILE PREPPER DISK v1.5</div>
+        <div class="badge cyan">ACİL DURUM OFFLINE • MOBILE PREPPER DISK v1.6</div>
         <div style="font-size:20px;font-weight:800">${t('onboardingTitle')}</div>
         <div style="font-size:13px;color:var(--text-secondary)">${t('onboardingSub')}</div>
         <div class="section-label">1. DİL SEÇİMİ (5 DİL TABANI)</div>
@@ -1683,10 +1818,29 @@ window.PrepperApp = (() => {
           <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">${fres.safeExitNote}</div>
         `;
       }
+      const ka = document.getElementById('in-ki-age')?.value || state.kiAge;
+      const kf = document.getElementById('in-ki-form')?.value || state.kiForm;
+      state.kiAge = ka;
+      state.kiForm = kf;
+      const kiOut = document.getElementById('ki-dose-result');
+      if (kiOut && Tools.calcIodineDose) {
+        const kres = Tools.calcIodineDose(ka, kf);
+        kiOut.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <span style="font-size:15px;font-weight:800;color:var(--cyan)">${kres.simpleAction}</span>
+            <span class="badge orange mono">${kres.mg} mg KI</span>
+          </div>
+          <div style="font-size:12px;color:#E2E4EC;margin-top:4px;line-height:1.45">${kres.detail}</div>
+          <div style="font-size:11px;color:var(--red);font-weight:700;margin-top:6px">${kres.warning}</div>
+        `;
+      }
     };
-    ['in-water-l', 'in-bleach-pct', 'in-water-cloudy', 'in-rat-liters', 'in-rat-people', 'in-rat-temp', 'in-fallout-hours'].forEach((id) => {
+    ['in-water-l', 'in-bleach-pct', 'in-water-cloudy', 'in-rat-liters', 'in-rat-people', 'in-rat-temp', 'in-fallout-hours', 'in-ki-age', 'in-ki-form'].forEach((id) => {
       const el = document.getElementById(id);
-      if (el) el.oninput = updateCalc;
+      if (el) {
+        el.oninput = updateCalc;
+        if (el.tagName === 'SELECT') el.onchange = updateCalc;
+      }
     });
     updateCalc();
 
@@ -1887,16 +2041,52 @@ window.PrepperApp = (() => {
       };
     });
 
-    const usbDirBtn = document.getElementById('btn-mount-usb-dir');
-    if (usbDirBtn) {
-      usbDirBtn.onclick = async () => {
+    document.querySelectorAll('.js-pick-save-dir').forEach((btn) => {
+      btn.onclick = handlePickSaveDirectory;
+    });
+    document.querySelectorAll('.js-pick-phone-dir').forEach((btn) => {
+      btn.onclick = async () => {
+        await Usb.selectPhoneStorage();
+        state.usbNotice = '📱 Kayıt hedefi Telefon Dahili Hafızası olarak ayarlandı.';
+        state.packNotice = state.usbNotice;
+        render();
+      };
+    });
+    document.querySelectorAll('.js-sync-all-usb').forEach((btn) => {
+      btn.onclick = handleSyncAllToUsb;
+    });
+    document.querySelectorAll('.js-save-last-usb').forEach((btn) => {
+      btn.onclick = async () => {
+        if (!state.lastMobileUsbFile) return;
+        await Usb.shareOrDownloadFile(state.lastMobileUsbFile.fileName, state.lastMobileUsbFile.content, 'application/json');
+      };
+    });
+    const restoreUsbIn = document.getElementById('in-restore-usb-json');
+    if (restoreUsbIn) {
+      restoreUsbIn.onchange = async () => {
+        const f = restoreUsbIn.files && restoreUsbIn.files[0];
+        if (!f) return;
         try {
-          await Usb.mountUsbDirectory();
+          const r = await Usb.restoreBackupFile(f);
+          state.installedPacks = Usb.getInstalledMap();
+          state.afadChecklistDone = JSON.parse(localStorage.getItem('prepper_afad_chk_v1') || '{}');
+          state.blackbox = JSON.parse(localStorage.getItem('prepper_blackbox_v1') || '[]');
+          const iceRaw = localStorage.getItem('prepper_ice_v1');
+          if (iceRaw) state.iceData = JSON.parse(iceRaw);
+          state.usbNotice = r.kind === 'full'
+            ? `✅ USB tam yedeği geri yüklendi (${r.restoredPacks} paket + kara kutu/çanta kayıtları).`
+            : `✅ "${r.packTitle}" USB üzerinden geri yüklendi.`;
           render();
+          updateStorageReadout();
         } catch (err) {
-          alert('Bu tarayıcıda doğrudan klasör seçici kapalı; yanındaki "USB Dosya Seç" butonunu kullanın.');
+          alert('Yedek yüklenemedi: ' + err.message);
         }
       };
+    }
+
+    const usbDirBtn = document.getElementById('btn-mount-usb-dir');
+    if (usbDirBtn) {
+      usbDirBtn.onclick = handlePickSaveDirectory;
     }
     const usbFileIn = document.getElementById('in-usb-files');
     if (usbFileIn) {

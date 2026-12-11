@@ -35,7 +35,7 @@ Canlı adres: **`https://artcil.github.io/prepper-disk-app/`**
 * **Şiddetli Kanama & Turnike:** Vektör çizimli adımlar + **2 saatlik Turnike Zamanlayıcısı**.
 * **Kalp Masajı (KPR) & Heimlich:** Web Audio tabanlı **105 BPM sesli & titreşimli KPR metronomu**.
 * **Enkaz & Ezilme (Crush) Sendromu:** Enkazdan çıkan yaralıya doktor görmeden *potasyumlu sıvı/kontrolsüz su verilmemesi* gibi kritik uyarılar.
-* **5 Aşamalı Nükleer Patlama & Serpinti:** Parlama/şok dalgası, Altın 15 dakika, kıyafet arındırma & Potasyum İyodür (`KI`), 48 saat karantina + **7/10 Radyasyon Azalma Hesaplayıcı**.
+* **5 Aşamalı Nükleer Patlama & Serpinti:** Parlama/şok dalgası, Altın 15 dakika, kıyafet arındırma & **Potasyum İyodür (`KI`) pratik tablet/çay kaşığı ölçü rehberi**, 48 saat karantina + **7/10 Radyasyon Azalma Hesaplayıcı**.
 * **4 Aşamalı Kimyasal Gaz & Sızıntı:** Havadan ağır gazlara karşı **bodrum değil ÜST KAT kuralı**, rüzgâra dik kaçış, oda mühürleme ve *keserek çıkar + 15 dk suyla yıkama*.
 * **CO / Gaz Kaçağı / Hipotermi, Zeer Pot İnsülin Soğutma & Yılan/Akrep/HAZMAT Kodları.**
 
@@ -56,7 +56,7 @@ Canlı adres: **`https://artcil.github.io/prepper-disk-app/`**
 * **5 Dilli Altyapı:** Girişte seçilebilen `Türkçe`, `English`, `Deutsch`, `العربية (RTL)` ve `Español` dil tabanı.
 * **Harita & İçerik Ayrımı:** İlk açılışta yalnızca ~4 MB çekirdek iner; il haritaları (`poi-only`, `.pmtiles` vektör, topoğrafya), bölgesel radyo/röle paketleri ve Wikipedia seçkileri sonradan seçmeli indirilir.
 * **Çevrimdışı Wikipedia Okuyucu (`📖 WİKİ OKU`):** İndirilen seçkilerde anlık arama + telefon veya USB'deki büyük `.zim` arşivlerini okuma akışı.
-* **Harici USB-C / OTG Disk Köprüsü & Çift Seçenekli Alan Kontrolü:** Büyük paketler (ör. ~2.8 GB Resimsiz Türkçe Wikipedia) için canlı cihaz boş alan kontrolü (`navigator.storage.estimate()`) yapar; yeterli alan varsa telefon hafızasına, yetersizse veya tercih edilirse **0 MB telefon kotası** ile harici USB-C / OTG diske yönlendirir.
+* **Harici USB-C / OTG Disk Köprüsü & Otomatik Klasör Kaydı:** Tek dokunuşla USB/kayıt klasörü seçip indirilen paketleri, telsiz `CHIRP .csv` listesini ve kara kutu/AFAD yedeklerini doğrudan USB diske (`PrepperDisk/`) veya mobil Dosyalar paylaşımına yazar; ayrıca büyük paketler için canlı boş alan kontrolü yapar.
 * **Kilit Ekranı ICE Duvar Kağıdı Üretici:** Bilinç kaybında kurtarma ekiplerinin görmesi için `1080×1920` acil kimlik görseli oluşturur.
 
 ---

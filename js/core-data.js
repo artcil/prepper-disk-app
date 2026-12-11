@@ -236,12 +236,13 @@ window.PrepperCoreData = {
           svg: '<svg viewBox="0 0 300 110" width="100%" height="110"><rect width="300" height="110" rx="10" fill="#0B0C0F"/><rect x="85" y="16" width="130" height="82" rx="4" fill="#16181D" stroke="#262932" stroke-width="2"/><rect x="108" y="42" width="84" height="24" rx="4" fill="#30D158" fill-opacity="0.25" stroke="#30D158"/><rect x="108" y="72" width="84" height="22" rx="4" fill="#00D1FF" fill-opacity="0.25" stroke="#00D1FF"/><text x="118" y="58" fill="#30D158" font-size="10">ORTA İÇ KORİDOR</text><text x="132" y="87" fill="#00D1FF" font-size="10">BODRUM / SIĞINAK</text></svg>'
         },
         {
-          title: 'Aşama 3 (15 Dk – 2 Saat): Arındırma & Potasyum İyodür',
+          title: 'Aşama 3 (15 Dk – 2 Saat): Arındırma & Potasyum İyodür (KI)',
           bullets: [
-            'Dışarıda kaldıysanız sığınak girişinde üst kıyafetleri çıkarıp ağzı kapalı poşete koyun (radyasyonun ~%90’ı kıyafette kalır).',
-            'Ilık su ve sabunla yıkanın; ASLA saç kremi kullanmayın (radyoaktif tozu saça bağlar). Potasyum İyodür (KI) tabletini sadece resmi/serpinti uyarısında yaş dozuna göre alın.'
+            'Dışarıda kaldıysanız sığınak girişinde üst kıyafetleri çıkarıp ağzı kapalı poşete koyun (radyasyonun ~%90’ı kıyafette kalır). Ilık su ve sabunla yıkanın; ASLA saç kremi kullanmayın.',
+            'Potasyum İyodür (KI) eczaneden/AFAD’dan hazır 65 mg veya 130 mg tablet olarak gelir (sıvı şurup 65 mg/mL ölçekli şırıngalıdır). Sadece resmi serpinti uyarısında alınır:',
+            'Pratik Ölçü: Yetişkin (12+ yaş): 1 tam 130 mg tablet (veya 2 adet 65 mg) | Çocuk (3–12 yaş): ½ (yarım) 130 mg tablet (veya 1 adet 65 mg) | Bebek (1 ay–3 yaş): ¼ (çeyrek) 130 mg veya ½ (yarım) 65 mg tablet | Yenidoğan (<1 ay): 1 adet 130 mg tableti ezip 4 çay kaşığı suda eritin → yarım (½) çay kaşığı verin.'
           ],
-          svg: '<svg viewBox="0 0 300 110" width="100%" height="110"><rect width="300" height="110" rx="10" fill="#0B0C0F"/><rect x="30" y="25" width="75" height="60" rx="8" fill="#2A2E39"/><text x="40" y="58" fill="#FF3B30" font-size="12" font-weight="bold">-%90 TOZ</text><text x="122" y="45" fill="#FFFFFF" font-size="12">1. Kıyafeti Çıkar & Poşetle</text><text x="122" y="65" fill="#00D1FF" font-size="12">2. Sabunla Yıkan (Krem YASAK)</text><text x="122" y="85" fill="#9E9EA7" font-size="11">3. Tentürdiyot ASLA içilmez!</text></svg>'
+          svg: '<svg viewBox="0 0 300 110" width="100%" height="110"><rect width="300" height="110" rx="10" fill="#0B0C0F"/><rect x="30" y="25" width="75" height="60" rx="8" fill="#2A2E39"/><text x="40" y="58" fill="#FF3B30" font-size="12" font-weight="bold">-%90 TOZ</text><text x="118" y="42" fill="#FFFFFF" font-size="12">1. Kıyafeti Çıkar & Sabunla Yıkan</text><text x="118" y="62" fill="#00D1FF" font-size="11">2. KI: 1 Tablet / ½ Tablet / Çay Kaşığı</text><text x="118" y="82" fill="#FF3B30" font-size="11">3. Tentürdiyot / Batikon ASLA içilmez!</text></svg>'
         },
         {
           title: 'Aşama 4 (İlk 24–48 Saat): Tam Karantina & 7/10 Kuralı',
@@ -315,19 +316,19 @@ window.PrepperCoreData = {
       title: 'Potasyum İyodür (KI) ve Radyoaktif İyot Koruması',
       category: 'KBRN & Tıp',
       packId: 'core',
-      summary: 'Nükleer serpinti sırasında tiroit bezini radyoaktif iyot-131 tutulumundan koruyan dozaj ve zamanlama rehberi.',
+      summary: 'KI hazır tablet/şurup olarak mı gelir? Yaş gruplarına göre tablet kırma ve çay kaşığı suda eritme pratik ölçü rehberi.',
       sections: [
         {
-          heading: 'Ne Zaman ve Nasıl Etki Eder?',
-          text: 'Potasyum iyodür (KI), tiroit bezini zararsız kararlı iyotla doyurarak havadan veya gıdadan gelen radyoaktif iyot-131 izotopunun tiroide yerleşmesini engeller. Yalnızca tiroit bezini korur; dış gama radyasyonuna karşı kalkan sağlamaz, bu yüzden sığınak yerine geçmez.'
+          heading: 'Hazır mı Satılır? Ne Zaman Alınır?',
+          text: 'Evet: Potasyum İyodür (KI), eczanelerde veya AFAD/sağlık dağıtımında çentikli 65 mg ya da 130 mg hazır tablet (veya ölçekli şırıngalı 65 mg/mL hazır oral sıvı) olarak verilir. Tiroit bezini 24 saat boyunca radyoaktif iyot-131 tutulumundan korur; dış radyasyona karşı kalkan sağlamaz (sığınağın yerini tutmaz). Yalnızca resmi serpinti uyarısında alınmalıdır.'
         },
         {
-          heading: 'Yaşa Göre Standart Acil Dozlar',
-          text: 'Yetişkinler ve >12 yaş: 130 mg | 3–12 yaş çocuklar: 65 mg | 1 ay–3 yaş bebekler: 32 mg | <1 ay yenidoğanlar: 16 mg (tek doz). Yalnızca resmi AFAD/sağlık uyarısı veya kesin serpinti durumlarında kullanılmalıdır.'
+          heading: 'Pratik Tablet & Çay Kaşığı Ölçü Tablosu (FDA/WHO)',
+          text: '• Yetişkin ve >12 yaş (130 mg): 1 tam 130 mg tablet VEYA 2 tam 65 mg tablet (65 mg/mL sıvıdan şırıngayla 2 mL).\n• 3–12 yaş çocuk (65 mg): Yarım (½) 130 mg tablet VEYA 1 tam 65 mg tablet (65 mg/mL sıvıdan şırıngayla 1 mL).\n• 1 ay–3 yaş bebek (32 mg): Çeyrek (¼) 130 mg tablet VEYA yarım (½) 65 mg tablet — ya da tableti ezip 4 çay kaşığı suda eritip 1 çay kaşığı (süt/su ile) verin.\n• <1 ay yenidoğan (16 mg): 1 adet 130 mg tableti (veya 2 adet 65 mg) ezip 4 çay kaşığı suda eritin → sadece yarım (½) çay kaşığı verin (ya da 1 adet 65 mg tableti 4 çay kaşığı suda eritip 1 çay kaşığı verin).'
         },
         {
-          heading: 'Kritik Uyarı: Tentürdiyot Zehirlenmesi',
-          text: 'Eczanelerdeki povidon iyot (Batikon) veya tentürdiyot harici antiseptiktir; ağızdan içilmesi yemek borusu yanığına ve ölümcül iyot zehirlenmesine yol açar.'
+          heading: 'Kritik Güvenlik Uyarıları (Tentürdiyot / Damla / 40+ Yaş)',
+          text: '1) Tentürdiyot / Batikon (Povidon İyot): KESİNLİKLE AĞIZDAN İÇİLMEZ! Harici antiseptiktir; yemek borusunu yakar ve ölümcül iyot zehirlenmesine yol açar.\n2) Rastgele Damla Yasağı: Şişesinde oral kullanım ve net "mg/damla" etiketi olmayan hiçbir iyot damlası tahmini damla sayısıyla içilmez.\n3) 40 Yaş Üstü Kuralı: 40 yaş üstü yetişkinlerde tiroit kanseri riski çok düşük olduğundan sadece çok yüksek radyasyon uyarısında alınır.'
         }
       ]
     },

@@ -410,6 +410,77 @@ window.PrepperTools = (() => {
     };
   }
 
+  // --- 8b. Potasyum İyodür (KI) Pratik Ölçü Rehberi (Tablet / Çay Kaşığı / Şırınga) ---
+  function calcIodineDose(ageGroup = 'adult', form = 'tab65') {
+    const mgMap = { adult: 130, child: 65, toddler: 32, newborn: 16 };
+    const ageLabelMap = {
+      adult: 'Yetişkin / 12+ yaş',
+      child: 'Çocuk (3–12 yaş)',
+      toddler: 'Bebek (1 ay–3 yaş)',
+      newborn: 'Yenidoğan (<1 ay)'
+    };
+    const mg = mgMap[ageGroup] || 130;
+    let simpleAction = '';
+    let detail = '';
+
+    if (form === 'tab65') {
+      if (ageGroup === 'adult') {
+        simpleAction = '2 Tam Tablet (65 mg x 2)';
+        detail = 'Tek seferde 2 tam tablet (toplam 130 mg) su ile yutun.';
+      } else if (ageGroup === 'child') {
+        simpleAction = '1 Tam Tablet (65 mg)';
+        detail = 'Tek seferde 1 tam 65 mg tablet verin (yutamıyorsa ezip sütle/suyla karıştırın).';
+      } else if (ageGroup === 'toddler') {
+        simpleAction = '½ (Yarım) Tablet';
+        detail = '1 adet 65 mg tableti ortadan ikiye bölüp yarısını ezin ve içirin (veya Çay Kaşığı yöntemini kullanın).';
+      } else {
+        simpleAction = '¼ (Çeyrek) Tablet — Suda Eritin';
+        detail = 'Yenidoğanda tablet kırmak zordur: 1 adet 65 mg tableti ezip 4 çay kaşığı suda eritin → sadece 1 çay kaşığı verin.';
+      }
+    } else if (form === 'tab130') {
+      if (ageGroup === 'adult') {
+        simpleAction = '1 Tam Tablet (130 mg)';
+        detail = 'Tek seferde 1 tam 130 mg tablet su ile yutun.';
+      } else if (ageGroup === 'child') {
+        simpleAction = '½ (Yarım) Tablet';
+        detail = '1 adet 130 mg tableti çizgiden ikiye kırıp yarım tablet verin.';
+      } else if (ageGroup === 'toddler') {
+        simpleAction = '¼ (Çeyrek) Tablet — Suda Eritin';
+        detail = '1 adet 130 mg tableti ezip 4 çay kaşığı suda eritin → 1 çay kaşığı verin (kalanını dökün).';
+      } else {
+        simpleAction = '½ (Yarım) Çay Kaşığı Eriyik (16 mg)';
+        detail = '1 adet 130 mg tableti ezip 4 çay kaşığı suda tam eritin → sadece YARIM (½) çay kaşığı verin.';
+      }
+    } else if (form === 'spoon') {
+      if (ageGroup === 'adult') {
+        simpleAction = '130 mg Ezilmiş Tablet (Tam Karışım)';
+        detail = 'Yetişkinlerde tablet direkt yutulabilir (veya 1 tam 130 mg / 2 adet 65 mg tableti ezip tamamını 1 bardakta için).';
+      } else if (ageGroup === 'child') {
+        simpleAction = '2 Çay Kaşığı (130 mg eriyik) veya Tam 65 mg';
+        detail = '1 adet 130 mg tableti 4 çay kaşığı suda eritin → 2 çay kaşığı verin (veya 1 adet 65 mg tableti ezip tamamını verin).';
+      } else if (ageGroup === 'toddler') {
+        simpleAction = '1 Çay Kaşığı Eriyik (FDA Yöntemi)';
+        detail = '1 adet 130 mg tableti ezip 4 çay kaşığı (20 mL) temiz su/sütte eritin → sadece 1 çay kaşığı verin.';
+      } else {
+        simpleAction = '½ (Yarım) Çay Kaşığı Eriyik (FDA Yöntemi)';
+        detail = '1 adet 130 mg tableti ezip 4 çay kaşığı (20 mL) suda iyice eritin → sadece ½ (yarım) çay kaşığı verin.';
+      }
+    } else {
+      // liquid65 (65 mg/mL hazır şurup / ölçekli şırınga)
+      const ml = ageGroup === 'adult' ? '2 mL' : ageGroup === 'child' ? '1 mL' : ageGroup === 'toddler' ? '0.5 mL' : '0.25 mL';
+      simpleAction = `${ml} (Ölçekli Oral Şırınga)`;
+      detail = `Yalnızca eczaneden gelen hazır 65 mg/mL KI şurubunun kendi ölçekli damlalık/şırıngasıyla tam ${ml} verin.`;
+    }
+
+    return {
+      ageLabel: ageLabelMap[ageGroup] || ageLabelMap.adult,
+      mg,
+      simpleAction,
+      detail,
+      warning: '⚠️ Tentürdiyot / Batikon ASLA içilmez! Sadece resmi AFAD/Sağlık uyarısında 24 saatlik tek doz alın (rastgele damla saymayın).'
+    };
+  }
+
   // --- 9. ICE Kilit Ekranı Duvar Kağıdı Üretici (1080x1920 PNG) ---
   function generateIceWallpaper({ name, blood, allergy, meds, contact }) {
     const canvas = document.createElement('canvas');
@@ -517,6 +588,7 @@ window.PrepperTools = (() => {
     calcChlorine,
     calcRationing,
     calcFalloutDecay,
+    calcIodineDose,
     generateIceWallpaper,
     renderCoordinateMatrixSvg
   };

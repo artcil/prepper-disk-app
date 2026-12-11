@@ -1,9 +1,140 @@
 window.PrepperUsbStorage = (() => {
   const INSTALLED_KEY = 'prepper_installed_packs_v1';
   const USB_FILES_KEY = 'prepper_usb_last_summary_v1';
+  const TARGET_KEY = 'prepper_storage_target_v1';
+  const IDB_NAME = 'prepper_fs_handles_v1';
+  const IDB_STORE = 'handles';
+  const PACKS_CACHE_NAME = 'prepper-packs-v1.6.0';
 
   let mountedUsbFiles = [];
   let mountedSourceName = null;
+  let targetDirHandle = null;
+
+  function supportsDirectDirectoryWrite() {
+    return typeof window.showDirectoryPicker === 'function';
+  }
+
+  function defaultTarget() {
+    return {
+      mode: 'phone',
+      folderName: 'Telefon Dahili Hafızası',
+      lastSyncedAt: null,
+      writtenFilesCount: 0
+    };
+  }
+
+  function getStorageTarget() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(TARGET_KEY) || 'null');
+      return saved ? { ...defaultTarget(), ...saved } : defaultTarget();
+    } catch {
+      return defaultTarget();
+    }
+  }
+
+  function setStorageTarget(patch) {
+    const next = { ...getStorageTarget(), ...patch };
+    localStorage.setItem(TARGET_KEY, JSON.stringify(next));
+    return next;
+  }
+
+  function openHandleDb() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('NO_IDB'));
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbPutHandle(key, handle) {
+    try {
+      const db = await openHandleDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(handle, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    } catch {
+      // Ignore if IndexedDB handle cloning unsupported
+    }
+  }
+
+  async function idbGetHandle(key) {
+    try {
+      const db = await openHandleDb();
+      const val = await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+      db.close();
+      return val;
+    } catch {
+      return null;
+    }
+  }
+
+  async function idbClearHandle(key) {
+    try {
+      const db = await openHandleDb();
+      await new Promise((resolve) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+      db.close();
+    } catch {
+      // ignore
+    }
+  }
+
+  async function initSavedTargetHandle() {
+    const t = getStorageTarget();
+    if (t.mode === 'usb_dir') {
+      const h = await idbGetHandle('usb_target');
+      if (h) targetDirHandle = h;
+    }
+    return t;
+  }
+
+  async function ensureWritePermission(handle) {
+    if (!handle) return false;
+    try {
+      if (handle.queryPermission) {
+        const cur = await handle.queryPermission({ mode: 'readwrite' });
+        if (cur === 'granted') return true;
+        if (handle.requestPermission) {
+          const req = await handle.requestPermission({ mode: 'readwrite' });
+          return req === 'granted';
+        }
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function writeTextFile(rootHandle, relSegments, contentStr) {
+    let dir = rootHandle;
+    for (let i = 0; i < relSegments.length - 1; i += 1) {
+      dir = await dir.getDirectoryHandle(relSegments[i], { create: true });
+    }
+    const fileHandle = await dir.getFileHandle(relSegments[relSegments.length - 1], { create: true });
+    const writable = await fileHandle.createWritable();
+    await writable.write(contentStr);
+    await writable.close();
+  }
 
   function getInstalledMap() {
     try {
@@ -93,7 +224,7 @@ window.PrepperUsbStorage = (() => {
     // Offline-safe local package registration in Cache Storage / OPFS metadata
     if ('caches' in window) {
       try {
-        const cache = await caches.open('prepper-packs-v1.5.0');
+        const cache = await caches.open(PACKS_CACHE_NAME);
         const payload = new Blob([JSON.stringify({
           packId: pack.id,
           title: pack.title,
@@ -124,7 +255,7 @@ window.PrepperUsbStorage = (() => {
     saveInstalledMap(installed);
     if ('caches' in window) {
       try {
-        const cache = await caches.open('prepper-packs-v1.5.0');
+        const cache = await caches.open(PACKS_CACHE_NAME);
         await cache.delete(`./__pack_meta/${packId}.json`);
       } catch {
         // ignore
@@ -197,6 +328,291 @@ window.PrepperUsbStorage = (() => {
     };
   }
 
+  function buildUsbManifestObject(installedIds) {
+    return {
+      schemaVersion: '1.6.0',
+      diskLabel: 'Acil Durum Offline Mobile Prepper Disk OTG Archive',
+      updatedAt: new Date().toISOString(),
+      pwaCompatible: true,
+      installedPackIds: installedIds || Object.keys(getInstalledMap()),
+      folders: [
+        'PrepperDisk/packs/',
+        'PrepperDisk/maps/',
+        'PrepperDisk/radio/',
+        'PrepperDisk/wiki/',
+        'PrepperDisk/backups/'
+      ],
+      instructionsTR: 'Bu klasor Acil Durum Offline Mobile Prepper Disk tarafindan otomatik olusturulmustur. Internet ve telefon hafizasi olmasa bile diger cihazlardan icindeki paketler geri yuklenebilir.'
+    };
+  }
+
+  async function selectSaveDirectory() {
+    if (!supportsDirectDirectoryWrite()) {
+      const target = setStorageTarget({
+        mode: 'usb_mobile',
+        folderName: 'Harici USB / Dosyalarım (Mobil Kayıt)'
+      });
+      return { ok: true, mode: target.mode, folderName: target.folderName, files: mountedUsbFiles };
+    }
+    const rootHandle = await window.showDirectoryPicker({ id: 'prepper-usb-target', mode: 'readwrite' });
+    const granted = await ensureWritePermission(rootHandle);
+    if (!granted) {
+      throw new Error('Klasör yazma izni verilmedi.');
+    }
+    targetDirHandle = rootHandle;
+    await idbPutHandle('usb_target', rootHandle);
+
+    const prepperRoot = await rootHandle.getDirectoryHandle('PrepperDisk', { create: true });
+    for (const sub of ['packs', 'maps', 'radio', 'wiki', 'backups']) {
+      await prepperRoot.getDirectoryHandle(sub, { create: true });
+    }
+    const manifestObj = buildUsbManifestObject();
+    await writeTextFile(rootHandle, ['PrepperDisk', 'manifest-usb.json'], JSON.stringify(manifestObj, null, 2));
+    await writeTextFile(
+      rootHandle,
+      ['PrepperDisk', 'OKU-BENI.txt'],
+      'ACİL DURUM OFFLINE MOBILE PREPPER DISK — HARİCİ USB ARŞİVİ\n' +
+      `Oluşturulma: ${new Date().toLocaleString('tr-TR')}\n` +
+      'Klasörler:\n' +
+      '- packs/: İndirilen çevrimdışı paketler ve düz metin kopyaları\n' +
+      '- radio/: TRAC telsiz röleleri (CHIRP .csv) ve frekanslar\n' +
+      '- wiki/: Çevrimdışı Wikipedia seçki makaleleri\n' +
+      '- backups/: Kara kutu, AFAD çantası ve tek tıkla geri yükleme yedeği\n'
+    );
+
+    mountedSourceName = rootHandle.name;
+    mountedUsbFiles = await scanDirectoryHandle(rootHandle);
+    localStorage.setItem(USB_FILES_KEY, JSON.stringify({
+      source: mountedSourceName,
+      count: mountedUsbFiles.length,
+      totalBytes: mountedUsbFiles.reduce((acc, f) => acc + f.size, 0)
+    }));
+
+    const folderName = `${rootHandle.name}/PrepperDisk`;
+    const cur = getStorageTarget();
+    setStorageTarget({
+      mode: 'usb_dir',
+      folderName,
+      lastSyncedAt: Date.now(),
+      writtenFilesCount: (cur.writtenFilesCount || 0) + 2
+    });
+    return { ok: true, mode: 'usb_dir', folderName, files: mountedUsbFiles };
+  }
+
+  async function selectPhoneStorage() {
+    targetDirHandle = null;
+    await idbClearHandle('usb_target');
+    return setStorageTarget({
+      mode: 'phone',
+      folderName: 'Telefon Dahili Hafızası'
+    });
+  }
+
+  function buildPackArchivePayload(pack, packContentObj, coreData) {
+    const articles = (coreData && coreData.wikiArticles ? coreData.wikiArticles : []).filter(
+      (a) => a.packId === pack.id || (pack.id.startsWith('wiki-') && a.isCore)
+    );
+    const repeaters = pack.id === 'radio-country-tr' && coreData && coreData.radioStations
+      ? coreData.radioStations.repeaters
+      : undefined;
+    const broadcasts = pack.id === 'radio-country-tr' && coreData && coreData.radioStations
+      ? coreData.radioStations.broadcasts
+      : undefined;
+    const universal = pack.id === 'radio-global-sw-maritime' && coreData && coreData.radioStations
+      ? coreData.radioStations.universal
+      : undefined;
+    const pois = pack.layer === 'map' && coreData && coreData.pois ? coreData.pois : undefined;
+
+    const payload = {
+      schemaVersion: '1.6.0',
+      exportedAt: new Date().toISOString(),
+      pack,
+      content: packContentObj || null,
+      articles,
+      repeaters,
+      broadcasts,
+      universal,
+      pois
+    };
+
+    const lines = [
+      `=== ${pack.title} ===`,
+      `ID: ${pack.id} | Sürüm: ${pack.version} | Tarih: ${new Date().toLocaleString('tr-TR')}`,
+      ''
+    ];
+    if (packContentObj && packContentObj.summary) {
+      lines.push(packContentObj.summary, '');
+    }
+    if (packContentObj && Array.isArray(packContentObj.sections)) {
+      packContentObj.sections.forEach((s) => {
+        lines.push(`## ${s.heading}`, s.text, '');
+      });
+    }
+    articles.forEach((a) => {
+      lines.push(`# ${a.title}`, a.summary);
+      a.sections.forEach((s) => lines.push(`- ${s.heading}: ${s.text}`));
+      lines.push('');
+    });
+    if (repeaters) {
+      lines.push('## TRAC Telsiz Röleleri');
+      repeaters.forEach((r) => lines.push(`${r.call} (${r.city}): RX ${r.rxMhz} MHz / TX ${r.txMhz} MHz / Ton ${r.tone} Hz`));
+    }
+    return {
+      jsonContent: JSON.stringify(payload, null, 2),
+      textContent: lines.join('\n')
+    };
+  }
+
+  async function shareOrDownloadFile(fileName, contentStr, mimeType = 'application/json') {
+    const blob = new Blob([contentStr], { type: mimeType });
+    try {
+      const file = new File([blob], fileName, { type: mimeType });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: fileName,
+          text: 'Acil Durum Offline Mobile Prepper Disk USB Arşiv Dosyası'
+        });
+        return { ok: true, method: 'share' };
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        return { ok: false, cancelled: true };
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return { ok: true, method: 'download' };
+  }
+
+  async function writePackToUsbTarget(pack, packContentObj, coreData) {
+    const target = getStorageTarget();
+    const built = buildPackArchivePayload(pack, packContentObj, coreData);
+    const fileName = `prepper-pack-${pack.id}.json`;
+
+    if (target.mode === 'usb_dir' && targetDirHandle) {
+      const okPerm = await ensureWritePermission(targetDirHandle);
+      if (okPerm) {
+        await writeTextFile(targetDirHandle, ['PrepperDisk', 'packs', `${pack.id}.json`], built.jsonContent);
+        await writeTextFile(targetDirHandle, ['PrepperDisk', 'packs', `${pack.id}-okunabilir.txt`], built.textContent);
+        await writeTextFile(targetDirHandle, ['PrepperDisk', 'manifest-usb.json'], JSON.stringify(buildUsbManifestObject(), null, 2));
+        setStorageTarget({
+          lastSyncedAt: Date.now(),
+          writtenFilesCount: (target.writtenFilesCount || 0) + 2
+        });
+        return { ok: true, method: 'direct_usb', path: `${target.folderName}/packs/${pack.id}.json` };
+      }
+    }
+
+    if (target.mode === 'usb_mobile') {
+      return { ok: true, method: 'mobile_export_ready', fileName, jsonContent: built.jsonContent };
+    }
+    return { ok: false, method: 'phone_only' };
+  }
+
+  async function syncAllToUsbDisk(catalog, coreData, appState) {
+    const target = getStorageTarget();
+    const installedMap = getInstalledMap();
+    const installedIds = Object.keys(installedMap);
+    const allPacks = (catalog && catalog.packs) || [];
+    const installedPackObjs = allPacks.filter((p) => installedIds.includes(p.id));
+
+    const repeaters = (coreData && coreData.radioStations && coreData.radioStations.repeaters) || [];
+    const chirpHeader = 'Location,Name,Frequency,Duplex,Offset,Tone,rToneFreq,cToneFreq,DtcsCode,DtcsPolarity,Mode,TStep,Skip,Comment\n';
+    const chirpRows = repeaters.map((r, idx) => {
+      const dup = Number(r.offset) < 0 ? '-' : Number(r.offset) > 0 ? '+' : '';
+      const off = Math.abs(Number(r.offset) || 0).toFixed(6);
+      return `${idx + 1},${r.call},${r.rxMhz.toFixed(6)},${dup},${off},Tone,${Number(r.tone).toFixed(1)},88.5,023,NN,FM,5.00,,${r.city}`;
+    }).join('\n');
+
+    const fullBundle = {
+      schemaVersion: '1.6.0',
+      app: 'Acil Durum Offline Mobile Prepper Disk',
+      exportedAt: new Date().toISOString(),
+      installedPacks: installedMap,
+      packContents: installedPackObjs.map((p) => ({
+        id: p.id,
+        title: p.title,
+        version: p.version,
+        content: (coreData && coreData.packContents && coreData.packContents[p.id]) || null
+      })),
+      wikiArticles: (coreData && coreData.wikiArticles) || [],
+      radioStations: (coreData && coreData.radioStations) || {},
+      pois: (coreData && coreData.pois) || [],
+      afadChecklistDone: (appState && appState.afadChecklistDone) || {},
+      blackbox: (appState && appState.blackbox) || [],
+      iceData: (appState && appState.iceData) || {}
+    };
+    const fullBundleJson = JSON.stringify(fullBundle, null, 2);
+
+    if (target.mode === 'usb_dir' && targetDirHandle) {
+      const okPerm = await ensureWritePermission(targetDirHandle);
+      if (okPerm) {
+        let count = 0;
+        for (const p of installedPackObjs) {
+          const cObj = coreData && coreData.packContents ? coreData.packContents[p.id] : null;
+          const built = buildPackArchivePayload(p, cObj, coreData);
+          await writeTextFile(targetDirHandle, ['PrepperDisk', 'packs', `${p.id}.json`], built.jsonContent);
+          await writeTextFile(targetDirHandle, ['PrepperDisk', 'packs', `${p.id}-okunabilir.txt`], built.textContent);
+          count += 2;
+        }
+        await writeTextFile(targetDirHandle, ['PrepperDisk', 'radio', 'trac-repeaters-chirp.csv'], chirpHeader + chirpRows);
+        await writeTextFile(targetDirHandle, ['PrepperDisk', 'wiki', 'vikipedi-cevrimdisi.json'], JSON.stringify(fullBundle.wikiArticles, null, 2));
+        await writeTextFile(targetDirHandle, ['PrepperDisk', 'backups', 'kara-kutu-ve-afad-canta.json'], JSON.stringify({
+          afadChecklistDone: fullBundle.afadChecklistDone,
+          blackbox: fullBundle.blackbox,
+          iceData: fullBundle.iceData
+        }, null, 2));
+        await writeTextFile(targetDirHandle, ['PrepperDisk', 'PrepperDisk-Tam-Arsiv.json'], fullBundleJson);
+        await writeTextFile(targetDirHandle, ['PrepperDisk', 'manifest-usb.json'], JSON.stringify(buildUsbManifestObject(installedIds), null, 2));
+        count += 5;
+
+        mountedUsbFiles = await scanDirectoryHandle(targetDirHandle);
+        setStorageTarget({
+          lastSyncedAt: Date.now(),
+          writtenFilesCount: (target.writtenFilesCount || 0) + count
+        });
+        return { ok: true, method: 'direct_usb', count, folderName: target.folderName };
+      }
+    }
+
+    const fileName = 'Acil-Durum-Prepper-USB-Tam-Yedek.json';
+    const res = await shareOrDownloadFile(fileName, fullBundleJson, 'application/json');
+    if (res.ok) {
+      setStorageTarget({
+        lastSyncedAt: Date.now(),
+        writtenFilesCount: (target.writtenFilesCount || 0) + 1
+      });
+    }
+    return { ok: res.ok, method: res.method || 'mobile_share', fileName, cancelled: res.cancelled };
+  }
+
+  async function restoreBackupFile(file) {
+    if (!file) throw new Error('Dosya seçilmedi.');
+    const raw = await file.text();
+    const data = JSON.parse(raw);
+
+    if (data && data.installedPacks && typeof data.installedPacks === 'object') {
+      const merged = { ...getInstalledMap(), ...data.installedPacks };
+      saveInstalledMap(merged);
+      if (data.afadChecklistDone) localStorage.setItem('prepper_afad_chk_v1', JSON.stringify(data.afadChecklistDone));
+      if (Array.isArray(data.blackbox)) localStorage.setItem('prepper_blackbox_v1', JSON.stringify(data.blackbox));
+      if (data.iceData) localStorage.setItem('prepper_ice_v1', JSON.stringify(data.iceData));
+      return { ok: true, kind: 'full', restoredPacks: Object.keys(data.installedPacks).length };
+    }
+
+    if (data && data.pack && data.pack.id) {
+      const merged = await installPack(data.pack);
+      return { ok: true, kind: 'single', packTitle: data.pack.title, restoredPacks: Object.keys(merged).length };
+    }
+
+    throw new Error('Geçerli PrepperDisk yedek (.json) dosyası değil.');
+  }
+
   async function readSlicePreview(index) {
     const item = mountedUsbFiles[index];
     if (!item || !item.file) return null;
@@ -252,6 +668,16 @@ window.PrepperUsbStorage = (() => {
     getStorageEstimate,
     checkStorageForBytes,
     requestPersistentStorage,
+    supportsDirectDirectoryWrite,
+    getStorageTarget,
+    setStorageTarget,
+    initSavedTargetHandle,
+    selectSaveDirectory,
+    selectPhoneStorage,
+    writePackToUsbTarget,
+    shareOrDownloadFile,
+    syncAllToUsbDisk,
+    restoreBackupFile,
     mountUsbDirectory,
     mountUsbFilesFallback,
     getMountedStatus,
