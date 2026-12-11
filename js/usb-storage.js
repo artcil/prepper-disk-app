@@ -4,7 +4,7 @@ window.PrepperUsbStorage = (() => {
   const TARGET_KEY = 'prepper_storage_target_v1';
   const IDB_NAME = 'prepper_fs_handles_v1';
   const IDB_STORE = 'handles';
-  const PACKS_CACHE_NAME = 'prepper-packs-v1.6.0';
+  const PACKS_CACHE_NAME = 'prepper-packs-v1.7.0';
 
   let mountedUsbFiles = [];
   let mountedSourceName = null;
@@ -514,6 +514,22 @@ window.PrepperUsbStorage = (() => {
     return { ok: false, method: 'phone_only' };
   }
 
+  async function writeAreaPoisToUsb(pois) {
+    const target = getStorageTarget();
+    if (target.mode === 'usb_dir' && targetDirHandle) {
+      const okPerm = await ensureWritePermission(targetDirHandle);
+      if (okPerm) {
+        await writeTextFile(targetDirHandle, ['PrepperDisk', 'maps', 'bolge-poi-noktalari.json'], JSON.stringify(pois || [], null, 2));
+        setStorageTarget({
+          lastSyncedAt: Date.now(),
+          writtenFilesCount: (target.writtenFilesCount || 0) + 1
+        });
+        return true;
+      }
+    }
+    return false;
+  }
+
   async function syncAllToUsbDisk(catalog, coreData, appState) {
     const target = getStorageTarget();
     const installedMap = getInstalledMap();
@@ -543,6 +559,8 @@ window.PrepperUsbStorage = (() => {
       wikiArticles: (coreData && coreData.wikiArticles) || [],
       radioStations: (coreData && coreData.radioStations) || {},
       pois: (coreData && coreData.pois) || [],
+      downloadedPois: (appState && appState.downloadedPois) || [],
+      customPois: (appState && appState.customPois) || [],
       afadChecklistDone: (appState && appState.afadChecklistDone) || {},
       blackbox: (appState && appState.blackbox) || [],
       iceData: (appState && appState.iceData) || {}
@@ -566,6 +584,10 @@ window.PrepperUsbStorage = (() => {
           afadChecklistDone: fullBundle.afadChecklistDone,
           blackbox: fullBundle.blackbox,
           iceData: fullBundle.iceData
+        }, null, 2));
+        await writeTextFile(targetDirHandle, ['PrepperDisk', 'maps', 'bolge-poi-noktalari.json'], JSON.stringify({
+          downloadedPois: fullBundle.downloadedPois,
+          customPois: fullBundle.customPois
         }, null, 2));
         await writeTextFile(targetDirHandle, ['PrepperDisk', 'PrepperDisk-Tam-Arsiv.json'], fullBundleJson);
         await writeTextFile(targetDirHandle, ['PrepperDisk', 'manifest-usb.json'], JSON.stringify(buildUsbManifestObject(installedIds), null, 2));
@@ -602,6 +624,8 @@ window.PrepperUsbStorage = (() => {
       if (data.afadChecklistDone) localStorage.setItem('prepper_afad_chk_v1', JSON.stringify(data.afadChecklistDone));
       if (Array.isArray(data.blackbox)) localStorage.setItem('prepper_blackbox_v1', JSON.stringify(data.blackbox));
       if (data.iceData) localStorage.setItem('prepper_ice_v1', JSON.stringify(data.iceData));
+      if (Array.isArray(data.downloadedPois)) localStorage.setItem('prepper_downloaded_pois_v1', JSON.stringify(data.downloadedPois));
+      if (Array.isArray(data.customPois)) localStorage.setItem('prepper_custom_pois_v1', JSON.stringify(data.customPois));
       return { ok: true, kind: 'full', restoredPacks: Object.keys(data.installedPacks).length };
     }
 
@@ -675,6 +699,7 @@ window.PrepperUsbStorage = (() => {
     selectSaveDirectory,
     selectPhoneStorage,
     writePackToUsbTarget,
+    writeAreaPoisToUsb,
     shareOrDownloadFile,
     syncAllToUsbDisk,
     restoreBackupFile,

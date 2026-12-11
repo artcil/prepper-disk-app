@@ -2,6 +2,13 @@ window.PrepperOfflineMap = (() => {
   const TILE_CACHE = 'prepper-map-tiles-v2';
   const TILE_SIZE = 256;
 
+  const OVERPASS_MIRRORS = [
+    'https://overpass.openstreetmap.fr/api/interpreter',
+    'https://overpass-api.de/api/interpreter',
+    'https://lz4.overpass-api.de/api/interpreter',
+    'https://z.overpass-api.de/api/interpreter'
+  ];
+
   const STYLES = {
     street: {
       label: '☀️ Sokak',
@@ -113,6 +120,130 @@ window.PrepperOfflineMap = (() => {
   async function clearMapTiles() {
     if (!('caches' in window)) return;
     await caches.delete(TILE_CACHE);
+  }
+
+  function approxDistMeters(lat1, lon1, lat2, lon2) {
+    const dLat = (lat2 - lat1) * 111320;
+    const dLon = (lon2 - lon1) * 111320 * Math.cos((lat1 * Math.PI) / 180);
+    return Math.hypot(dLat, dLon);
+  }
+
+  function classifyOsmElement(el) {
+    const t = el.tags || {};
+    const rawName = t.name || t['name:tr'] || t['name:en'] || '';
+    const am = t.amenity || '';
+    if (t.emergency === 'assembly_point') {
+      return { type: 'Toplanma', subType: 'Toplanma Alanı', name: rawName || 'Afet Toplanma Alanı', priority: 1 };
+    }
+    if (am === 'hospital') {
+      return { type: 'Sağlık', subType: 'Hastane', name: rawName || 'Hastane', priority: 1 };
+    }
+    if (am === 'police') {
+      return { type: 'Emniyet', subType: 'Emniyet / Polis', name: rawName || 'Emniyet / Polis Merkezi', priority: 1 };
+    }
+    if (am === 'fire_station') {
+      return { type: 'Emniyet', subType: 'İtfaiye', name: rawName || 'İtfaiye İstasyonu', priority: 1 };
+    }
+    if (am === 'drinking_water' || t.natural === 'spring') {
+      return { type: 'Su', subType: 'İçme Suyu / Çeşme', name: rawName || 'İçme Suyu / Çeşme', priority: 1 };
+    }
+    if (am === 'clinic') {
+      return { type: 'Sağlık', subType: 'Sağlık Merkezi', name: rawName || 'Sağlık Merkezi', priority: 2 };
+    }
+    if (t.leisure === 'park' && rawName) {
+      return { type: 'Toplanma', subType: 'Açık Alan / Park', name: rawName, priority: 2 };
+    }
+    if (am === 'pharmacy') {
+      return { type: 'Sağlık', subType: 'Eczane', name: rawName || 'Eczane', priority: 3 };
+    }
+    return null;
+  }
+
+  async function downloadAreaPois({ centerLat, centerLon, radiusM = 3000, onStatus }) {
+    const lat = Number(centerLat).toFixed(5);
+    const lon = Number(centerLon).toFixed(5);
+    const parkR = Math.min(radiusM, 2500);
+    const query = `[out:json][timeout:12];(nwr["amenity"~"^(hospital|clinic|pharmacy|police|fire_station|drinking_water)$"](around:${radiusM},${lat},${lon});nwr["emergency"="assembly_point"](around:${radiusM},${lat},${lon});nwr["natural"="spring"](around:${radiusM},${lat},${lon});way["leisure"="park"]["name"](around:${parkR},${lat},${lon}););out center;`;
+
+    let lastErr = null;
+    for (let i = 0; i < OVERPASS_MIRRORS.length; i += 1) {
+      const url = OVERPASS_MIRRORS[i];
+      if (onStatus) onStatus(`Sunucu ${i + 1}/${OVERPASS_MIRRORS.length} sorgulanıyor...`);
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 12000);
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          mode: 'cors',
+          signal: ctrl.signal,
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: 'data=' + encodeURIComponent(query)
+        });
+        clearTimeout(timer);
+        if (!res.ok) {
+          lastErr = new Error(`HTTP ${res.status}`);
+          continue;
+        }
+        const data = await res.json();
+        if (!data || !Array.isArray(data.elements)) {
+          lastErr = new Error('Geçersiz OSM yanıtı');
+          continue;
+        }
+
+        const dedup = new Map();
+        data.elements.forEach((el) => {
+          const pLat = el.lat != null ? el.lat : (el.center && el.center.lat);
+          const pLon = el.lon != null ? el.lon : (el.center && el.center.lon);
+          if (typeof pLat !== 'number' || typeof pLon !== 'number') return;
+          const cls = classifyOsmElement(el);
+          if (!cls) return;
+          const distM = approxDistMeters(centerLat, centerLon, pLat, pLon);
+          const key = `${cls.name.trim().toLowerCase()}|${cls.type}`;
+          const existing = dedup.get(key);
+          if (!existing || distM < existing._distM) {
+            dedup.set(key, {
+              id: `osm-${el.type}-${el.id}`,
+              name: cls.name,
+              type: cls.type,
+              subType: cls.subType,
+              lat: Number(pLat.toFixed(6)),
+              lon: Number(pLon.toFixed(6)),
+              altM: 0,
+              source: 'osm',
+              _priority: cls.priority,
+              _distM: distM
+            });
+          }
+        });
+
+        const sortedAll = Array.from(dedup.values()).sort((a, b) => a._distM - b._distM);
+        let pharmacyCount = 0;
+        let parkCount = 0;
+        const capped = [];
+        for (const item of sortedAll) {
+          if (item.subType === 'Eczane') {
+            if (pharmacyCount >= 25) continue;
+            pharmacyCount += 1;
+          } else if (item.subType === 'Açık Alan / Park') {
+            if (parkCount >= 35) continue;
+            parkCount += 1;
+          }
+          const { _priority, _distM, ...clean } = item;
+          capped.push(clean);
+          if (capped.length >= 220) break;
+        }
+
+        const counts = { Toplanma: 0, Sağlık: 0, Emniyet: 0, Su: 0 };
+        capped.forEach((p) => {
+          if (counts[p.type] != null) counts[p.type] += 1;
+        });
+        return { pois: capped, mirror: url, counts };
+      } catch (err) {
+        clearTimeout(timer);
+        lastErr = err;
+      }
+    }
+    throw new Error('OpenStreetMap sunucuları şu an yoğun; birkaç saniye sonra tekrar deneyin.' + (lastErr ? ` (${lastErr.message})` : ''));
   }
 
   function createMapController(canvas, initialOpts = {}) {
@@ -264,26 +395,42 @@ window.PrepperOfflineMap = (() => {
       }
 
       // Draw POIs
-      (overlay.pois || []).forEach((p) => {
+      const drawnLabels = [];
+      const poisList = overlay.pois || [];
+      const sortedForDraw = [...poisList].sort((a, b) => {
+        const aSel = overlay.targetCoord && overlay.targetCoord.name === a.name ? 1 : 0;
+        const bSel = overlay.targetCoord && overlay.targetCoord.name === b.name ? 1 : 0;
+        return aSel - bSel;
+      });
+      sortedForDraw.forEach((p) => {
         const pt = latLonToScreen(p.lat, p.lon, w, h);
         if (pt.x < -30 || pt.x > w + 30 || pt.y < -30 || pt.y > h + 30) return;
         const isSel = overlay.targetCoord && overlay.targetCoord.name === p.name;
-        const col = p.type === 'Sağlık' ? '#FF3B30' : p.type.includes('Su') ? '#00D1FF' : '#30D158';
+        let col = '#30D158';
+        if (p.type === 'Sağlık') col = '#FF3B30';
+        else if (p.type === 'Emniyet') col = '#FF9500';
+        else if (p.type === 'Özel') col = '#FFD60A';
+        else if (p.type && p.type.includes('Su')) col = '#00D1FF';
+
         ctx.fillStyle = col;
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, isSel ? 8 : 6, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, isSel ? 8 : 5.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = isSel ? 2.5 : 1.5;
+        ctx.lineWidth = isSel ? 2.5 : 1.3;
         ctx.stroke();
 
-        ctx.fillStyle = 'rgba(0,0,0,0.75)';
-        const label = p.name.split(' ').slice(0, 2).join(' ');
-        const tw = ctx.measureText(label).width;
-        ctx.fillRect(pt.x + 9, pt.y - 8, tw + 8, 16);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 10px sans-serif';
-        ctx.fillText(label, pt.x + 13, pt.y + 3);
+        const overlaps = drawnLabels.some((lbl) => Math.abs(lbl.x - pt.x) < 92 && Math.abs(lbl.y - pt.y) < 18);
+        if (isSel || (!overlaps && drawnLabels.length < 20)) {
+          drawnLabels.push({ x: pt.x, y: pt.y });
+          ctx.font = 'bold 10px sans-serif';
+          const label = p.name.split(' ').slice(0, 2).join(' ');
+          const tw = ctx.measureText(label).width;
+          ctx.fillStyle = isSel ? 'rgba(0,0,0,0.9)' : 'rgba(0,0,0,0.72)';
+          ctx.fillRect(pt.x + 8, pt.y - 8, tw + 8, 16);
+          ctx.fillStyle = isSel ? '#30D158' : '#FFFFFF';
+          ctx.fillText(label, pt.x + 12, pt.y + 3);
+        }
       });
 
       // Draw User GPS Dot + Live Heading Cone
@@ -398,6 +545,7 @@ window.PrepperOfflineMap = (() => {
         overlay = { ...overlay, ...next };
         requestDraw();
       },
+      getCenter: () => ({ lat: centerLat, lon: centerLon }),
       getZoom: () => zoom,
       destroy() {
         destroyed = true;
@@ -409,6 +557,7 @@ window.PrepperOfflineMap = (() => {
   return {
     STYLES,
     downloadAreaTiles,
+    downloadAreaPois,
     getCachedTileCount,
     clearMapTiles,
     createMapController

@@ -38,6 +38,11 @@ window.PrepperApp = (() => {
     mapCenterLon: 29.02714,
     mapCachedCount: 0,
     mapDownloadText: '',
+    downloadedPois: JSON.parse(localStorage.getItem('prepper_downloaded_pois_v1') || '[]'),
+    customPois: JSON.parse(localStorage.getItem('prepper_custom_pois_v1') || '[]'),
+    poiFilter: 'all',
+    poiShowAll: false,
+    poiDownloadText: '',
     whistleOn: false,
     sosOn: false,
     cprOn: false,
@@ -249,10 +254,28 @@ window.PrepperApp = (() => {
           gps: state.gps,
           headingDeg: state.headingDeg,
           targetCoord: state.targetCoord,
-          pois: Data.pois
+          pois: getFilteredPois()
         });
       }
     }
+  }
+
+  function getAllPois() {
+    return [
+      ...(state.customPois || []),
+      ...(state.downloadedPois && state.downloadedPois.length > 0 ? state.downloadedPois : Data.pois)
+    ];
+  }
+
+  function matchesPoiCategory(p, filter) {
+    if (!filter || filter === 'all') return true;
+    if (filter === 'Su') return Boolean(p.type && p.type.includes('Su'));
+    if (filter === 'Özel') return p.type === 'Özel' || p.source === 'custom';
+    return p.type === filter;
+  }
+
+  function getFilteredPois() {
+    return getAllPois().filter((p) => matchesPoiCategory(p, state.poiFilter));
   }
 
   function switchTab(tab) {
@@ -265,10 +288,20 @@ window.PrepperApp = (() => {
     renderBottomNav();
     const main = document.getElementById('main-view');
     if (!main) return;
-    if (state.tab === 'emergency') main.innerHTML = renderEmergencyTab();
-    else if (state.tab === 'map') main.innerHTML = renderMapTab();
-    else if (state.tab === 'tools') main.innerHTML = renderToolsTab();
-    else if (state.tab === 'vault') main.innerHTML = renderVaultTab();
+    let bodyHtml = '';
+    if (state.tab === 'emergency') bodyHtml = renderEmergencyTab();
+    else if (state.tab === 'map') bodyHtml = renderMapTab();
+    else if (state.tab === 'tools') bodyHtml = renderToolsTab();
+    else if (state.tab === 'vault') bodyHtml = renderVaultTab();
+
+    const footerHtml = `
+      <footer class="app-footer">
+        <div class="app-footer-title">Acil Durum Offline Mobile Prepper Disk</div>
+        <div class="app-footer-sub">Ücretsiz, açık kaynaklı afet hazırlık kütüphanesi • Öneri ve katkı için iletişim:</div>
+        <a class="app-footer-mail" href="mailto:tolgasezen@gmail.com?subject=Acil%20Durum%20Offline%20Mobile%20Prepper%20Disk%20%C3%96neri">✉️ tolgasezen@gmail.com</a>
+      </footer>
+    `;
+    main.innerHTML = bodyHtml + footerHtml;
 
     bindDynamicEvents();
     renderOnboarding();
@@ -360,19 +393,36 @@ window.PrepperApp = (() => {
     const elevDiff = (state.targetCoord.altM || 0) - state.gps.altM;
     const smsPayload = `SOS|${state.gps.lat.toFixed(5)},${state.gps.lon.toFixed(5)}|MGRS:${mgrs.replace(/\s+/g, '')}|ALT:${state.gps.altM}m|ACC:${state.gps.accM}m`;
 
-    const poiRows = Data.pois.map((p) => {
-      const dk = Tools.haversineKm(state.gps.lat, state.gps.lon, p.lat, p.lon);
-      const b = Math.round(Tools.bearingDeg(state.gps.lat, state.gps.lon, p.lat, p.lon));
+    const allPois = getAllPois();
+    const sortedPois = getFilteredPois()
+      .map((p) => ({
+        ...p,
+        _distKm: Tools.haversineKm(state.gps.lat, state.gps.lon, p.lat, p.lon),
+        _bear: Math.round(Tools.bearingDeg(state.gps.lat, state.gps.lon, p.lat, p.lon))
+      }))
+      .sort((a, b) => a._distKm - b._distKm);
+
+    const visibleLimit = state.poiShowAll ? sortedPois.length : 25;
+    const poiRows = sortedPois.slice(0, visibleLimit).map((p) => {
+      const dk = p._distKm;
+      const b = p._bear;
+      const isSelected = state.targetCoord.name === p.name;
+      const isCustom = p.source === 'custom';
       return `
-        <button class="hero-card" data-select-poi="${p.id}" style="min-height:60px;padding:10px 12px">
-          <div>
+        <button class="hero-card" data-select-poi="${p.id}" style="min-height:60px;padding:10px 12px;${isSelected ? 'border-color:var(--green)' : ''}">
+          <div style="min-width:0;flex:1">
             <div class="hero-card-title" style="font-size:14px">${p.name}</div>
-            <div class="hero-card-sub mono">${p.type} • ${dk < 1 ? Math.round(dk * 1000) + ' m' : dk.toFixed(1) + ' km'} • ${b}° ${Tools.compassLabel(b)}</div>
+            <div class="hero-card-sub mono">${p.subType || p.type} • ${dk < 1 ? Math.round(dk * 1000) + ' m' : dk.toFixed(1) + ' km'} • ${b}° ${Tools.compassLabel(b)}</div>
           </div>
-          <span class="badge ${state.targetCoord.name === p.name ? 'green' : ''}">${state.targetCoord.name === p.name ? 'SEÇİLİ' : 'YÖNEL'}</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+            ${isCustom ? `<span class="pill-btn" data-del-custom-poi="${p.id}" style="min-height:28px;padding:2px 8px;color:var(--red)">🗑️</span>` : ''}
+            <span class="badge ${isSelected ? 'green' : ''}">${isSelected ? 'SEÇİLİ' : 'YÖNEL'}</span>
+          </div>
         </button>
       `;
-    }).join('');
+    }).join('') || '<div class="stat-box" style="font-size:12px;color:var(--text-secondary)">Bu kategoride kayıtlı nokta bulunamadı.</div>';
+
+    const countBy = (f) => allPois.filter((p) => matchesPoiCategory(p, f)).length;
 
     const activeMapPack = state.activeMapPackId && Data.packContents[state.activeMapPackId];
 
@@ -402,8 +452,13 @@ window.PrepperApp = (() => {
           <button id="btn-download-area-tiles" class="action-btn green" style="flex:1">⬇️ Bu Bölgeyi Çevrimdışı İndir (~2.5 MB)</button>
           ${state.mapCachedCount > 0 ? '<button id="btn-clear-map-tiles" class="action-btn" style="flex:0 0 54px;color:var(--red)" title="Harita Karolarını Temizle">🗑️</button>' : ''}
         </div>
+        <div class="grid-2">
+          <button id="btn-download-area-pois" class="action-btn cyan" style="font-size:12px">📍 Çevremdeki Gerçek Noktaları İndir (3 km)</button>
+          <button id="btn-add-custom-poi" class="action-btn orange" style="font-size:12px">📌 Kendi Noktamı Ekle</button>
+        </div>
         ${state.mapDownloadText ? `<div class="mono" style="font-size:12px;color:var(--cyan)">${state.mapDownloadText}</div>` : ''}
-        <div style="font-size:11px;color:var(--text-secondary)">🟢 Toplanma • 🔴 Sağlık • 🔵 Su • Sürükleyerek gezinin, noktaya dokunup yönelin.</div>
+        ${state.poiDownloadText ? `<div class="mono" style="font-size:12px;color:var(--green)">${state.poiDownloadText}</div>` : ''}
+        <div style="font-size:11px;color:var(--text-secondary)">🟢 Toplanma • 🔴 Sağlık • 🟠 Emniyet/İtfaiye • 🔵 Su • 🟡 Özel • Sürükleyerek gezinin, noktaya dokunup yönelin.</div>
       </div>
 
       <div class="card">
@@ -477,8 +532,22 @@ window.PrepperApp = (() => {
         </div>
       </div>
 
-      <div class="section-label">YAKINDAKİ TOPLANMA & SU NOKTALARI (POI)</div>
+      <div class="section-label">YAKINDAKİ ACİL NOKTALAR (${sortedPois.length})</div>
+      ${state.downloadedPois.length === 0 ? `
+        <div class="stat-box" style="font-size:12px;color:var(--cyan);border-color:rgba(0,209,255,0.45)">
+          ℹ️ Şu an yalnızca <b>8 örnek başlangıç noktası</b> listeleniyor. Bulunduğunuz bölgedeki gerçek hastane, emniyet/polis, itfaiye, içme suyu çeşmesi ve toplanma alanlarını çevrimdışı indirmek için yukarıdaki <b>"📍 Çevremdeki Gerçek Noktaları İndir"</b> butonuna dokunun.
+        </div>
+      ` : ''}
+      <div class="chip-row">
+        <button class="chip ${state.poiFilter === 'all' ? 'active' : ''}" data-poi-filter="all">Tümü (${allPois.length})</button>
+        <button class="chip ${state.poiFilter === 'Toplanma' ? 'active' : ''}" data-poi-filter="Toplanma">🟢 Toplanma (${countBy('Toplanma')})</button>
+        <button class="chip ${state.poiFilter === 'Sağlık' ? 'active' : ''}" data-poi-filter="Sağlık">🔴 Sağlık (${countBy('Sağlık')})</button>
+        <button class="chip ${state.poiFilter === 'Emniyet' ? 'active' : ''}" data-poi-filter="Emniyet">🟠 Emniyet (${countBy('Emniyet')})</button>
+        <button class="chip ${state.poiFilter === 'Su' ? 'active' : ''}" data-poi-filter="Su">🔵 Su (${countBy('Su')})</button>
+        <button class="chip ${state.poiFilter === 'Özel' ? 'active' : ''}" data-poi-filter="Özel">🟡 Özel (${countBy('Özel')})</button>
+      </div>
       ${poiRows}
+      ${sortedPois.length > visibleLimit ? `<button id="btn-poi-show-all" class="action-btn">Tüm Noktaları Göster (${sortedPois.length})</button>` : ''}
     `;
   }
 
@@ -961,8 +1030,12 @@ window.PrepperApp = (() => {
     state.activeMapPackId = null;
     state.afadChecklistDone = {};
     state.blackbox = [];
+    state.downloadedPois = [];
+    state.customPois = [];
     state.packNotice = '';
+    state.usbNotice = '';
     state.mapDownloadText = '';
+    state.poiDownloadText = '';
     if (mapController) { mapController.destroy(); mapController = null; }
 
     openModal(`
@@ -1512,7 +1585,7 @@ window.PrepperApp = (() => {
     if (!state.showOnboarding) return;
     overlay.innerHTML = `
       <div class="modal-sheet" style="max-height:95dvh;border-radius:18px;margin:auto">
-        <div class="badge cyan">ACİL DURUM OFFLINE • MOBILE PREPPER DISK v1.6</div>
+        <div class="badge cyan">ACİL DURUM OFFLINE • MOBILE PREPPER DISK v1.7</div>
         <div style="font-size:20px;font-weight:800">${t('onboardingTitle')}</div>
         <div style="font-size:13px;color:var(--text-secondary)">${t('onboardingSub')}</div>
         <div class="section-label">1. DİL SEÇİMİ (5 DİL TABANI)</div>
@@ -1629,9 +1702,9 @@ window.PrepperApp = (() => {
         gps: state.gps,
         headingDeg: state.headingDeg,
         targetCoord: state.targetCoord,
-        pois: Data.pois,
+        pois: getFilteredPois(),
         onSelectPoi: (poi) => {
-          state.targetCoord = { name: poi.name, lat: poi.lat, lon: poi.lon, altM: poi.altM };
+          state.targetCoord = { name: poi.name, lat: poi.lat, lon: poi.lon, altM: poi.altM || 0 };
           render();
         }
       });
@@ -1730,11 +1803,136 @@ window.PrepperApp = (() => {
       };
     }
 
-    document.querySelectorAll('[data-select-poi]').forEach((btn) => {
+    const dlPoisBtn = document.getElementById('btn-download-area-pois');
+    if (dlPoisBtn && MapEngine) {
+      dlPoisBtn.onclick = async () => {
+        const center = mapController ? mapController.getCenter() : { lat: state.mapCenterLat || state.gps.lat, lon: state.mapCenterLon || state.gps.lon };
+        dlPoisBtn.disabled = true;
+        dlPoisBtn.textContent = '⏳ Gerçek noktalar çekiliyor...';
+        try {
+          const res = await MapEngine.downloadAreaPois({
+            centerLat: center.lat,
+            centerLon: center.lon,
+            radiusM: 3000,
+            onStatus: (msg) => { dlPoisBtn.textContent = `⏳ ${msg}`; }
+          });
+          state.downloadedPois = res.pois;
+          localStorage.setItem('prepper_downloaded_pois_v1', JSON.stringify(res.pois));
+          await Usb.writeAreaPoisToUsb(res.pois);
+          state.poiFilter = 'all';
+          state.poiShowAll = false;
+          state.poiDownloadText = `✅ ${res.pois.length} gerçek nokta çevrimdışı kaydedildi! (Toplanma: ${res.counts.Toplanma}, Sağlık: ${res.counts.Sağlık}, Emniyet: ${res.counts.Emniyet}, Su: ${res.counts.Su})`;
+        } catch (err) {
+          state.poiDownloadText = '⚠️ ' + err.message;
+        }
+        render();
+      };
+    }
+
+    const addCustomPoiBtn = document.getElementById('btn-add-custom-poi');
+    if (addCustomPoiBtn) {
+      addCustomPoiBtn.onclick = () => {
+        const center = mapController ? mapController.getCenter() : { lat: state.gps.lat, lon: state.gps.lon };
+        openModal(`
+          <div class="card-title-row">
+            <button class="pill-btn" id="m-close">✕ Kapat</button>
+            <span class="badge orange">📌 KENDİ NOKTAMI EKLE</span>
+          </div>
+          <div style="font-size:18px;font-weight:800">AFAD Toplanma Alanım / Özel Nokta</div>
+          <div style="font-size:12px;color:var(--text-secondary)">e-Devlet üzerinden size atanan resmi AFAD toplanma alanını, aile buluşma noktasını veya bildiğiniz bir su kaynağını çevrimdışı kaydedin.</div>
+          <input id="in-cpoi-name" class="input" placeholder="Örn: Resmi AFAD Toplanma Alanım / Aile Parkı">
+          <select id="in-cpoi-type" class="select">
+            <option value="Toplanma">🟢 Toplanma Alanı</option>
+            <option value="Özel">🟡 Özel / Aile Buluşma Noktası</option>
+            <option value="Sağlık">🔴 Sağlık / Hastane</option>
+            <option value="Emniyet">🟠 Emniyet / İtfaiye</option>
+            <option value="Su">🔵 Su Kaynağı</option>
+          </select>
+          <select id="in-cpoi-src" class="select">
+            <option value="gps">🛰️ Mevcut GPS Konumumu Kullan</option>
+            <option value="map">🗺️ Haritanın Şu Anki Merkezini Kullan</option>
+            <option value="manual">✍️ Elle Enlem / Boylam Gir</option>
+          </select>
+          <div class="grid-2">
+            <input id="in-cpoi-lat" class="input mono" type="number" step="0.00001" value="${state.gps.lat.toFixed(5)}" placeholder="Enlem">
+            <input id="in-cpoi-lon" class="input mono" type="number" step="0.00001" value="${state.gps.lon.toFixed(5)}" placeholder="Boylam">
+          </div>
+          <button id="m-save-cpoi" class="action-btn green-solid">💾 Çevrimdışı Kaydet ve Yönel</button>
+        `);
+        document.getElementById('m-close').onclick = closeModal;
+        document.getElementById('in-cpoi-src').onchange = (ev) => {
+          const val = ev.target.value;
+          if (val === 'gps') {
+            document.getElementById('in-cpoi-lat').value = state.gps.lat.toFixed(5);
+            document.getElementById('in-cpoi-lon').value = state.gps.lon.toFixed(5);
+          } else if (val === 'map') {
+            document.getElementById('in-cpoi-lat').value = center.lat.toFixed(5);
+            document.getElementById('in-cpoi-lon').value = center.lon.toFixed(5);
+          }
+        };
+        document.getElementById('m-save-cpoi').onclick = () => {
+          const name = document.getElementById('in-cpoi-name').value.trim() || 'Özel AFAD Toplanma Noktam';
+          const type = document.getElementById('in-cpoi-type').value;
+          const lat = parseFloat(document.getElementById('in-cpoi-lat').value);
+          const lon = parseFloat(document.getElementById('in-cpoi-lon').value);
+          if (Number.isNaN(lat) || Number.isNaN(lon)) {
+            alert('Geçerli enlem ve boylam girin.');
+            return;
+          }
+          const newPoi = {
+            id: `custom-${Date.now()}`,
+            name,
+            type,
+            subType: 'Kişisel Kayıt',
+            lat,
+            lon,
+            altM: state.gps.altM || 0,
+            source: 'custom'
+          };
+          state.customPois.unshift(newPoi);
+          localStorage.setItem('prepper_custom_pois_v1', JSON.stringify(state.customPois));
+          state.targetCoord = { name: newPoi.name, lat: newPoi.lat, lon: newPoi.lon, altM: newPoi.altM };
+          state.mapCenterLat = newPoi.lat;
+          state.mapCenterLon = newPoi.lon;
+          state.poiFilter = 'all';
+          closeModal();
+          render();
+        };
+      };
+    }
+
+    document.querySelectorAll('[data-poi-filter]').forEach((btn) => {
       btn.onclick = () => {
-        const poi = Data.pois.find((p) => p.id === btn.dataset.selectPoi);
+        state.poiFilter = btn.dataset.poiFilter;
+        state.poiShowAll = false;
+        render();
+      };
+    });
+
+    const showAllPoisBtn = document.getElementById('btn-poi-show-all');
+    if (showAllPoisBtn) {
+      showAllPoisBtn.onclick = () => {
+        state.poiShowAll = true;
+        render();
+      };
+    }
+
+    document.querySelectorAll('[data-del-custom-poi]').forEach((btn) => {
+      btn.onclick = (ev) => {
+        ev.stopPropagation();
+        const delId = btn.dataset.delCustomPoi;
+        state.customPois = (state.customPois || []).filter((p) => p.id !== delId);
+        localStorage.setItem('prepper_custom_pois_v1', JSON.stringify(state.customPois));
+        render();
+      };
+    });
+
+    document.querySelectorAll('[data-select-poi]').forEach((btn) => {
+      btn.onclick = (ev) => {
+        if (ev.target && ev.target.closest && ev.target.closest('[data-del-custom-poi]')) return;
+        const poi = getAllPois().find((p) => p.id === btn.dataset.selectPoi);
         if (poi) {
-          state.targetCoord = { name: poi.name, lat: poi.lat, lon: poi.lon, altM: poi.altM };
+          state.targetCoord = { name: poi.name, lat: poi.lat, lon: poi.lon, altM: poi.altM || 0 };
           state.mapCenterLat = poi.lat;
           state.mapCenterLon = poi.lon;
           render();
@@ -2073,6 +2271,8 @@ window.PrepperApp = (() => {
           state.blackbox = JSON.parse(localStorage.getItem('prepper_blackbox_v1') || '[]');
           const iceRaw = localStorage.getItem('prepper_ice_v1');
           if (iceRaw) state.iceData = JSON.parse(iceRaw);
+          state.downloadedPois = JSON.parse(localStorage.getItem('prepper_downloaded_pois_v1') || '[]');
+          state.customPois = JSON.parse(localStorage.getItem('prepper_custom_pois_v1') || '[]');
           state.usbNotice = r.kind === 'full'
             ? `✅ USB tam yedeği geri yüklendi (${r.restoredPacks} paket + kara kutu/çanta kayıtları).`
             : `✅ "${r.packTitle}" USB üzerinden geri yüklendi.`;
