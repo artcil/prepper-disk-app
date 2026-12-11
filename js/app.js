@@ -30,7 +30,7 @@ window.PrepperApp = (() => {
     compassSource: 'Sensör Bekleniyor',
     hasAbsoluteOrientation: false,
     targetCoord: { name: Data.pois[0].name, lat: Data.pois[0].lat, lon: Data.pois[0].lon, altM: Data.pois[0].altM },
-    mapStyle: 'dark',
+    mapStyle: 'street',
     mapZoom: 13,
     mapCenterLat: 40.99281,
     mapCenterLon: 29.02714,
@@ -370,11 +370,15 @@ window.PrepperApp = (() => {
           </div>
         </div>
         <div class="chip-row">
-          <button class="chip ${state.mapStyle === 'dark' ? 'active' : ''}" data-map-style="dark">🌑 Koyu</button>
           <button class="chip ${state.mapStyle === 'street' ? 'active' : ''}" data-map-style="street">☀️ Sokak</button>
+          <button class="chip ${state.mapStyle === 'dark' ? 'active' : ''}" data-map-style="dark">🌑 Koyu</button>
           <button class="chip ${state.mapStyle === 'topo' ? 'active' : ''}" data-map-style="topo">⛰️ Topoğrafya</button>
+          <button class="chip ${state.mapStyle === 'satellite' ? 'active' : ''}" data-map-style="satellite">🛰️ Uydu</button>
         </div>
-        <button id="btn-download-area-tiles" class="action-btn green">⬇️ Bu Bölgeyi Çevrimdışı İndir (~2.5 MB)</button>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="btn-download-area-tiles" class="action-btn green" style="flex:1">⬇️ Bu Bölgeyi Çevrimdışı İndir (~2.5 MB)</button>
+          ${state.mapCachedCount > 0 ? '<button id="btn-clear-map-tiles" class="action-btn" style="flex:0 0 54px;color:var(--red)" title="Harita Karolarını Temizle">🗑️</button>' : ''}
+        </div>
         ${state.mapDownloadText ? `<div class="mono" style="font-size:12px;color:var(--cyan)">${state.mapDownloadText}</div>` : ''}
         <div style="font-size:11px;color:var(--text-secondary)">🟢 Toplanma • 🔴 Sağlık • 🔵 Su • Sürükleyerek gezinin, noktaya dokunup yönelin.</div>
       </div>
@@ -594,12 +598,30 @@ window.PrepperApp = (() => {
     if (state.vaultSubTab === 'wiki') {
       const zimFiles = usb.files.filter((f) => f.name.toLowerCase().endsWith('.zim'));
       const q = state.wikiQuery.trim().toLowerCase();
-      const activeLang = getLang();
-      const articles = (Data.wikiArticles || []).filter((a) => {
-        const langMatch = !q ? (a.lang === activeLang || a.lang === 'tr' || activeLang === 'tr') : true;
-        const textMatch = !q || (a.title + ' ' + a.summary + ' ' + a.category + ' ' + a.sections.map((s) => s.heading + ' ' + s.text).join(' ')).toLowerCase().includes(q);
-        return langMatch && textMatch;
-      });
+      const installedIds = Object.keys(state.installedPacks);
+      const matchesQuery = (a) => !q || (a.title + ' ' + a.summary + ' ' + a.category + ' ' + a.sections.map((s) => s.heading + ' ' + s.text).join(' ')).toLowerCase().includes(q);
+
+      const downloadedWikiArticles = (Data.wikiArticles || []).filter(
+        (a) => !a.isCore && installedIds.includes(a.packId) && matchesQuery(a)
+      );
+      const coreWikiArticles = (Data.wikiArticles || []).filter(
+        (a) => a.isCore && matchesQuery(a)
+      );
+
+      const renderArticleBtn = (a, isDownloaded) => `
+        <button class="hero-card ${isDownloaded ? 'green-accent' : 'cyan-accent'}" data-open-wiki="${a.id}" style="min-height:68px">
+          <div>
+            <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px;flex-wrap:wrap">
+              ${isDownloaded ? '<span class="badge green">✅ İNDİRİLDİ</span>' : ''}
+              <span class="badge cyan">${a.category}</span>
+              <span class="badge">${a.lang.toUpperCase()}</span>
+            </div>
+            <div class="hero-card-title" style="font-size:15px">${a.title}</div>
+            <div class="hero-card-sub">${a.summary}</div>
+          </div>
+          <span style="font-size:20px;color:var(--text-secondary)">›</span>
+        </button>
+      `;
 
       return `
         ${subTabsHtml}
@@ -610,20 +632,20 @@ window.PrepperApp = (() => {
           </div>
           <div style="font-size:12px;color:var(--text-secondary);line-height:1.45">
             <b>Nasıl okunur?</b><br>
-            1) <b>Dahili Seçki:</b> Aşağıdaki arama kutusundan KBRN, iyot, serpinti, turnike ve ORS maddelerini hemen okuyabilirsiniz.<br>
-            2) <b>Tam Vikipedi (.zim — 9–45 GB):</b> Telefon hafızasından veya USB-C diskten indirdiğiniz <span class="mono">.zim</span> dosyasını aşağıdan seçtiğinizde tarayıcı kotası dolmadan doğrudan okunur.
+            1) <b>İndirilen Seçkiler:</b> İndirdiğiniz Vikipedi paketlerinin maddeleri hemen alttaki listede açılır.<br>
+            2) <b>Tam Vikipedi (.zim — 2.8–110 GB):</b> Telefon veya Harici USB-C diskteki <span class="mono">.zim</span> dosyasını kotasız okuyabilirsiniz.
           </div>
           <div class="grid-2">
             <label class="action-btn cyan" style="cursor:pointer;font-size:13px">
               📂 .zim Dosyası Aç
               <input id="in-wiki-zim" type="file" accept=".zim" class="hidden">
             </label>
-            <button id="btn-go-wiki-packs" class="action-btn" style="font-size:13px">⬇️ Dil Seçkisi İndir</button>
+            <button id="btn-go-wiki-packs" class="action-btn" style="font-size:13px">⬇️ Paket / Tam Wiki</button>
           </div>
           ${zimFiles.length > 0 ? `
             <div class="stat-box" style="border-color:var(--green)">
               <div style="font-size:12px;color:var(--green);font-weight:800">✅ Bağlı ZIM Arşivi (${zimFiles.length})</div>
-              ${zimFiles.map((zf, idx) => `
+              ${zimFiles.map((zf) => `
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:12px">
                   <span class="mono">${zf.name} (${(zf.size / (1024 * 1024)).toFixed(1)} MB)</span>
                   <button class="pill-btn status-ok" data-verify-zim="${zf.name}">Doğrula</button>
@@ -633,21 +655,18 @@ window.PrepperApp = (() => {
           ` : ''}
         </div>
 
-        <input id="in-wiki-search" class="input" placeholder="🔍 Vikipedi maddelerinde ara (iyot, serpinti, klor, turnike...)" value="${state.wikiQuery}">
-        <div class="section-label">ÇEVRİMDIŞI ANSİKLOPEDİ MADDELERİ (${articles.length})</div>
-        ${articles.map((a) => `
-          <button class="hero-card cyan-accent" data-open-wiki="${a.id}" style="min-height:68px">
-            <div>
-              <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px">
-                <span class="badge cyan">${a.category}</span>
-                <span class="badge">${a.lang.toUpperCase()}</span>
-              </div>
-              <div class="hero-card-title" style="font-size:15px">${a.title}</div>
-              <div class="hero-card-sub">${a.summary}</div>
-            </div>
-            <span style="font-size:20px;color:var(--text-secondary)">›</span>
-          </button>
-        `).join('') || '<div class="stat-box">Aramanızla eşleşen madde bulunamadı.</div>'}
+        <input id="in-wiki-search" class="input" placeholder="🔍 Vikipedi maddelerinde ara (yanık, kırık, iyot, serpinti...)" value="${state.wikiQuery}">
+
+        <div class="section-label">📦 İNDİRİLEN WİKİ PAKETİ İÇERİKLERİ (${downloadedWikiArticles.length})</div>
+        ${downloadedWikiArticles.length > 0
+          ? downloadedWikiArticles.map((a) => renderArticleBtn(a, true)).join('')
+          : `<div class="stat-box" style="font-size:12px;color:var(--text-secondary)">
+              ${q ? 'İndirilen wiki paketlerinde aramayla eşleşen madde yok.' : 'Henüz ek Wikipedia paketi indirmediniz. İndirdiğiniz tüm wiki maddeleri burada görünecektir.'}
+              ${!q ? '<div style="margin-top:8px"><button id="btn-quick-dl-wiki-tr" class="pill-btn status-ok">⬇️ Türkçe Tıp Vikipedisi İndir (120 MB)</button></div>' : ''}
+            </div>`}
+
+        <div class="section-label">🛡️ ÇEKİRDEK ACİL ANSİKLOPEDİ (${coreWikiArticles.length})</div>
+        ${coreWikiArticles.map((a) => renderArticleBtn(a, false)).join('') || '<div class="stat-box">Çekirdek maddelerde eşleşme bulunamadı.</div>'}
       `;
     }
 
@@ -658,21 +677,30 @@ window.PrepperApp = (() => {
         return layerOk && langOk;
       });
 
+      const formatSize = (bytes) => {
+        const mb = bytes / (1024 * 1024);
+        return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${mb.toFixed(1)} MB`;
+      };
+
       const packRows = filteredPacks.map((p) => {
         const isInst = Boolean(state.installedPacks[p.id]);
-        const mb = (p.sizeBytes / (1024 * 1024)).toFixed(1);
+        const isExt = Boolean(p.requiresExternalDisk);
+        const sizeTxt = formatSize(p.sizeBytes);
         return `
-          <div class="stat-box" ${isInst ? `data-open-pack="${p.id}" style="cursor:pointer;border-color:rgba(48,209,88,0.55)"` : ''}>
+          <div class="stat-box" ${isInst ? `data-open-pack="${p.id}" style="cursor:pointer;border-color:rgba(48,209,88,0.55)"` : isExt ? 'style="border-color:rgba(255,149,0,0.45)"' : ''}>
             <div class="card-title-row">
               <b style="font-size:14px;color:${isInst ? '#FFFFFF' : '#E2E4EC'}">${isInst ? '✅ ' : ''}${p.title}</b>
-              <span class="badge ${isInst ? 'green' : 'cyan'}">${mb} MB</span>
+              <span class="badge ${isExt ? 'orange' : isInst ? 'green' : 'cyan'}">${sizeTxt}</span>
             </div>
+            ${isExt ? `<div style="font-size:11px;color:var(--orange);font-weight:700;margin-top:4px">⚠️ EK DİSK GEREKİR • ${p.recommendedDisk || 'Harici USB-C / OTG Disk'}</div>` : ''}
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px">
               <span class="mono" style="font-size:11px;color:var(--text-secondary)">${p.detailLevel || p.layer} • ${p.lang || 'GLOBAL'} • v${p.version}</span>
               <div style="display:flex;gap:6px;align-items:center">
-                ${isInst
-                  ? `<button class="pill-btn status-ok" data-open-pack="${p.id}">📂 Aç</button><button class="pill-btn" data-remove-pack="${p.id}" style="color:var(--red)">🗑️ Sil</button>`
-                  : `<button class="pill-btn status-ok" data-install-pack="${p.id}">⬇️ İndir</button>`}
+                ${isExt
+                  ? `<button class="pill-btn" data-ext-disk-pack="${p.id}" style="color:var(--orange);border-color:rgba(255,149,0,0.5)">🔌 USB / Rehber</button>`
+                  : isInst
+                    ? `<button class="pill-btn status-ok" data-open-pack="${p.id}">📂 Aç</button><button class="pill-btn" data-remove-pack="${p.id}" style="color:var(--red)">🗑️ Sil</button>`
+                    : `<button class="pill-btn status-ok" data-install-pack="${p.id}">⬇️ İndir</button>`}
               </div>
             </div>
           </div>
@@ -1252,6 +1280,16 @@ window.PrepperApp = (() => {
       };
     }
 
+    const clearTilesBtn = document.getElementById('btn-clear-map-tiles');
+    if (clearTilesBtn && MapEngine) {
+      clearTilesBtn.onclick = async () => {
+        await MapEngine.clearMapTiles();
+        state.mapCachedCount = 0;
+        state.mapDownloadText = 'Önbellekteki harita karoları temizlendi.';
+        render();
+      };
+    }
+
     const refGpsBtn = document.getElementById('btn-refresh-gps');
     if (refGpsBtn && navigator.geolocation) {
       refGpsBtn.onclick = () => {
@@ -1505,6 +1543,48 @@ window.PrepperApp = (() => {
         render();
       };
     }
+    const quickDlWikiTr = document.getElementById('btn-quick-dl-wiki-tr');
+    if (quickDlWikiTr) {
+      quickDlWikiTr.onclick = async () => {
+        const pack = (state.catalog && state.catalog.packs || []).find((p) => p.id === 'wiki-tr-medicine-nopic');
+        if (!pack) return;
+        state.installedPacks = await Usb.installPack(pack);
+        render();
+        updateStorageReadout();
+      };
+    }
+    document.querySelectorAll('[data-ext-disk-pack]').forEach((btn) => {
+      btn.onclick = () => {
+        const pack = (state.catalog && state.catalog.packs || []).find((p) => p.id === btn.dataset.extDiskPack);
+        if (!pack) return;
+        const gb = (pack.sizeBytes / (1024 * 1024 * 1024)).toFixed(1);
+        openModal(`
+          <div class="card-title-row">
+            <button class="pill-btn" id="m-close">✕ Kapat</button>
+            <span class="badge orange">🔌 EK DİSK GEREKİR</span>
+          </div>
+          <div style="font-size:18px;font-weight:800">${pack.title}</div>
+          <div class="warn-banner">
+            Bu tam arşiv yaklaşık <b>${gb} GB</b> yer kaplar. Telefon tarayıcısı dahili önbelleğine bu kadar büyük dosyayı sığdıramaz.<br><br>
+            <b>Önerilen Donanım:</b> ${pack.recommendedDisk || 'Harici exFAT USB-C / OTG Disk'}
+          </div>
+          <div class="card" style="padding:12px;font-size:13px;line-height:1.5">
+            <b>Nasıl Kurulur?</b><br>
+            1. Resmi Kiwix kütüphanesinden <span class="mono">.zim</span> dosyasını bilgisayarınıza veya harici USB-C diske indirin.<br>
+            2. Telefonunuza USB-C / OTG ile bağlayın veya telefonun Dosyalar klasörüne atın.<br>
+            3. Uygulamadaki <b>📖 WİKİ OKU → 📂 .zim Dosyası Aç</b> ile 0 MB kota harcayarak okuyun.
+          </div>
+          <a href="${pack.kiwixUrl || 'https://library.kiwix.org'}" target="_blank" rel="noopener" class="action-btn cyan" style="text-decoration:none">🌐 Resmi Kiwix Kütüphanesini Aç</a>
+          <button id="m-go-usb-tab" class="action-btn green">🔌 USB & Kimlik Sekmesine Git</button>
+        `);
+        document.getElementById('m-close').onclick = closeModal;
+        document.getElementById('m-go-usb-tab').onclick = () => {
+          closeModal();
+          state.vaultSubTab = 'usb';
+          render();
+        };
+      };
+    });
     const zimInput = document.getElementById('in-wiki-zim');
     if (zimInput) {
       zimInput.onchange = () => {

@@ -117,6 +117,60 @@
       ]
     },
     {
+      "id": "wiki-tr-all-nopic",
+      "title": "Türkçe Vikipedi TAMAMI (Resimsiz — ~2.8 GB)",
+      "layer": "content",
+      "parentId": "content/wikipedia",
+      "lang": "tr",
+      "detailLevel": "full-nopic",
+      "version": "2026.12",
+      "sizeBytes": 3006477107,
+      "requiresExternalDisk": true,
+      "recommendedDisk": "Harici USB-C / OTG Disk veya 8 GB+ Boş Alan",
+      "kiwixUrl": "https://library.kiwix.org/#lang=tur&q=wikipedia",
+      "sha256": "external-disk-zim-verify",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/wikipedia/tr/wikipedia_tr_all_nopic.zim", "type": "application/octet-stream" }
+      ]
+    },
+    {
+      "id": "wiki-tr-all-maxi",
+      "title": "Türkçe Vikipedi TAMAMI (Resimli — ~12 GB)",
+      "layer": "content",
+      "parentId": "content/wikipedia",
+      "lang": "tr",
+      "detailLevel": "full-maxi",
+      "version": "2026.12",
+      "sizeBytes": 12884901888,
+      "requiresExternalDisk": true,
+      "recommendedDisk": "32 GB+ Harici USB-C / OTG Disk",
+      "kiwixUrl": "https://library.kiwix.org/#lang=tur&q=wikipedia",
+      "sha256": "external-disk-zim-verify",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/wikipedia/tr/wikipedia_tr_all_maxi.zim", "type": "application/octet-stream" }
+      ]
+    },
+    {
+      "id": "wiki-en-all-maxi",
+      "title": "English Wikipedia FULL (With Images — ~110 GB)",
+      "layer": "content",
+      "parentId": "content/wikipedia",
+      "lang": "en",
+      "detailLevel": "full-maxi",
+      "version": "2026.12",
+      "sizeBytes": 118111600640,
+      "requiresExternalDisk": true,
+      "recommendedDisk": "128 GB+ Harici USB-C SSD / Disk",
+      "kiwixUrl": "https://library.kiwix.org/#lang=eng&q=wikipedia",
+      "sha256": "external-disk-zim-verify",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/wikipedia/en/wikipedia_en_all_maxi.zim", "type": "application/octet-stream" }
+      ]
+    },
+    {
       "id": "pdf-afad-aile",
       "title": "AFAD Aile Afet Planı & Kızılay İlk Yardım PDF Paketi",
       "layer": "content",

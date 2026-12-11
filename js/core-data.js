@@ -311,9 +311,10 @@ window.PrepperCoreData = {
     {
       id: 'potasyum-iyodur',
       lang: 'tr',
+      isCore: true,
       title: 'Potasyum İyodür (KI) ve Radyoaktif İyot Koruması',
       category: 'KBRN & Tıp',
-      packId: 'wiki-tr-medicine-nopic',
+      packId: 'core',
       summary: 'Nükleer serpinti sırasında tiroit bezini radyoaktif iyot-131 tutulumundan koruyan dozaj ve zamanlama rehberi.',
       sections: [
         {
@@ -333,9 +334,10 @@ window.PrepperCoreData = {
     {
       id: 'akut-radyasyon-ve-serpinti',
       lang: 'tr',
+      isCore: true,
       title: 'Nükleer Serpinti Fiziği, Yarılanma Kalınlığı ve 7/10 Yasası',
       category: 'KBRN & Fizik',
-      packId: 'wiki-tr-medicine-nopic',
+      packId: 'core',
       summary: 'Gama radyasyonunu yarıya indiren yapı malzemesi kalınlıkları ve serpinti doz hızının zamanla düşüş eğrisi.',
       sections: [
         {
@@ -351,9 +353,10 @@ window.PrepperCoreData = {
     {
       id: 'kimyasal-gazlar-rehberi',
       lang: 'tr',
+      isCore: true,
       title: 'Kimyasal Savaş ve Endüstriyel Zehirli Gazlar',
       category: 'KBRN & Toksikoloji',
-      packId: 'wiki-tr-medicine-nopic',
+      packId: 'core',
       summary: 'Klor, Amonyak, Sarin ve Hardal gazlarının fiziksel davranışı, belirtileri ve saha müdahalesi.',
       sections: [
         {
@@ -369,9 +372,10 @@ window.PrepperCoreData = {
     {
       id: 'hemorajik-sok-turnike',
       lang: 'tr',
+      isCore: true,
       title: 'Hemorajik Şok ve Sahada Turnike Fizyolojisi',
       category: 'Acil Tıp',
-      packId: 'wiki-tr-medicine-nopic',
+      packId: 'core',
       summary: 'Masif kan kaybında vücut kompansasyon mekanizmaları ve güvenli turnike uygulama süresi.',
       sections: [
         {
@@ -387,9 +391,10 @@ window.PrepperCoreData = {
     {
       id: 'oral-rehidratasyon-ors',
       lang: 'tr',
+      isCore: true,
       title: 'Oral Rehidratasyon Sıvısı (ORS) ve Afet Hijyeni',
       category: 'Halk Sağlığı',
-      packId: 'wiki-tr-medicine-nopic',
+      packId: 'core',
       summary: 'Temiz içme suyuna eklenen tuz ve şekerin bağırsakta su emilimini nasıl aktive ettiği ve WHO saha formülü.',
       sections: [
         {
@@ -487,6 +492,36 @@ window.PrepperCoreData = {
         {
           heading: 'Standard Field Methods',
           text: 'Bring filtered water to a rolling boil for 1 full minute (3 minutes above 2000 m). If fuel is unavailable, add unscented 5% sodium hypochlorite bleach (~2 drops per liter for clear water) and wait 30 minutes.'
+        }
+      ]
+    },
+    {
+      id: 'kirik-ve-atel-bakimi',
+      lang: 'tr',
+      isCore: false,
+      title: 'Açık ve Kapalı Kırıklarda Atel ve Dolaşım Kontrolü',
+      category: 'Acil Tıp (Seçki)',
+      packId: 'wiki-tr-medicine-nopic',
+      summary: 'Kırık sabitleme prensipleri, nörovasküler kontrol ve kompartman sendromu belirtileri.',
+      sections: [
+        {
+          heading: 'Atel Uygulama Kuralı',
+          text: 'Atel mutlaka kırık kemiğin bir alt ve bir üst eklemini hareketsiz bırakmalıdır. Bağladıktan sonra el/ayak parmaklarında ısı, renk ve nabız kontrolü yapılmalı; uyuşma varsa sargı hafifçe gevşetilmelidir.'
+        }
+      ]
+    },
+    {
+      id: 'goz-ve-kimyasal-yikama',
+      lang: 'tr',
+      isCore: false,
+      title: 'Kimyasal Göz Yanıkları ve İlk 15 Dakika İrrigasyonu',
+      category: 'Acil Tıp (Seçki)',
+      packId: 'wiki-tr-medicine-nopic',
+      summary: 'Asit veya alkali madde sıçramasında görme kaybını önleyen acil göz yıkama tekniği.',
+      sections: [
+        {
+          heading: 'Nötralize Etmeye Çalışmayın',
+          text: 'Asit sıçramasına karbonat, alkali sıçramasına sirke dökmek gözde ısı üreterek yanığı derinleştirir. Yalnızca temiz su veya serum fizyolojik ile burun kökünden dışa doğru en az 15–20 dakika yıkayın.'
         }
       ]
     }

@@ -1,22 +1,27 @@
 window.PrepperOfflineMap = (() => {
-  const TILE_CACHE = 'prepper-map-tiles-v1';
+  const TILE_CACHE = 'prepper-map-tiles-v2';
   const TILE_SIZE = 256;
 
   const STYLES = {
-    dark: {
-      label: '🌑 Koyu Sokak',
-      url: (z, x, y) => `https://a.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}.png`,
-      bg: '#08090C'
-    },
     street: {
-      label: '☀️ Açık Sokak',
-      url: (z, x, y) => `https://a.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}.png`,
+      label: '☀️ Sokak',
+      url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`,
       bg: '#16181D'
+    },
+    dark: {
+      label: '🌑 Koyu',
+      url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${y}/${x}`,
+      bg: '#181A20'
     },
     topo: {
       label: '⛰️ Topoğrafya',
       url: (z, x, y) => `https://a.tile.opentopomap.org/${z}/${x}/${y}.png`,
       bg: '#121512'
+    },
+    satellite: {
+      label: '🛰️ Uydu',
+      url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
+      bg: '#080B0E'
     }
   };
 
@@ -308,7 +313,7 @@ window.PrepperOfflineMap = (() => {
       ctx.fillRect(8, h - 24, 155, 18);
       ctx.fillStyle = '#9E9EA7';
       ctx.font = '10px monospace';
-      ctx.fillText(`z${zoom} • OSM / CARTO`, 14, h - 11);
+      ctx.fillText(`z${zoom} • Esri / OpenTopoMap`, 14, h - 11);
     }
 
     // Pan & Tap interactions
