@@ -5,6 +5,16 @@ window.PrepperApp = (() => {
   const Usb = window.PrepperUsbStorage;
   const MapEngine = window.PrepperOfflineMap;
 
+  let savedGps = null;
+  try {
+    const rawGps = JSON.parse(localStorage.getItem('prepper_last_gps_v1') || 'null');
+    if (rawGps && typeof rawGps.lat === 'number' && typeof rawGps.lon === 'number') {
+      savedGps = rawGps;
+    }
+  } catch {
+    savedGps = null;
+  }
+
   const state = {
     tab: 'emergency',
     catalog: null,
@@ -19,14 +29,20 @@ window.PrepperApp = (() => {
     triageNode: 'start',
     activeGuideId: null,
     activeGuideStep: 0,
-    gps: {
-      lat: 40.99281,
-      lon: 29.02714,
-      altM: 42,
-      accM: 5,
-      speedKmh: 0,
-      source: 'Simülasyon (Kadıköy)'
-    },
+    gps: savedGps
+      ? { ...savedGps, source: 'Son Kayıtlı GPS' }
+      : {
+          lat: 40.99281,
+          lon: 29.02714,
+          altM: 42,
+          accM: 5,
+          speedKmh: 0,
+          source: 'Konum Bekleniyor (Örnek: Kadıköy)'
+        },
+    hasRealGps: Boolean(savedGps),
+    gpsError: '',
+    userSelectedTarget: false,
+    mapCustomCenter: false,
     headingDeg: 0,
     compassActive: false,
     compassSource: 'Sensör Bekleniyor',
@@ -34,8 +50,8 @@ window.PrepperApp = (() => {
     targetCoord: { name: Data.pois[0].name, lat: Data.pois[0].lat, lon: Data.pois[0].lon, altM: Data.pois[0].altM },
     mapStyle: 'street',
     mapZoom: 13,
-    mapCenterLat: 40.99281,
-    mapCenterLon: 29.02714,
+    mapCenterLat: savedGps ? savedGps.lat : 40.99281,
+    mapCenterLon: savedGps ? savedGps.lon : 29.02714,
     mapCachedCount: 0,
     mapDownloadText: '',
     packPois: [],
@@ -96,6 +112,7 @@ window.PrepperApp = (() => {
     await Usb.initSavedTargetHandle();
     await loadCatalog();
     state.packPois = await Usb.loadInstalledPoiPacks(state.catalog);
+    selectNearestPoiToGps(false);
     startSensors();
     render();
     updateStorageReadout();
@@ -157,35 +174,82 @@ window.PrepperApp = (() => {
     window.addEventListener('deviceorientation', (e) => handleOrientationEvent(e, false), true);
   }
 
+  function selectNearestPoiToGps(force = false) {
+    if (!force && state.userSelectedTarget) return;
+    const pool = getFilteredPois();
+    const list = pool.length ? pool : getAllPois();
+    if (!list.length) return;
+    let best = null;
+    let bestKm = Infinity;
+    for (let i = 0; i < list.length; i += 1) {
+      const p = list[i];
+      const dk = Tools.haversineKm(state.gps.lat, state.gps.lon, p.lat, p.lon);
+      if (dk < bestKm) {
+        bestKm = dk;
+        best = p;
+      }
+    }
+    if (best) {
+      state.targetCoord = { name: best.name, lat: best.lat, lon: best.lon, altM: best.altM || 0 };
+    }
+  }
+
+  function applyGpsFix(pos, recenterNow = false) {
+    const prevLat = state.gps.lat;
+    const prevLon = state.gps.lon;
+    const prevSource = state.gps.source;
+    state.gps = {
+      lat: pos.coords.latitude,
+      lon: pos.coords.longitude,
+      altM: pos.coords.altitude != null ? Math.round(pos.coords.altitude) : state.gps.altM,
+      accM: Math.round(pos.coords.accuracy || 10),
+      speedKmh: pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0,
+      source: 'Canlı Uydu GPS'
+    };
+    state.hasRealGps = true;
+    state.gpsError = '';
+    try {
+      localStorage.setItem('prepper_last_gps_v1', JSON.stringify(state.gps));
+    } catch {}
+
+    const movedKm = Tools.haversineKm(prevLat, prevLon, state.gps.lat, state.gps.lon);
+    const shouldCenter = recenterNow || prevSource !== 'Canlı Uydu GPS' || !state.mapCustomCenter;
+    if (shouldCenter) {
+      state.mapCenterLat = state.gps.lat;
+      state.mapCenterLon = state.gps.lon;
+      if (mapController) mapController.setCenter(state.gps.lat, state.gps.lon);
+    }
+    selectNearestPoiToGps(false);
+
+    if (!state.compassActive && typeof pos.coords.heading === 'number' && !Number.isNaN(pos.coords.heading) && pos.coords.speed > 0.5) {
+      state.headingDeg = Math.round(pos.coords.heading);
+      state.compassSource = 'GPS Hareket Yönü';
+    }
+
+    if (state.tab === 'map' && (recenterNow || prevSource !== 'Canlı Uydu GPS' || movedKm > 0.15)) {
+      render();
+    } else {
+      refreshTelemetryDom();
+    }
+  }
+
   function startSensors() {
     if (navigator.geolocation) {
       let firstFix = true;
       navigator.geolocation.watchPosition(
         (pos) => {
-          const prevSource = state.gps.source;
-          state.gps = {
-            lat: pos.coords.latitude,
-            lon: pos.coords.longitude,
-            altM: pos.coords.altitude != null ? Math.round(pos.coords.altitude) : state.gps.altM,
-            accM: Math.round(pos.coords.accuracy || 10),
-            speedKmh: pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0,
-            source: 'Canlı Uydu GPS'
-          };
-          if (firstFix || prevSource.startsWith('Simülasyon')) {
-            firstFix = false;
-            if (!state.activeMapPackId) {
-              state.mapCenterLat = state.gps.lat;
-              state.mapCenterLon = state.gps.lon;
-              if (mapController) mapController.setCenter(state.gps.lat, state.gps.lon);
-            }
-          }
-          if (!state.compassActive && typeof pos.coords.heading === 'number' && !Number.isNaN(pos.coords.heading) && pos.coords.speed > 0.5) {
-            state.headingDeg = Math.round(pos.coords.heading);
-            state.compassSource = 'GPS Hareket Yönü';
-          }
-          refreshTelemetryDom();
+          const isFirst = firstFix || !state.hasRealGps;
+          firstFix = false;
+          applyGpsFix(pos, isFirst);
         },
-        () => {},
+        (err) => {
+          if (!state.hasRealGps) {
+            state.gpsError = err && err.code === 1
+              ? 'Konum izni kapalı. Gerçek yakın noktalar için tarayıcı/telefon Konum iznini açın.'
+              : 'Uydu GPS sinyali bekleniyor...';
+            if (state.tab === 'map') render();
+          }
+        },
         { enableHighAccuracy: true, maximumAge: 5000 }
       );
     }
@@ -289,6 +353,21 @@ window.PrepperApp = (() => {
 
   function switchTab(tab) {
     state.tab = tab;
+    if (tab === 'map') {
+      if (!state.mapCustomCenter) {
+        state.mapCenterLat = state.gps.lat;
+        state.mapCenterLon = state.gps.lon;
+      }
+      state.mapCustomCenter = false;
+      selectNearestPoiToGps(false);
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => applyGpsFix(pos, true),
+          () => {},
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 5000 }
+        );
+      }
+    }
     render();
   }
 
@@ -446,21 +525,23 @@ window.PrepperApp = (() => {
     `;
 
     const activeMapPack = state.activeMapPackId && Data.packContents[state.activeMapPackId];
+    const noRealPoisYet = state.packPois.length === 0 && state.downloadedPois.length === 0;
 
     return `
       <div class="section-label">${t('secMapTelemetry')}</div>
       <div class="card">
         <div class="card-title-row">
-          <span class="card-title">🗺️ Çevrimdışı Harita Görüntüleyici</span>
-          <span id="map-cached-badge" class="badge ${state.mapCachedCount > 0 ? 'green' : 'cyan'}">${state.mapCachedCount} karo önbellekte</span>
+          <span class="card-title">🗺️ Harita &amp; Yakındaki Acil Noktalar</span>
+          <span class="badge ${state.hasRealGps ? 'green' : 'orange'}">${state.hasRealGps ? `🟢 GPS ±${state.gps.accM}m` : '🟡 Konum Bekleniyor'}</span>
         </div>
+        ${state.gpsError ? `<div class="warn-banner" style="font-size:12px">⚠️ ${state.gpsError}</div>` : ''}
         ${activeMapPack ? `<div style="font-size:12px;color:var(--green)">✅ ${activeMapPack.layerLabel}</div>` : ''}
         <div style="position:relative">
-          <canvas id="offline-map-canvas" style="width:100%;height:320px;display:block;border-radius:10px;border:1px solid #262932;touch-action:none"></canvas>
+          <canvas id="offline-map-canvas" style="width:100%;height:280px;display:block;border-radius:10px;border:1px solid #262932;touch-action:none"></canvas>
           <div style="position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px">
             <button id="btn-map-zoom-in" class="pill-btn" style="width:36px;height:36px;justify-content:center;font-size:17px">+</button>
             <button id="btn-map-zoom-out" class="pill-btn" style="width:36px;height:36px;justify-content:center;font-size:17px">−</button>
-            <button id="btn-map-recenter" class="pill-btn" style="width:36px;height:36px;justify-content:center;font-size:15px">📍</button>
+            <button id="btn-map-recenter" class="pill-btn" style="width:36px;height:36px;justify-content:center;font-size:15px" title="Konumuma Odaklan">📍</button>
           </div>
         </div>
         <div class="chip-row">
@@ -469,41 +550,41 @@ window.PrepperApp = (() => {
           <button class="chip ${state.mapStyle === 'topo' ? 'active' : ''}" data-map-style="topo">⛰️ Topoğrafya</button>
           <button class="chip ${state.mapStyle === 'satellite' ? 'active' : ''}" data-map-style="satellite">🛰️ Uydu</button>
         </div>
-        <div style="font-size:11px;color:var(--text-secondary)"><b>Harita &amp; Liste Filtresi:</b> Kategori seçtiğinizde harita ve aşağıdaki en yakından en uzağa liste birlikte filtrelenir.</div>
-        ${poiFilterChipsHtml}
-        <div style="display:flex;gap:8px;align-items:center">
-          <button id="btn-download-area-tiles" class="action-btn green" style="flex:1">⬇️ Bu Bölgeyi Çevrimdışı İndir (~2.5 MB)</button>
-          ${state.mapCachedCount > 0 ? '<button id="btn-clear-map-tiles" class="action-btn" style="flex:0 0 54px;color:var(--red)" title="Harita Karolarını Temizle">🗑️</button>' : ''}
+
+        <div style="border-top:1px solid var(--border-subtle);padding-top:10px;display:flex;flex-direction:column;gap:8px">
+          <div class="card-title-row">
+            <span style="font-size:12px;font-weight:800;color:var(--cyan)">📍 En Yakından En Uzağa (${sortedPois.length})</span>
+            <button id="btn-top-refresh-gps" class="pill-btn status-ok" style="min-height:28px;padding:4px 8px;font-size:11px">🛰️ Konumuma Git</button>
+          </div>
+          ${poiFilterChipsHtml}
+          ${noRealPoisYet ? `
+            <button id="btn-quick-install-tr-all" class="action-btn green-solid" style="font-size:13px">⚡ Türkiye 81 İl Acil Noktalarını Yükle (41.582 Nokta • 1.8 MB)</button>
+            <div style="font-size:11px;color:var(--orange)">⚠️ Şu an yalnızca 8 örnek başlangıç noktası görünüyor. Size en yakın hastane, emniyet, itfaiye, su ve toplanma noktalarını görmek için yukarıdaki butona dokunun.</div>
+          ` : ''}
+          <div class="poi-scroll-list">
+            ${poiRows}
+          </div>
+          ${sortedPois.length > visibleLimit ? `<button id="btn-poi-show-all" class="pill-btn" style="justify-content:center">Daha Fazla Göster (${sortedPois.length})</button>` : ''}
+          <div style="font-size:11px;color:var(--text-secondary)">🟢 Toplanma • 🔴 Hastane • 🟠 Emniyet/İtfaiye • 🔵 Su • 🟡 Özel • Noktaya dokununca harita &amp; pusula hemen o noktaya döner.</div>
         </div>
-        <div class="grid-2">
-          <button id="btn-download-area-pois" class="action-btn cyan" style="font-size:12px">📍 Çevremdeki Gerçek Noktaları İndir (3 km)</button>
-          <button id="btn-add-custom-poi" class="action-btn orange" style="font-size:12px">📌 Kendi Noktamı Ekle</button>
-        </div>
-        ${state.packPois.length === 0 ? '<button id="btn-go-map-packs" class="pill-btn status-ok" style="justify-content:center">🇹🇷 81 İl / 7 Bölge Acil Nokta Paketlerini İndir (1.8 MB) →</button>' : ''}
-        ${state.mapDownloadText ? `<div class="mono" style="font-size:12px;color:var(--cyan)">${state.mapDownloadText}</div>` : ''}
-        ${state.poiDownloadText ? `<div class="mono" style="font-size:12px;color:var(--green)">${state.poiDownloadText}</div>` : ''}
-        <div style="font-size:11px;color:var(--text-secondary)">🟢 Toplanma • 🔴 Hastane • 🟠 Emniyet/İtfaiye • 🔵 Su • 🟡 Özel • Sürükleyerek gezinin, noktaya dokunup yönelin.</div>
       </div>
 
       <div class="card">
         <div class="card-title-row">
-          <span class="card-title">🛰️ ${state.gps.source}</span>
-          <span class="badge green">±${state.gps.accM} m</span>
+          <span class="card-title">⬇️ Harita &amp; Bölge Verisi İndir</span>
+          <span id="map-cached-badge" class="badge ${state.mapCachedCount > 0 ? 'green' : 'cyan'}">${state.mapCachedCount} karo önbellekte</span>
         </div>
-        <div id="live-gps-summary" class="mono" style="font-size:13px;color:var(--cyan)">
-          ${state.gps.lat.toFixed(5)}, ${state.gps.lon.toFixed(5)} • Rakım: <b>${state.gps.altM}m</b><br>
-          MGRS (AFAD): <b>${mgrs}</b>
-        </div>
-        <div class="grid-2">
-          <div class="stat-box"><div class="stat-label">DMS</div><div class="stat-value mono" style="font-size:12px">${dms}</div></div>
-          <div class="stat-box"><div class="stat-label">UTM</div><div class="stat-value mono" style="font-size:12px">${utm}</div></div>
-          <div class="stat-box"><div class="stat-label">Gün Doğumu / Batımı</div><div class="stat-value mono" style="font-size:13px">🌅 ${sun.sunrise} • 🌇 ${sun.sunset}</div></div>
-          <div class="stat-box"><div class="stat-label">Güneş Azimutu</div><div class="stat-value mono" style="font-size:13px">☀️ ${sun.sunAzimuth}° • Kutup: 0°</div></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="btn-download-area-tiles" class="action-btn green" style="flex:1">⬇️ Bu Bölge Haritasını Çevrimdışı İndir (~2.5 MB)</button>
+          ${state.mapCachedCount > 0 ? '<button id="btn-clear-map-tiles" class="action-btn" style="flex:0 0 54px;color:var(--red)" title="Harita Karolarını Temizle">🗑️</button>' : ''}
         </div>
         <div class="grid-2">
-          <button id="btn-sim-step" class="action-btn">👣 Adım: ${state.stepsWalked} (~${Math.round(state.stepsWalked * 0.72)}m)</button>
-          <button id="btn-refresh-gps" class="action-btn cyan">🛰️ GPS Güncelle</button>
+          <button id="btn-download-area-pois" class="action-btn cyan" style="font-size:12px">📍 Çevremdeki Canlı Noktaları İndir (3 km)</button>
+          <button id="btn-add-custom-poi" class="action-btn orange" style="font-size:12px">📌 Kendi Noktamı Ekle</button>
         </div>
+        <button id="btn-go-map-packs" class="pill-btn status-ok" style="justify-content:center">🇹🇷 7 Bölge / 81 İl Paket Seçimine Git →</button>
+        ${state.mapDownloadText ? `<div class="mono" style="font-size:12px;color:var(--cyan)">${state.mapDownloadText}</div>` : ''}
+        ${state.poiDownloadText ? `<div class="mono" style="font-size:12px;color:var(--green)">${state.poiDownloadText}</div>` : ''}
       </div>
 
       <div class="card">
@@ -537,6 +618,27 @@ window.PrepperApp = (() => {
       </div>
 
       <div class="card">
+        <div class="card-title-row">
+          <span class="card-title">🛰️ ${state.gps.source}</span>
+          <span class="badge ${state.hasRealGps ? 'green' : 'orange'}">±${state.gps.accM} m</span>
+        </div>
+        <div id="live-gps-summary" class="mono" style="font-size:13px;color:var(--cyan)">
+          ${state.gps.lat.toFixed(5)}, ${state.gps.lon.toFixed(5)} • Rakım: <b>${state.gps.altM}m</b><br>
+          MGRS (AFAD): <b>${mgrs}</b>
+        </div>
+        <div class="grid-2">
+          <div class="stat-box"><div class="stat-label">DMS</div><div class="stat-value mono" style="font-size:12px">${dms}</div></div>
+          <div class="stat-box"><div class="stat-label">UTM</div><div class="stat-value mono" style="font-size:12px">${utm}</div></div>
+          <div class="stat-box"><div class="stat-label">Gün Doğumu / Batımı</div><div class="stat-value mono" style="font-size:13px">🌅 ${sun.sunrise} • 🌇 ${sun.sunset}</div></div>
+          <div class="stat-box"><div class="stat-label">Güneş Azimutu</div><div class="stat-value mono" style="font-size:13px">☀️ ${sun.sunAzimuth}° • Kutup: 0°</div></div>
+        </div>
+        <div class="grid-2">
+          <button id="btn-sim-step" class="action-btn">👣 Adım: ${state.stepsWalked} (~${Math.round(state.stepsWalked * 0.72)}m)</button>
+          <button id="btn-refresh-gps" class="action-btn cyan">🛰️ GPS Güncelle</button>
+        </div>
+      </div>
+
+      <div class="card">
         <div class="card-title">📲 Çevrimdışı Konum Gönder & Al (3 Kanal)</div>
         <div class="stat-box mono" style="font-size:11px;word-break:break-all">${smsPayload}</div>
         <div class="grid-2">
@@ -555,16 +657,6 @@ window.PrepperApp = (() => {
           <button id="btn-decode-sms" class="action-btn cyan" style="flex:0 0 90px">Çöz</button>
         </div>
       </div>
-
-      <div class="section-label">YAKINDAKİ ACİL NOKTALAR (${sortedPois.length} • EN YAKINDAN EN UZAĞA)</div>
-      ${(state.downloadedPois.length === 0 && state.packPois.length === 0) ? `
-        <div class="stat-box" style="font-size:12px;color:var(--cyan);border-color:rgba(0,209,255,0.45)">
-          ℹ️ Şu an yalnızca <b>8 örnek başlangıç noktası</b> listeleniyor. Tüm Türkiye (41.582 nokta) veya bölgenizdeki hastane, emniyet, itfaiye, su ve toplanma alanlarını indirmek için <b>"🇹🇷 81 İl / 7 Bölge Paketlerini İndir"</b> veya <b>"📍 Çevremdeki Gerçek Noktaları İndir"</b> butonunu kullanın.
-        </div>
-      ` : ''}
-      ${poiFilterChipsHtml}
-      ${poiRows}
-      ${sortedPois.length > visibleLimit ? `<button id="btn-poi-show-all" class="action-btn">Tüm Noktaları Göster (${sortedPois.length})</button>` : ''}
     `;
   }
 
@@ -1050,6 +1142,9 @@ window.PrepperApp = (() => {
     state.packPois = [];
     state.downloadedPois = [];
     state.customPois = [];
+    state.hasRealGps = false;
+    state.userSelectedTarget = false;
+    state.mapCustomCenter = false;
     state.packNotice = '';
     state.usbNotice = '';
     state.mapDownloadText = '';
@@ -1392,10 +1487,13 @@ window.PrepperApp = (() => {
       if (content.useGpsCenter) {
         state.mapCenterLat = state.gps.lat;
         state.mapCenterLon = state.gps.lon;
-        state.mapZoom = 12;
+        state.mapZoom = 13;
+        state.mapCustomCenter = false;
+        selectNearestPoiToGps(true);
       } else if (content.centerLat && content.centerLon) {
         state.mapCenterLat = content.centerLat;
         state.mapCenterLon = content.centerLon;
+        state.mapCustomCenter = true;
       }
       if (content.zoom) state.mapZoom = content.zoom;
       if (content.mapStyle) state.mapStyle = content.mapStyle;
@@ -1622,7 +1720,7 @@ window.PrepperApp = (() => {
     if (!state.showOnboarding) return;
     overlay.innerHTML = `
       <div class="modal-sheet" style="max-height:95dvh;border-radius:18px;margin:auto">
-        <div class="badge cyan">ACİL DURUM OFFLINE • MOBILE PREPPER DISK v1.8</div>
+        <div class="badge cyan">ACİL DURUM OFFLINE • MOBILE PREPPER DISK v1.9</div>
         <div style="font-size:20px;font-weight:800">${t('onboardingTitle')}</div>
         <div style="font-size:13px;color:var(--text-secondary)">${t('onboardingSub')}</div>
         <div class="section-label">1. DİL SEÇİMİ (5 DİL TABANI)</div>
@@ -1741,6 +1839,7 @@ window.PrepperApp = (() => {
         targetCoord: state.targetCoord,
         pois: getFilteredPois(),
         onSelectPoi: (poi) => {
+          state.userSelectedTarget = true;
           state.targetCoord = { name: poi.name, lat: poi.lat, lon: poi.lon, altM: poi.altM || 0 };
           render();
         }
@@ -1756,15 +1855,26 @@ window.PrepperApp = (() => {
     if (zIn) zIn.onclick = () => { if (mapController) state.mapZoom = mapController.zoomIn(); };
     const zOut = document.getElementById('btn-map-zoom-out');
     if (zOut) zOut.onclick = () => { if (mapController) state.mapZoom = mapController.zoomOut(); };
+    const recenterAction = () => {
+      state.mapCustomCenter = false;
+      state.userSelectedTarget = false;
+      state.mapCenterLat = state.gps.lat;
+      state.mapCenterLon = state.gps.lon;
+      state.mapZoom = 14;
+      selectNearestPoiToGps(true);
+      render();
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => applyGpsFix(pos, true),
+          () => {},
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      }
+    };
     const recBtn = document.getElementById('btn-map-recenter');
-    if (recBtn) {
-      recBtn.onclick = () => {
-        state.mapCenterLat = state.gps.lat;
-        state.mapCenterLon = state.gps.lon;
-        if (mapController) mapController.setCenter(state.gps.lat, state.gps.lon, 14);
-        state.mapZoom = 14;
-      };
-    }
+    if (recBtn) recBtn.onclick = recenterAction;
+    const topRefGpsBtn = document.getElementById('btn-top-refresh-gps');
+    if (topRefGpsBtn) topRefGpsBtn.onclick = recenterAction;
     document.querySelectorAll('[data-map-style]').forEach((btn) => {
       btn.onclick = () => {
         state.mapStyle = btn.dataset.mapStyle;
@@ -1812,19 +1922,7 @@ window.PrepperApp = (() => {
     if (refGpsBtn && navigator.geolocation) {
       refGpsBtn.onclick = () => {
         navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            state.gps = {
-              lat: pos.coords.latitude,
-              lon: pos.coords.longitude,
-              altM: pos.coords.altitude != null ? Math.round(pos.coords.altitude) : state.gps.altM,
-              accM: Math.round(pos.coords.accuracy || 10),
-              speedKmh: pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0,
-              source: 'Canlı Uydu GPS'
-            };
-            state.mapCenterLat = state.gps.lat;
-            state.mapCenterLon = state.gps.lon;
-            render();
-          },
+          (pos) => applyGpsFix(pos, true),
           (err) => alert('GPS konumu alınamadı: ' + err.message),
           { enableHighAccuracy: true, timeout: 10000 }
         );
@@ -1861,6 +1959,28 @@ window.PrepperApp = (() => {
           state.poiDownloadText = `✅ ${res.pois.length} gerçek nokta çevrimdışı kaydedildi! (Toplanma: ${res.counts.Toplanma}, Hastane: ${res.counts.Hastane}, Emniyet: ${res.counts.Emniyet}, İtfaiye: ${res.counts.İtfaiye}, Su: ${res.counts.Su})`;
         } catch (err) {
           state.poiDownloadText = '⚠️ ' + err.message;
+        }
+        render();
+      };
+    }
+
+    const quickTrBtn = document.getElementById('btn-quick-install-tr-all');
+    if (quickTrBtn) {
+      quickTrBtn.onclick = async () => {
+        const pack = (state.catalog && state.catalog.packs || []).find((p) => p.id === 'tr-poi-all');
+        if (!pack) return;
+        quickTrBtn.disabled = true;
+        quickTrBtn.textContent = '⏳ Türkiye 81 İl (1.8 MB) yükleniyor...';
+        try {
+          state.installedPacks = await Usb.installPack(pack);
+          state.packPois = await Usb.loadInstalledPoiPacks(state.catalog);
+          state.userSelectedTarget = false;
+          selectNearestPoiToGps(true);
+          state.mapCenterLat = state.gps.lat;
+          state.mapCenterLon = state.gps.lon;
+          state.poiDownloadText = `✅ Türkiye 81 İl (${state.packPois.length.toLocaleString('tr-TR')} gerçek acil nokta) çevrimdışı yüklendi!`;
+        } catch (err) {
+          state.poiDownloadText = '⚠️ Yükleme başarısız: ' + err.message;
         }
         render();
       };
@@ -1954,6 +2074,10 @@ window.PrepperApp = (() => {
       btn.onclick = () => {
         state.poiFilter = btn.dataset.poiFilter;
         state.poiShowAll = false;
+        state.mapCenterLat = state.gps.lat;
+        state.mapCenterLon = state.gps.lon;
+        state.mapCustomCenter = false;
+        selectNearestPoiToGps(true);
         render();
       };
     });
@@ -1981,6 +2105,8 @@ window.PrepperApp = (() => {
         if (ev.target && ev.target.closest && ev.target.closest('[data-del-custom-poi]')) return;
         const poi = getAllPois().find((p) => p.id === btn.dataset.selectPoi);
         if (poi) {
+          state.userSelectedTarget = true;
+          state.mapCustomCenter = true;
           state.targetCoord = { name: poi.name, lat: poi.lat, lon: poi.lon, altM: poi.altM || 0 };
           state.mapCenterLat = poi.lat;
           state.mapCenterLon = poi.lon;
