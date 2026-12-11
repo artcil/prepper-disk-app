@@ -459,7 +459,7 @@ window.PrepperTools = (() => {
     ctx.fillStyle = '#9E9EA7';
     ctx.font = '32px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('MOBILE PREPPER DISK • OFFLINE ACİL KART', 540, 1780);
+    ctx.fillText('ACİL DURUM OFFLINE • MOBILE PREPPER DISK', 540, 1780);
 
     const url = canvas.toDataURL('image/png');
     const a = document.createElement('a');

@@ -9,7 +9,9 @@ window.PrepperI18n = (() => {
 
   const DICT = {
     tr: {
+      appSub: 'ACİL DURUM OFFLINE',
       appName: 'MOBILE PREPPER DISK',
+      appFullName: 'Acil Durum Offline Mobile Prepper Disk',
       onlineLabel: 'ONLINE',
       offlineLabel: 'OFFLINE',
       offlineOk: 'OFFLINE OK',
@@ -37,7 +39,9 @@ window.PrepperI18n = (() => {
       langNotice: 'Türkçe tam aktif. Diğer 4 dilde çekirdek arayüz aktiftir; seçtiğiniz dil paketleri indirildiğinde içerikler o dilde açılır.'
     },
     en: {
+      appSub: 'EMERGENCY OFFLINE',
       appName: 'MOBILE PREPPER DISK',
+      appFullName: 'Emergency Offline Mobile Prepper Disk',
       onlineLabel: 'ONLINE',
       offlineLabel: 'OFFLINE',
       offlineOk: 'OFFLINE OK',
@@ -65,7 +69,9 @@ window.PrepperI18n = (() => {
       langNotice: 'Core UI is switched to English. Medical guides currently display in Turkish fallback until English pack is downloaded.'
     },
     de: {
+      appSub: 'NOTFALL OFFLINE',
       appName: 'MOBILE PREPPER DISK',
+      appFullName: 'Notfall Offline Mobile Prepper Disk',
       onlineLabel: 'ONLINE',
       offlineLabel: 'OFFLINE',
       offlineOk: 'OFFLINE OK',
@@ -93,7 +99,9 @@ window.PrepperI18n = (() => {
       langNotice: 'Kern-UI auf Deutsch aktiv. Fachkarten nutzen Türkisch als Basis bis zum Sprachpaket-Download.'
     },
     ar: {
+      appSub: 'طوارئ دون إنترنت',
       appName: 'MOBILE PREPPER DISK',
+      appFullName: 'Acil Durum Offline Mobile Prepper Disk',
       onlineLabel: 'متصل',
       offlineLabel: 'غير متصل',
       offlineOk: 'جاهز دون إنترنت',
@@ -121,7 +129,9 @@ window.PrepperI18n = (() => {
       langNotice: 'واجهة النظام باللغة العربية مع دعم RTL. البطاقات التفصيلية تستخدم التركية حتى تنزيل حزمة اللغة.'
     },
     es: {
+      appSub: 'EMERGENCIA OFFLINE',
       appName: 'MOBILE PREPPER DISK',
+      appFullName: 'Emergencia Offline Mobile Prepper Disk',
       onlineLabel: 'ONLINE',
       offlineLabel: 'OFFLINE',
       offlineOk: 'SIN RED OK',

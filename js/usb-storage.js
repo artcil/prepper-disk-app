@@ -28,6 +28,13 @@ window.PrepperUsbStorage = (() => {
     return false;
   }
 
+  function formatBytes(bytes) {
+    if (bytes >= 1024 * 1024 * 1024) {
+      return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
+    }
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
   async function getStorageEstimate() {
     if (navigator.storage && navigator.storage.estimate) {
       try {
@@ -43,12 +50,50 @@ window.PrepperUsbStorage = (() => {
     return { usageMB: '4.2', quotaMB: '1024' };
   }
 
+  async function checkStorageForBytes(requiredBytes) {
+    let usageBytes = 0;
+    let quotaBytes = 0;
+    if (navigator.storage && navigator.storage.estimate) {
+      try {
+        const est = await navigator.storage.estimate();
+        usageBytes = est.usage || 0;
+        quotaBytes = est.quota || 0;
+      } catch {
+        usageBytes = 0;
+        quotaBytes = 0;
+      }
+    }
+    const freeBytes = Math.max(0, quotaBytes - usageBytes);
+    const safetyBytes = Math.round(requiredBytes * 1.25);
+    const known = Boolean(quotaBytes > 0);
+    let status = 'unknown';
+    if (known) {
+      if (freeBytes >= safetyBytes) status = 'ok';
+      else if (freeBytes >= requiredBytes) status = 'tight';
+      else status = 'insufficient';
+    }
+    return {
+      known,
+      status,
+      usageBytes,
+      quotaBytes,
+      freeBytes,
+      requiredBytes,
+      safetyBytes,
+      usageText: formatBytes(usageBytes),
+      quotaText: formatBytes(quotaBytes),
+      freeText: formatBytes(freeBytes),
+      requiredText: formatBytes(requiredBytes),
+      safetyText: formatBytes(safetyBytes)
+    };
+  }
+
   async function installPack(pack) {
     const installed = getInstalledMap();
     // Offline-safe local package registration in Cache Storage / OPFS metadata
     if ('caches' in window) {
       try {
-        const cache = await caches.open('prepper-packs-v1.0.0');
+        const cache = await caches.open('prepper-packs-v1.5.0');
         const payload = new Blob([JSON.stringify({
           packId: pack.id,
           title: pack.title,
@@ -79,7 +124,7 @@ window.PrepperUsbStorage = (() => {
     saveInstalledMap(installed);
     if ('caches' in window) {
       try {
-        const cache = await caches.open('prepper-packs-v1.0.0');
+        const cache = await caches.open('prepper-packs-v1.5.0');
         await cache.delete(`./__pack_meta/${packId}.json`);
       } catch {
         // ignore
@@ -180,7 +225,7 @@ window.PrepperUsbStorage = (() => {
   function downloadUsbManifest() {
     const manifest = {
       schemaVersion: '1.0.0',
-      diskLabel: 'Mobile Prepper Disk OTG Archive',
+      diskLabel: 'Acil Durum Offline Mobile Prepper Disk OTG Archive',
       pwaCompatible: true,
       recommendedFolders: [
         'pwa-mobile-packs/',
@@ -203,7 +248,9 @@ window.PrepperUsbStorage = (() => {
     getInstalledMap,
     installPack,
     removePack,
+    formatBytes,
     getStorageEstimate,
+    checkStorageForBytes,
     requestPersistentStorage,
     mountUsbDirectory,
     mountUsbFilesFallback,

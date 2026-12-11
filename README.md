@@ -1,10 +1,12 @@
-# 🛡️ Mobile Prepper Disk — Çevrimdışı Afet ve Hayatta Kalma Kütüphanesi (Offline PWA)
+# 🛡️ Acil Durum Offline Mobile Prepper Disk — Çevrimdışı Afet ve Hayatta Kalma Kütüphanesi (Offline PWA)
 
 > **"İnternet çöktüğünde, baz istasyonları sustuğunda ve elektrikler kesildiğinde hayat kurtaran bilgi cebinizde kalsın."**
 
 ## 🌍 Bu Proje Nedir ve Neden Yapıldı?
 
-**Prepper Disk**, büyük depremler, seller, siber saldırılar veya uzun süreli elektrik/internet kesintilerinde **Android ve iOS telefonlarda %100 çevrimdışı (uçak modunda bile)** çalışması için geliştirilen açık kaynaklı bir mobil web uygulamasıdır (PWA).
+**Acil Durum Offline Mobile Prepper Disk (Prepper Disk)**, büyük depremler, seller, siber saldırılar veya uzun süreli elektrik/internet kesintilerinde **Android ve iOS telefonlarda %100 çevrimdışı (uçak modunda bile)** çalışması için geliştirilen açık kaynaklı bir mobil web uygulamasıdır (PWA).
+
+* **Canlı Bağlantı Göstergesi & Kurulum/Kaldırma:** Üst barda gerçek zamanlı **`🟢 ONLINE` / `🔴 OFFLINE`** ayrımı ve tek tuşla **`📲 Telefona Yükle`** / **`🗑️ Kaldır & Verileri Sil`** desteği.
 
 Bu proje hiçbir ticari amaç, reklam veya abonelik olmadan **tamamen hayrına, insanlık ve afet hazırlığı yararına** açık kaynak (MIT Lisansı) olarak başlatılmıştır. Amacımız; afet öncesi herkesin telefonuna tek tıkla indirebileceği, şarj dostu (AMOLED siyahı), panik anında saniyeler içinde doğru müdahaleye ulaştıran ortak bir dijital sığınak oluşturmaktır.
 
@@ -54,7 +56,7 @@ Canlı adres: **`https://artcil.github.io/prepper-disk-app/`**
 * **5 Dilli Altyapı:** Girişte seçilebilen `Türkçe`, `English`, `Deutsch`, `العربية (RTL)` ve `Español` dil tabanı.
 * **Harita & İçerik Ayrımı:** İlk açılışta yalnızca ~4 MB çekirdek iner; il haritaları (`poi-only`, `.pmtiles` vektör, topoğrafya), bölgesel radyo/röle paketleri ve Wikipedia seçkileri sonradan seçmeli indirilir.
 * **Çevrimdışı Wikipedia Okuyucu (`📖 WİKİ OKU`):** İndirilen seçkilerde anlık arama + telefon veya USB'deki büyük `.zim` arşivlerini okuma akışı.
-* **Harici USB-C / OTG Disk Köprüsü:** Telefon hafızası yetmediğinde `File System Access API` (Android) veya Dosyalar seçicisi (iOS) üzerinden harici USB diski **0 MB telefon kotası** harcayarak okur.
+* **Harici USB-C / OTG Disk Köprüsü & Çift Seçenekli Alan Kontrolü:** Büyük paketler (ör. ~2.8 GB Resimsiz Türkçe Wikipedia) için canlı cihaz boş alan kontrolü (`navigator.storage.estimate()`) yapar; yeterli alan varsa telefon hafızasına, yetersizse veya tercih edilirse **0 MB telefon kotası** ile harici USB-C / OTG diske yönlendirir.
 * **Kilit Ekranı ICE Duvar Kağıdı Üretici:** Bilinç kaybında kurtarma ekiplerinin görmesi için `1080×1920` acil kimlik görseli oluşturur.
 
 ---

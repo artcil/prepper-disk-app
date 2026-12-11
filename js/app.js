@@ -283,6 +283,8 @@ window.PrepperApp = (() => {
       const cur = LANGUAGES.find((l) => l.code === getLang()) || LANGUAGES[0];
       langBtn.textContent = `${cur.flag} ${cur.code.toUpperCase()}`;
     }
+    const brandSub = document.getElementById('brand-sub');
+    if (brandSub) brandSub.textContent = t('appSub');
     const brand = document.getElementById('brand-name');
     if (brand) brand.textContent = t('appName');
   }
@@ -700,20 +702,25 @@ window.PrepperApp = (() => {
 
       const packRows = filteredPacks.map((p) => {
         const isInst = Boolean(state.installedPacks[p.id]);
-        const isExt = Boolean(p.requiresExternalDisk);
+        const isDual = p.storageMode === 'dual';
+        const isExtOnly = Boolean(p.requiresExternalDisk);
         const sizeTxt = formatSize(p.sizeBytes);
         return `
-          <div class="stat-box" ${isInst ? `data-open-pack="${p.id}" style="cursor:pointer;border-color:rgba(48,209,88,0.55)"` : isExt ? 'style="border-color:rgba(255,149,0,0.45)"' : ''}>
+          <div class="stat-box" ${isInst ? `data-open-pack="${p.id}" style="cursor:pointer;border-color:rgba(48,209,88,0.55)"` : isDual ? `style="border-color:${isExtOnly ? 'rgba(255,149,0,0.45)' : 'rgba(0,209,255,0.45)'}"` : ''}>
             <div class="card-title-row">
               <b style="font-size:14px;color:${isInst ? '#FFFFFF' : '#E2E4EC'}">${isInst ? '✅ ' : ''}${p.title}</b>
-              <span class="badge ${isExt ? 'orange' : isInst ? 'green' : 'cyan'}">${sizeTxt}</span>
+              <span class="badge ${isExtOnly ? 'orange' : (isInst ? 'green' : 'cyan')}">${sizeTxt}</span>
             </div>
-            ${isExt ? `<div style="font-size:11px;color:var(--orange);font-weight:700;margin-top:4px">⚠️ EK DİSK GEREKİR • ${p.recommendedDisk || 'Harici USB-C / OTG Disk'}</div>` : ''}
+            ${isDual
+              ? (p.phoneEligible
+                  ? '<div style="font-size:11px;color:var(--cyan);font-weight:700;margin-top:4px">📱 Telefon Hafızası veya 🔌 Harici USB-C/OTG • Alan kontrollü çift seçenek</div>'
+                  : `<div style="font-size:11px;color:var(--orange);font-weight:700;margin-top:4px">⚠️ EK DİSK ÖNERİLİR • ${p.recommendedDisk || 'Harici USB-C / OTG Disk'}</div>`)
+              : ''}
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px">
               <span class="mono" style="font-size:11px;color:var(--text-secondary)">${p.detailLevel || p.layer} • ${p.lang || 'GLOBAL'} • v${p.version}</span>
               <div style="display:flex;gap:6px;align-items:center">
-                ${isExt
-                  ? `<button class="pill-btn" data-ext-disk-pack="${p.id}" style="color:var(--orange);border-color:rgba(255,149,0,0.5)">🔌 USB / Rehber</button>`
+                ${isDual
+                  ? `<button class="pill-btn status-ok" data-dual-pack="${p.id}">⬇️ Seç & İndir</button>`
                   : isInst
                     ? `<button class="pill-btn status-ok" data-open-pack="${p.id}">📂 Aç</button><button class="pill-btn" data-remove-pack="${p.id}" style="color:var(--red)">🗑️ Sil</button>`
                     : `<button class="pill-btn status-ok" data-install-pack="${p.id}">⬇️ İndir</button>`}
@@ -839,7 +846,7 @@ window.PrepperApp = (() => {
         <button class="pill-btn" id="m-close">✕ Kapat</button>
         <span class="badge cyan">TELEFONA YÜKLE</span>
       </div>
-      <div style="font-size:18px;font-weight:800">Mobile Prepper Disk Kurulumu</div>
+      <div style="font-size:18px;font-weight:800">Acil Durum Offline Mobile Prepper Disk Kurulumu</div>
       ${state.isStandalone
         ? '<div class="stat-box" style="color:var(--green)">✅ Uygulama zaten telefonunuzun ana ekranına yüklenmiş ve tam ekran modunda çalışıyor.</div>'
         : isIos
@@ -859,7 +866,7 @@ window.PrepperApp = (() => {
   }
 
   async function uninstallAndWipeAllData() {
-    const ok = confirm('Mobile Prepper Disk kaldırılacak ve indirilen TÜM haritalar, wiki paketleri, kara kutu kayıtları ve yerel veriler kalıcı olarak silinecek. Onaylıyor musunuz?');
+    const ok = confirm('Acil Durum Offline Mobile Prepper Disk kaldırılacak ve indirilen TÜM haritalar, wiki paketleri, kara kutu kayıtları ve yerel veriler kalıcı olarak silinecek. Onaylıyor musunuz?');
     if (!ok) return;
 
     try {
@@ -899,10 +906,140 @@ window.PrepperApp = (() => {
       <div class="stat-box" style="font-size:13px;line-height:1.55">
         ✅ Tüm çevrimdışı harita karoları, indirilen paketler, Service Worker ve yerel kayıtlar cihazdan tamamen silindi.<br><br>
         <b>Son Adım (Ana Ekran İkonunu Kaldırma):</b><br>
-        Tarayıcı güvenlik kuralları gereği ana ekrandaki simgeyi silmek için telefonunuzun ana ekranında <b>Mobile Prepper</b> simgesine basılı tutup <b>"Kaldır / Uygulamayı Sil"</b> seçin.
+        Tarayıcı güvenlik kuralları gereği ana ekrandaki simgeyi silmek için telefonunuzun ana ekranında <b>Acil Prepper</b> simgesine basılı tutup <b>"Kaldır / Uygulamayı Sil"</b> seçin.
       </div>
     `);
     document.getElementById('m-close-reload').onclick = () => window.location.reload();
+  }
+
+  function renderStorageCheckBox(check) {
+    let border = 'var(--cyan)';
+    let bg = 'rgba(0,209,255,0.12)';
+    let headline = `ℹ️ Tarayıcı boş disk kotasını raporlamıyor; telefon Ayarlar > Depolama alanınızda en az ${check.safetyText} boş yer olduğundan emin olun.`;
+    if (check.status === 'ok') {
+      border = 'var(--green)';
+      bg = 'rgba(48,209,88,0.14)';
+      headline = `✅ YETERLİ ALAN GÖRÜNÜYOR — Tahmini boş alan: ${check.freeText} (Gerekli: ${check.requiredText}, güvenli pay ile ${check.safetyText})`;
+    } else if (check.status === 'tight') {
+      border = 'var(--orange)';
+      bg = 'rgba(255,149,0,0.14)';
+      headline = `⚠️ ALAN SINIRDA — Tahmini boş alan: ${check.freeText} (Önerilen: ${check.safetyText}). Telefon yavaşlayabilir; Harici USB-C/OTG önerilir.`;
+    } else if (check.status === 'insufficient') {
+      border = 'var(--red)';
+      bg = 'rgba(255,59,48,0.14)';
+      headline = `🛑 ALAN KISITLI / YETERSİZ — Tahmini tarayıcı kotası: ${check.freeText} (Gerekli: ${check.requiredText}). Harici USB-C/OTG önerilir; telefonun Dosyalar alanınız yeterliyse İndirilenler klasörüne yine de indirebilirsiniz.`;
+    }
+    return `
+      <div class="stat-box" style="border-color:${border};background:${bg};font-size:12px;line-height:1.5">
+        <div style="font-weight:800;color:#FFFFFF">${headline}</div>
+        <div style="margin-top:4px;color:var(--text-secondary)">Not: Tarayıcı ölçümü uygulama kotasını gösterir; telefonun gerçek Dosyalar / İndirilenler boş alanı Ayarlar > Depolama kısmından doğrulanabilir.</div>
+      </div>
+    `;
+  }
+
+  async function openDualStorageModal(pack) {
+    const check = await Usb.checkStorageForBytes(pack.sizeBytes);
+    const spaceBox = renderStorageCheckBox(check);
+    openModal(`
+      <div class="card-title-row">
+        <button class="pill-btn" id="m-close">✕ Kapat</button>
+        <span class="badge ${pack.phoneEligible ? 'cyan' : 'orange'}">ALAN KONTROLÜ • ÇİFT SEÇENEK</span>
+      </div>
+      <div style="font-size:18px;font-weight:800">${pack.title}</div>
+      ${spaceBox}
+      <div class="card" style="padding:12px;border-color:rgba(0,209,255,0.45)">
+        <div class="card-title-row">
+          <span class="card-title">📱 Seçenek 1: Telefon Hafızasına İndir</span>
+          <span class="badge cyan">İndirilenler / Dosyalar</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-secondary);line-height:1.5">
+          Büyük <b>.zim</b> arşivleri tarayıcı önbelleği yerine telefonun kendi indirme yöneticisiyle <b>İndirilenler / Dosyalar</b> klasörüne indirilir (ekran kilitlense bile kesilmez). İndirme bitince <b>📖 WİKİ OKU → 📂 .zim Dosyası Aç</b> ile telefonunuzdan hemen bağlayabilirsiniz.
+        </div>
+        ${!pack.phoneEligible ? '<div style="font-size:12px;color:var(--orange);font-weight:700">⚠️ Uyarı: ~110 GB boyutu çoğu telefonun dahili hafızasını aşar; Harici USB-C SSD önerilir.</div>' : ''}
+        <a href="${pack.kiwixUrl || 'https://library.kiwix.org'}" target="_blank" rel="noopener" class="action-btn cyan" style="text-decoration:none">📱 Telefona İndir (Kiwix Kütüphanesi)</a>
+        <a href="${pack.kiwixDirectUrl || 'https://download.kiwix.org/zim/wikipedia/'}" target="_blank" rel="noopener" class="pill-btn" style="justify-content:center;text-decoration:none">📂 Doğrudan .zim Dizinini Aç</a>
+      </div>
+      <div class="card" style="padding:12px;border-color:rgba(48,209,88,0.45)">
+        <div class="card-title-row">
+          <span class="card-title">🔌 Seçenek 2: Harici USB-C / OTG Disk</span>
+          <span class="badge green">0 MB Telefon Kotası</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-secondary);line-height:1.5">
+          <b>.zim</b> dosyasını exFAT formatlı bir USB-C / OTG belleğe kaydedip telefona taktığınızda, telefon hafızasından hiç yer harcamadan doğrudan USB üzerinden okuyabilirsiniz.
+        </div>
+        <div class="grid-2">
+          <button id="m-go-usb-tab" class="action-btn green" style="font-size:13px">🔌 USB & Kimlik Sekmesi</button>
+          <button id="m-go-wiki-zim" class="action-btn" style="font-size:13px">📂 İndirilen .zim Aç</button>
+        </div>
+      </div>
+    `);
+    document.getElementById('m-close').onclick = closeModal;
+    document.getElementById('m-go-usb-tab').onclick = () => {
+      closeModal();
+      state.vaultSubTab = 'usb';
+      render();
+    };
+    document.getElementById('m-go-wiki-zim').onclick = () => {
+      closeModal();
+      state.vaultSubTab = 'wiki';
+      render();
+    };
+  }
+
+  async function executePackInstall(pack, btn) {
+    const packMeta = Data.packContents && Data.packContents[pack.id];
+    let extraNote = '';
+    if (packMeta && packMeta.kind === 'map_pack' && MapEngine && navigator.onLine) {
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ İndiriliyor...';
+      }
+      try {
+        const tileRes = await MapEngine.downloadAreaTiles({
+          centerLat: packMeta.centerLat || state.gps.lat,
+          centerLon: packMeta.centerLon || state.gps.lon,
+          zoomLevels: packMeta.downloadZooms || [11, 12, 13],
+          radiusTiles: packMeta.radiusTiles || 2,
+          style: packMeta.mapStyle || 'dark',
+          onProgress: ({ done, total }) => {
+            if (btn) btn.textContent = `⏳ ${done}/${total}`;
+          }
+        });
+        state.mapCachedCount = await MapEngine.getCachedTileCount();
+        extraNote = ` (${tileRes.saved} harita karosu çevrimdışı kaydedildi)`;
+      } catch {
+        extraNote = ' (Harita karosu çevrimiçi olduğunda indirilebilir)';
+      }
+    }
+
+    state.installedPacks = await Usb.installPack(pack);
+    state.packNotice = `✅ "${pack.title}" indirildi${extraNote}! Açmak için "📂 Aç" butonuna dokunun.`;
+    render();
+    updateStorageReadout();
+  }
+
+  function openPackSpaceCheckModal(pack, check, triggerBtn) {
+    const spaceBox = renderStorageCheckBox(check);
+    openModal(`
+      <div class="card-title-row">
+        <button class="pill-btn" id="m-close">✕ Kapat</button>
+        <span class="badge cyan">DEPOLAMA KONTROLÜ • ${check.requiredText}</span>
+      </div>
+      <div style="font-size:18px;font-weight:800">${pack.title}</div>
+      ${spaceBox}
+      <button id="m-confirm-phone-install" class="action-btn green-solid">📱 Telefon Hafızasına Yükle (${check.requiredText})</button>
+      <button id="m-switch-usb-opt" class="action-btn cyan">🔌 Harici USB-C / OTG Kullan (0 MB)</button>
+    `);
+    document.getElementById('m-close').onclick = closeModal;
+    document.getElementById('m-confirm-phone-install').onclick = async () => {
+      closeModal();
+      await executePackInstall(pack, triggerBtn);
+    };
+    document.getElementById('m-switch-usb-opt').onclick = () => {
+      closeModal();
+      state.vaultSubTab = 'usb';
+      render();
+    };
   }
 
   function openModal(html) {
@@ -1240,7 +1377,7 @@ window.PrepperApp = (() => {
     if (!state.showOnboarding) return;
     overlay.innerHTML = `
       <div class="modal-sheet" style="max-height:95dvh;border-radius:18px;margin:auto">
-        <div class="badge cyan">MOBILE PREPPER DISK • v1.4 OFFLINE PWA</div>
+        <div class="badge cyan">ACİL DURUM OFFLINE • MOBILE PREPPER DISK v1.5</div>
         <div style="font-size:20px;font-weight:800">${t('onboardingTitle')}</div>
         <div style="font-size:13px;color:var(--text-secondary)">${t('onboardingSub')}</div>
         <div class="section-label">1. DİL SEÇİMİ (5 DİL TABANI)</div>
@@ -1689,36 +1826,10 @@ window.PrepperApp = (() => {
         updateStorageReadout();
       };
     }
-    document.querySelectorAll('[data-ext-disk-pack]').forEach((btn) => {
+    document.querySelectorAll('[data-dual-pack]').forEach((btn) => {
       btn.onclick = () => {
-        const pack = (state.catalog && state.catalog.packs || []).find((p) => p.id === btn.dataset.extDiskPack);
-        if (!pack) return;
-        const gb = (pack.sizeBytes / (1024 * 1024 * 1024)).toFixed(1);
-        openModal(`
-          <div class="card-title-row">
-            <button class="pill-btn" id="m-close">✕ Kapat</button>
-            <span class="badge orange">🔌 EK DİSK GEREKİR</span>
-          </div>
-          <div style="font-size:18px;font-weight:800">${pack.title}</div>
-          <div class="warn-banner">
-            Bu tam arşiv yaklaşık <b>${gb} GB</b> yer kaplar. Telefon tarayıcısı dahili önbelleğine bu kadar büyük dosyayı sığdıramaz.<br><br>
-            <b>Önerilen Donanım:</b> ${pack.recommendedDisk || 'Harici exFAT USB-C / OTG Disk'}
-          </div>
-          <div class="card" style="padding:12px;font-size:13px;line-height:1.5">
-            <b>Nasıl Kurulur?</b><br>
-            1. Resmi Kiwix kütüphanesinden <span class="mono">.zim</span> dosyasını bilgisayarınıza veya harici USB-C diske indirin.<br>
-            2. Telefonunuza USB-C / OTG ile bağlayın veya telefonun Dosyalar klasörüne atın.<br>
-            3. Uygulamadaki <b>📖 WİKİ OKU → 📂 .zim Dosyası Aç</b> ile 0 MB kota harcayarak okuyun.
-          </div>
-          <a href="${pack.kiwixUrl || 'https://library.kiwix.org'}" target="_blank" rel="noopener" class="action-btn cyan" style="text-decoration:none">🌐 Resmi Kiwix Kütüphanesini Aç</a>
-          <button id="m-go-usb-tab" class="action-btn green">🔌 USB & Kimlik Sekmesine Git</button>
-        `);
-        document.getElementById('m-close').onclick = closeModal;
-        document.getElementById('m-go-usb-tab').onclick = () => {
-          closeModal();
-          state.vaultSubTab = 'usb';
-          render();
-        };
+        const pack = (state.catalog && state.catalog.packs || []).find((p) => p.id === btn.dataset.dualPack);
+        if (pack) openDualStorageModal(pack);
       };
     });
     const zimInput = document.getElementById('in-wiki-zim');
@@ -1748,35 +1859,12 @@ window.PrepperApp = (() => {
       btn.onclick = async () => {
         const pack = state.catalog.packs.find((p) => p.id === btn.dataset.installPack);
         if (!pack) return;
-        if (pack.sizeBytes > 25 * 1024 * 1024 && !confirm(`${(pack.sizeBytes / (1024 * 1024)).toFixed(0)} MB boyutunda paket indirilecek. Wi-Fi üzerinde devam edilsin mi?`)) return;
-
-        const packMeta = Data.packContents && Data.packContents[pack.id];
-        let extraNote = '';
-        if (packMeta && packMeta.kind === 'map_pack' && MapEngine && navigator.onLine) {
-          btn.disabled = true;
-          btn.textContent = '⏳ İndiriliyor...';
-          try {
-            const tileRes = await MapEngine.downloadAreaTiles({
-              centerLat: packMeta.centerLat || state.gps.lat,
-              centerLon: packMeta.centerLon || state.gps.lon,
-              zoomLevels: packMeta.downloadZooms || [11, 12, 13],
-              radiusTiles: packMeta.radiusTiles || 2,
-              style: packMeta.mapStyle || 'dark',
-              onProgress: ({ done, total }) => {
-                btn.textContent = `⏳ ${done}/${total}`;
-              }
-            });
-            state.mapCachedCount = await MapEngine.getCachedTileCount();
-            extraNote = ` (${tileRes.saved} harita karosu çevrimdışı kaydedildi)`;
-          } catch {
-            extraNote = ' (Harita karosu çevrimiçi olduğunda indirilebilir)';
-          }
+        const check = await Usb.checkStorageForBytes(pack.sizeBytes);
+        if (pack.sizeBytes > 20 * 1024 * 1024 || check.status === 'insufficient' || check.status === 'tight') {
+          openPackSpaceCheckModal(pack, check, btn);
+          return;
         }
-
-        state.installedPacks = await Usb.installPack(pack);
-        state.packNotice = `✅ "${pack.title}" indirildi${extraNote}! Açmak için "📂 Aç" butonuna dokunun.`;
-        render();
-        updateStorageReadout();
+        await executePackInstall(pack, btn);
       };
     });
     document.querySelectorAll('[data-open-pack]').forEach((el) => {
