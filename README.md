@@ -1,4 +1,4 @@
-# 🛡️ Prepper Disk — Çevrimdışı Afet ve Hayatta Kalma Kütüphanesi (Offline PWA)
+# 🛡️ Mobile Prepper Disk — Çevrimdışı Afet ve Hayatta Kalma Kütüphanesi (Offline PWA)
 
 > **"İnternet çöktüğünde, baz istasyonları sustuğunda ve elektrikler kesildiğinde hayat kurtaran bilgi cebinizde kalsın."**
 

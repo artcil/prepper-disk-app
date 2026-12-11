@@ -1,6 +1,6 @@
 {
-  "name": "Prepper Disk — Çevrimdışı Afet Kütüphanesi",
-  "short_name": "PrepperDisk",
+  "name": "Mobile Prepper Disk — Çevrimdışı Afet Kütüphanesi",
+  "short_name": "Mobile Prepper",
   "description": "İnternet ve şebeke çöktüğünde Android ve iOS cihazlarda %100 çevrimdışı çalışan hayatta kalma, ilk yardım, GPS/MGRS, telsiz ve modüler harita kütüphanesi.",
   "start_url": "./index.html",
   "scope": "./",

@@ -9,7 +9,9 @@ window.PrepperI18n = (() => {
 
   const DICT = {
     tr: {
-      appName: 'PREPPER DISK',
+      appName: 'MOBILE PREPPER DISK',
+      onlineLabel: 'ONLINE',
+      offlineLabel: 'OFFLINE',
       offlineOk: 'OFFLINE OK',
       usbConnected: 'USB OTG',
       navEmergency: 'ACİL',
@@ -35,7 +37,9 @@ window.PrepperI18n = (() => {
       langNotice: 'Türkçe tam aktif. Diğer 4 dilde çekirdek arayüz aktiftir; seçtiğiniz dil paketleri indirildiğinde içerikler o dilde açılır.'
     },
     en: {
-      appName: 'PREPPER DISK',
+      appName: 'MOBILE PREPPER DISK',
+      onlineLabel: 'ONLINE',
+      offlineLabel: 'OFFLINE',
       offlineOk: 'OFFLINE OK',
       usbConnected: 'USB OTG',
       navEmergency: 'EMERGENCY',
@@ -61,7 +65,9 @@ window.PrepperI18n = (() => {
       langNotice: 'Core UI is switched to English. Medical guides currently display in Turkish fallback until English pack is downloaded.'
     },
     de: {
-      appName: 'PREPPER DISK',
+      appName: 'MOBILE PREPPER DISK',
+      onlineLabel: 'ONLINE',
+      offlineLabel: 'OFFLINE',
       offlineOk: 'OFFLINE OK',
       usbConnected: 'USB OTG',
       navEmergency: 'NOTFALL',
@@ -87,7 +93,9 @@ window.PrepperI18n = (() => {
       langNotice: 'Kern-UI auf Deutsch aktiv. Fachkarten nutzen Türkisch als Basis bis zum Sprachpaket-Download.'
     },
     ar: {
-      appName: 'PREPPER DISK',
+      appName: 'MOBILE PREPPER DISK',
+      onlineLabel: 'متصل',
+      offlineLabel: 'غير متصل',
       offlineOk: 'جاهز دون إنترنت',
       usbConnected: 'USB OTG',
       navEmergency: 'طوارئ',
@@ -113,7 +121,9 @@ window.PrepperI18n = (() => {
       langNotice: 'واجهة النظام باللغة العربية مع دعم RTL. البطاقات التفصيلية تستخدم التركية حتى تنزيل حزمة اللغة.'
     },
     es: {
-      appName: 'PREPPER DISK',
+      appName: 'MOBILE PREPPER DISK',
+      onlineLabel: 'ONLINE',
+      offlineLabel: 'OFFLINE',
       offlineOk: 'SIN RED OK',
       usbConnected: 'USB OTG',
       navEmergency: 'EMERGENCIA',

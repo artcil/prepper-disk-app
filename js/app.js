@@ -55,6 +55,8 @@ window.PrepperApp = (() => {
     afadChecklistDone: JSON.parse(localStorage.getItem('prepper_afad_chk_v1') || '{}'),
     blackbox: JSON.parse(localStorage.getItem('prepper_blackbox_v1') || '[]'),
     iceData: JSON.parse(localStorage.getItem('prepper_ice_v1') || '{"name":"","blood":"A Rh+","allergy":"Yok","meds":"","contact":""}'),
+    isOnline: navigator.onLine,
+    isStandalone: window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true,
     showOnboarding: !localStorage.getItem('prepper_onboarded_v1')
   };
 
@@ -65,8 +67,21 @@ window.PrepperApp = (() => {
   let swReloaded = false;
   let mapController = null;
   let orientationBound = false;
+  let deferredInstallPrompt = null;
 
   async function init() {
+    window.addEventListener('online', () => { state.isOnline = true; renderTopBar(); });
+    window.addEventListener('offline', () => { state.isOnline = false; renderTopBar(); });
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      render();
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      state.isStandalone = true;
+      render();
+    });
     registerSW();
     await loadCatalog();
     startSensors();
@@ -259,8 +274,9 @@ window.PrepperApp = (() => {
     const usb = Usb.getMountedStatus();
     const offlineEl = document.getElementById('top-status-pill');
     if (offlineEl) {
-      offlineEl.className = `pill-btn ${usb.connected ? 'status-usb' : 'status-ok'}`;
-      offlineEl.textContent = usb.connected ? `🔌 ${t('usbConnected')} (${usb.files.length})` : `🟢 ${t('offlineOk')}`;
+      offlineEl.className = `pill-btn ${state.isOnline ? 'status-online' : 'status-offline'}`;
+      const netTxt = state.isOnline ? `🟢 ${t('onlineLabel')}` : `🔴 ${t('offlineLabel')}`;
+      offlineEl.textContent = usb.connected ? `${netTxt} • 🔌` : netTxt;
     }
     const langBtn = document.getElementById('top-lang-btn');
     if (langBtn) {
@@ -712,6 +728,16 @@ window.PrepperApp = (() => {
         ${state.packNotice ? `<div class="warn-banner" style="border-color:var(--green);background:rgba(48,209,88,0.14);color:#D6FFE0">${state.packNotice}</div>` : ''}
         <div class="card">
           <div class="card-title-row">
+            <span class="card-title">📱 Uygulama Kurulumu & Kaldırma</span>
+            <span class="badge ${state.isStandalone ? 'green' : 'cyan'}">${state.isStandalone ? 'TELEFONA YÜKLÜ' : 'TARAYICI MODU'}</span>
+          </div>
+          <div class="grid-2">
+            <button class="action-btn green js-install-app">${state.isStandalone ? '✅ Telefona Yüklü' : '📲 Telefona Yükle'}</button>
+            <button class="action-btn red js-uninstall-wipe">🗑️ Kaldır & Verileri Sil</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title-row">
             <span class="card-title">🛡️ Afet Öncesi Hazırlık Skoru</span>
             <span class="badge green mono">%${readiness}</span>
           </div>
@@ -749,6 +775,20 @@ window.PrepperApp = (() => {
 
     return `
       ${subTabsHtml}
+      <div class="card" style="border-color:rgba(48,209,88,0.4)">
+        <div class="card-title-row">
+          <span class="card-title">📱 Uygulama Kurulumu & Verileri Sil</span>
+          <span class="badge ${state.isOnline ? 'green' : 'red'}">${state.isOnline ? '🟢 ONLINE' : '🔴 OFFLINE'}</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-secondary)">
+          Uygulamayı ana ekrana kurabilir veya kaldırmak istediğinizde tüm indirilen haritaları, wiki paketlerini, önbelleği ve kişisel kayıtları tek tuşla sıfırlayabilirsiniz.
+        </div>
+        <div class="grid-2">
+          <button class="action-btn green js-install-app">${state.isStandalone ? '✅ Telefona Yüklü' : '📲 Telefona Yükle'}</button>
+          <button class="action-btn red js-uninstall-wipe">🗑️ Kaldır & Verileri Sil</button>
+        </div>
+      </div>
+
       <div class="card" style="border-color:rgba(0,209,255,0.5)">
         <div class="card-title-row">
           <span class="card-title">🔌 ${t('usbTitle')}</span>
@@ -782,6 +822,89 @@ window.PrepperApp = (() => {
   }
 
   // ==================== MODALLAR & OLAYLAR ====================
+  async function triggerInstallApp() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (choice && choice.outcome === 'accepted') {
+        state.isStandalone = true;
+        render();
+      }
+      return;
+    }
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    openModal(`
+      <div class="card-title-row">
+        <button class="pill-btn" id="m-close">✕ Kapat</button>
+        <span class="badge cyan">TELEFONA YÜKLE</span>
+      </div>
+      <div style="font-size:18px;font-weight:800">Mobile Prepper Disk Kurulumu</div>
+      ${state.isStandalone
+        ? '<div class="stat-box" style="color:var(--green)">✅ Uygulama zaten telefonunuzun ana ekranına yüklenmiş ve tam ekran modunda çalışıyor.</div>'
+        : isIos
+          ? `<div class="card" style="font-size:13px;line-height:1.55">
+              <b>iPhone / iPad (Safari):</b><br>
+              1. Ekranın altındaki <b>Paylaş (⬆️)</b> simgesine dokunun.<br>
+              2. Aşağı kaydırıp <b>"Ana Ekrana Ekle"</b> seçeneğine basın.<br>
+              3. Sağ üstten <b>Ekle</b> dediğinizde uygulama telefona kurulur.
+            </div>`
+          : `<div class="card" style="font-size:13px;line-height:1.55">
+              <b>Android (Chrome / Edge):</b><br>
+              1. Sağ üstteki <b>⋮ (üç nokta)</b> menüsüne dokunun.<br>
+              2. <b>"Uygulamayı yükle"</b> veya <b>"Ana ekrana ekle"</b> seçeneğine dokunup onaylayın.
+            </div>`}
+    `);
+    document.getElementById('m-close').onclick = closeModal;
+  }
+
+  async function uninstallAndWipeAllData() {
+    const ok = confirm('Mobile Prepper Disk kaldırılacak ve indirilen TÜM haritalar, wiki paketleri, kara kutu kayıtları ve yerel veriler kalıcı olarak silinecek. Onaylıyor musunuz?');
+    if (!ok) return;
+
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+      if (window.indexedDB && indexedDB.databases) {
+        try {
+          const dbs = await indexedDB.databases();
+          dbs.forEach((d) => { if (d.name) indexedDB.deleteDatabase(d.name); });
+        } catch {}
+      }
+      localStorage.clear();
+      sessionStorage.clear();
+    } catch {}
+
+    state.installedPacks = {};
+    state.mapCachedCount = 0;
+    state.activeMapPackId = null;
+    state.afadChecklistDone = {};
+    state.blackbox = [];
+    state.packNotice = '';
+    state.mapDownloadText = '';
+    if (mapController) { mapController.destroy(); mapController = null; }
+
+    openModal(`
+      <div class="card-title-row">
+        <span class="badge red">VERİLER SİLİNDİ (0 MB)</span>
+        <button class="pill-btn" id="m-close-reload">Yenile</button>
+      </div>
+      <div style="font-size:18px;font-weight:800">Tüm Uygulama Verileri Temizlendi</div>
+      <div class="stat-box" style="font-size:13px;line-height:1.55">
+        ✅ Tüm çevrimdışı harita karoları, indirilen paketler, Service Worker ve yerel kayıtlar cihazdan tamamen silindi.<br><br>
+        <b>Son Adım (Ana Ekran İkonunu Kaldırma):</b><br>
+        Tarayıcı güvenlik kuralları gereği ana ekrandaki simgeyi silmek için telefonunuzun ana ekranında <b>Mobile Prepper</b> simgesine basılı tutup <b>"Kaldır / Uygulamayı Sil"</b> seçin.
+      </div>
+    `);
+    document.getElementById('m-close-reload').onclick = () => window.location.reload();
+  }
+
   function openModal(html) {
     const backdrop = document.getElementById('modal-backdrop');
     const sheet = document.getElementById('modal-sheet');
@@ -1117,7 +1240,7 @@ window.PrepperApp = (() => {
     if (!state.showOnboarding) return;
     overlay.innerHTML = `
       <div class="modal-sheet" style="max-height:95dvh;border-radius:18px;margin:auto">
-        <div class="badge cyan">PREPPER DISK • v1.0 OFFLINE PWA</div>
+        <div class="badge cyan">MOBILE PREPPER DISK • v1.4 OFFLINE PWA</div>
         <div style="font-size:20px;font-weight:800">${t('onboardingTitle')}</div>
         <div style="font-size:13px;color:var(--text-secondary)">${t('onboardingSub')}</div>
         <div class="section-label">1. DİL SEÇİMİ (5 DİL TABANI)</div>
@@ -1131,10 +1254,13 @@ window.PrepperApp = (() => {
         <div class="warn-banner" style="font-size:12px">
           <b>Afet Öncesi Kuralı:</b> Çekirdek (~4 MB) şimdi kilitlenir. İl haritanızı, telsiz rölelerini ve Wikipedia'yı <b>Arşiv & USB</b> sekmesinden Wi-Fi ile indirin; telefon hafızanız dolarsa <b>Harici USB-C/OTG</b> bağlayın.
         </div>
+        ${!state.isStandalone ? '<button id="onb-install" class="action-btn cyan">📲 Telefona Yükle (Ana Ekrana Ekle)</button>' : ''}
         <button id="onb-finish" class="action-btn green-solid">${t('onboardingDone')}</button>
         <button id="onb-skip" class="pill-btn" style="justify-content:center">${t('onboardingSkip')}</button>
       </div>
     `;
+    const onbInst = document.getElementById('onb-install');
+    if (onbInst) onbInst.onclick = triggerInstallApp;
     overlay.querySelectorAll('[data-pick-lang]').forEach((btn) => {
       btn.onclick = () => {
         setLang(btn.dataset.pickLang);
@@ -1160,7 +1286,17 @@ window.PrepperApp = (() => {
       renderOnboarding();
     };
 
-    document.getElementById('top-status-pill').onclick = () => switchTab('vault');
+    document.getElementById('top-status-pill').onclick = () => {
+      state.vaultSubTab = 'usb';
+      switchTab('vault');
+    };
+
+    document.querySelectorAll('.js-install-app').forEach((btn) => {
+      btn.onclick = triggerInstallApp;
+    });
+    document.querySelectorAll('.js-uninstall-wipe').forEach((btn) => {
+      btn.onclick = uninstallAndWipeAllData;
+    });
 
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.onclick = () => switchTab(btn.dataset.tab);

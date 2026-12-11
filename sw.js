@@ -1,5 +1,5 @@
-const CORE_CACHE = 'prepper-core-v1.3.0';
-const PACKS_CACHE = 'prepper-packs-v1.3.0';
+const CORE_CACHE = 'prepper-core-v1.4.0';
+const PACKS_CACHE = 'prepper-packs-v1.4.0';
 const TILE_CACHE = 'prepper-map-tiles-v2';
 
 const CORE_ASSETS = [

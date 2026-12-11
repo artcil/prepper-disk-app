@@ -180,7 +180,7 @@ window.PrepperUsbStorage = (() => {
   function downloadUsbManifest() {
     const manifest = {
       schemaVersion: '1.0.0',
-      diskLabel: 'Prepper Disk OTG Archive',
+      diskLabel: 'Mobile Prepper Disk OTG Archive',
       pwaCompatible: true,
       recommendedFolders: [
         'pwa-mobile-packs/',
