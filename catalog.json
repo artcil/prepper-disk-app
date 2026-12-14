@@ -40,6 +40,21 @@
       ]
     },
     {
+      "id": "lib-medical-encyclopedia",
+      "title": "🩺 Saha Tıbbı & Hastalık Tedavi Ansiklopedisi (14 Kapsamlı Bölüm)",
+      "layer": "content",
+      "parentId": "content/library",
+      "lang": "tr",
+      "detailLevel": "full-guide",
+      "version": "1.0.0",
+      "sizeBytes": 28746,
+      "sha256": "lib-medical-encyclopedia-2026-12",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/library/medical-field-encyclopedia.json", "type": "application/json" }
+      ]
+    },
+    {
       "id": "lib-survival-climate",
       "title": "🏕️ Hayatta Kalma: Kar/Buz, Aşırı Sıcak, Su Filtresi, Barınak & Beslenme",
       "layer": "content",
@@ -205,6 +220,27 @@
       "dependencies": [],
       "assets": [
         { "url": "./packs/content/wikipedia/en/wiki-en-medicine-nopic-2026.12.zim", "type": "application/octet-stream" }
+      ]
+    },
+    {
+      "id": "wiki-tr-med-kiwix",
+      "title": "🩺 Kiwix Tıp Vikipedisi — WikiMed TR & Hesperian (~50–350 MB)",
+      "layer": "content",
+      "parentId": "content/wikipedia",
+      "lang": "tr",
+      "detailLevel": "wikimed",
+      "version": "2026.12",
+      "sizeBytes": 157286400,
+      "storageMode": "dual",
+      "phoneEligible": true,
+      "requiresExternalDisk": false,
+      "recommendedDisk": "Telefon (500 MB+ boş alan) veya Harici USB-C / OTG Disk",
+      "kiwixUrl": "https://library.kiwix.org/#lang=tur&q=medicine",
+      "kiwixDirectUrl": "https://download.kiwix.org/zim/wikipedia/",
+      "sha256": "external-disk-zim-verify",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/wikipedia/tr/wikipedia_tr_medicine_nopic.zim", "type": "application/octet-stream" }
       ]
     },
     {

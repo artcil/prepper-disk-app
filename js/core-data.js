@@ -585,6 +585,11 @@ window.PrepperCoreData = {
   ],
 
   packContents: {
+    'lib-medical-encyclopedia': {
+      kind: 'library_pack',
+      categoryKey: 'medical',
+      title: '🩺 Saha Tıbbı & Hastalık Tedavi Ansiklopedisi (14 Bölüm)'
+    },
     'lib-survival-climate': {
       kind: 'library_pack',
       categoryKey: 'survival',

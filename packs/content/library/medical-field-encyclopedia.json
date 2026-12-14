@@ -1,0 +1,330 @@
+{
+  "packId": "lib-medical-encyclopedia",
+  "version": "1.0.0",
+  "categoryKey": "medical",
+  "title": "🩺 Saha Tıbbı & Hastalık Tedavi Ansiklopedisi",
+  "articles": [
+    {
+      "id": "lib-med-redflags",
+      "packId": "lib-medical-encyclopedia",
+      "lang": "tr",
+      "category": "Saha Tıbbı • Acil Değerlendirme",
+      "categoryKey": "medical",
+      "title": "1. Belirtiden Hastalığa Kırmızı Bayrak Rehberi (Doktor Yokken Triyaj)",
+      "summary": "Afet koşullarında hangi belirtinin evde izlenebileceğini, hangisinin acil tahliye/hastane gerektirdiğini hızlı ayırt etme tablosu.",
+      "sections": [
+        {
+          "heading": "1. Hayati Tehlike Kırmızı Bayrakları (Hemen Acil Tahliye)",
+          "text": "Şu belirtilerden biri bile varsa evde beklemek ölümcüldür: • Nefes darlığı, konuşamama, dudak/tırnak morarması • Göğüs ortasında sıkışma/baskı ve sol kol-çene-sırta yayılım • Ani yüz kayması, tek kolda güçsüzlük veya konuşma peltekleşmesi (İnme) • 39.5°C+ ateşle birlikte ense sertliği ve ışık hassasiyeti (Menenjit) • Tahta gibi sert ve dokununca fırlatan karın • Kan kusma, katran gibi siyah dışkı • 15 dakikadan uzun süren durmayan kanama veya bilinç kaybı."
+        },
+        {
+          "heading": "2. ABCDE Hızlı Muayene Sırası (5 Dakikada Durum Tespiti)",
+          "text": "A (Hava yolu): Konuşabiliyor mu? Ağızda kan, kusmuk, yabancı cisim var mı? B (Solunum): Dakikada nefes sayısı 12–20 arası normaldir; >28 hızlı sıkıntı, <8 ölüm riskidir. C (Dolaşım): Bilek nabzı alınıyor mu (60–100 normal)? Tırnak ucuna basıp bırakınca pembeleşme 2 saniyeden uzun sürüyorsa şok/sıvı kaybı vardır. D (Bilinç): Adını, yerini ve zamanı biliyor mu? E (Vücut): Baştan ayağa gizli kanama, kırık, döküntü ve hipotermi kontrolü yapın."
+        },
+        {
+          "heading": "3. Temel Vital Değerler & İlaç Eşleştirme Uyarısı",
+          "text": "Normal ateş: 36.4–37.4°C (38.0°C üstü ateş, 35.0°C altı hipotermi). İlaç vermeden önce mutlaka hastanın ilaca alerjisini, hamilelik/emzirme durumunu ve böbrek/karaciğer hastalığını sorun. Afet ortamında ilaç etken maddesi ve uyarıları için uygulamadaki 💊 İlaç Ara bölümünü kontrol edin; bu rehber hekim muayenesi yerine geçmez, yalnızca hastane öncesi sahada hayatta tutma referansıdır."
+        }
+      ]
+    },
+    {
+      "id": "lib-med-diarrhea-cholera",
+      "packId": "lib-medical-encyclopedia",
+      "lang": "tr",
+      "category": "Saha Tıbbı • Enfeksiyon & Salgın",
+      "categoryKey": "medical",
+      "title": "2. İshal, Dizanteri, Kolera & Ağır Sıvı Kaybı (ORS) Tedavisi",
+      "summary": "Afet sonrası en sık ölüm nedeni olan su kaybını (dehidrasyonu) evde hazırlanan ORS ile durdurma ve antibiyotik ayrımı.",
+      "sections": [
+        {
+          "heading": "1. Hayatı Kurtaran Çözüm: Ev Yapımı ORS (WHO Formülü)",
+          "text": "İshalde insanı mikrop değil sıvı ve tuz kaybı öldürür. Temiz/kaynatılıp soğutulmuş 1 Litre su içine: 6 silme çay kaşığı (25 g) toz şeker + yarım silme çay kaşığı (2.5 g) sofra tuzu koyup iyice eritin (tadı gözyaşından tuzlu olmamalıdır!). Kusma olsa bile 2–3 dakikada bir kaşıkla yudum yudum içirin. İshal kesici (Loperamid) kanlı ishalde veya yüksek ateşte ASLA kullanılmaz, toksinleri bağırsakta hapseder."
+        },
+        {
+          "heading": "2. Dehidrasyon Derecesi & Kolera Şüphesi",
+          "text": "Hafif-orta kayıp: Ağız kuru, susama çok, idrar koyu sarı ve az. Ağır kayıp (acil tehlike): Gözler çökük, karın derisi sıkılıp bırakıldığında 2 saniyeden uzun sürede düzelmiyor, hasta halsiz/uyukluyor, gözyaşı yok. 'Pirinç suyu' görünümünde çok bol sulu ishal koleradır: ölümcül sıvı kaybı saatler içinde gelişir, hemen kesintisiz ORS başlatın."
+        },
+        {
+          "heading": "3. Kanlı İshal (Dizanteri) & Çinko Desteği",
+          "text": "Dışkıda kan ve sümük (mukus) + 38.5°C ateş varsa bakteriyel/amipli dizanteri düşünülür. Hekime erişim yoksa hekim önerisi/reçete kapsamında etken madde olarak Siprofloksasin veya Azitromisin saha protokollerinde yer alır; çocuklarda çinko şurup/tablet ishal süresini kısaltır. Kaynatılmış pirinç lapası, muz, haşlanmış patates ve yoğurt iyileşmeyi hızlandırır; süt ve yağlı gıdalardan uzak durun."
+        }
+      ]
+    },
+    {
+      "id": "lib-med-pneumonia-resp",
+      "packId": "lib-medical-encyclopedia",
+      "lang": "tr",
+      "category": "Saha Tıbbı • Solunum",
+      "categoryKey": "medical",
+      "title": "3. Zatürre (Pnömoni), Bronşit & Üst Solunum Enfeksiyonları",
+      "summary": "Soğukta ve kalabalık çadırlarda gelişen basit soğuk algınlığı ile ölümcül zatürreyi birbirinden ayırma ve destek tedavisi.",
+      "sections": [
+        {
+          "heading": "1. Soğuk Algınlığı mı, Zatürre (Pnömoni) mi?",
+          "text": "Soğuk algınlığı/grip genellikle burun akıntısı, boğaz ağrısı ve kırgınlıkla gider; antibiyotik gerekmez. ZATÜRRE BELİRTİLERİ: • Yüksek ateş (38.5°C+), titreme • Pas rengi, sarı-yeşil veya kanlı balgamlı öksürük • Derin nefes alırken göğüste bıçak saplanır gibi ağrı • Dakikada 25+ hızlı soluk alma ve çocuklarda kaburga aralarının içeri çökmesi. Zatürre acil tıbbi tedavi gerektirir."
+        },
+        {
+          "heading": "2. Destek Tedavisi & İlaç Kullanımı",
+          "text": "Hastayı sırtüstü düz yatırmayın; yarı oturur pozisyon nefes almayı kolaylaştırır. Bol ılık su, et suyu/çorba vererek balgamı yumuşatın. Ağrı ve ateş için Parasetamol (örn. Parol — günde yetişkinde 4000 mg'ı geçmeden) kullanın; öksürük kesici şuruplar balgamın akciğerden atılmasını engellediği için zatürrede önerilmez."
+        },
+        {
+          "heading": "3. Bakteriyel Zatürre & Bulaş Kontrolü",
+          "text": "Hastane/doktor hiç yoksa saha kılavuzlarında penisilin alerjisi olmayanlarda Amoksisilin veya Amoksisilin-Klavulanat (örn. Augmentin), alerjisi olanlarda Azitromisin/Doksisiklin ilk basamak seçenekler arasındadır (İlaç Ara'dan uyarıları okuyun). Çadırda hasta ayrı köşede tutulmalı, maske takmalı ve ortam günde en az 3 kez havalandırılmalıdır."
+        }
+      ]
+    },
+    {
+      "id": "lib-med-uti-kidney",
+      "packId": "lib-medical-encyclopedia",
+      "lang": "tr",
+      "category": "Saha Tıbbı • İdrar & Böbrek",
+      "categoryKey": "medical",
+      "title": "4. İdrar Yolu Enfeksiyonu (İYE), Böbrek İltihabı & Böbrek Taşı",
+      "summary": "Susuzluk ve tuvalet hijyeni eksikliğinde sık görülen sistit, piyelonefrit (böbrek iltihabı) ve taş sancısını ayırt etme.",
+      "sections": [
+        {
+          "heading": "1. Alt İdrar Yolu (Sistit) vs Böbrek İltihabı (Piyelonefrit)",
+          "text": "Sistit: İdrar yaparken yanma, sık ve az az idrara çıkma, kasıkta dolgunluk; ateş genellikle yoktur. Böbrek İltihabı (Tehlikeli): Bu belirtilere ek olarak yüksek ateş (38.5°C+), titreme, bel/yan boşluk ağrısı ve bulantı-kusma vardır; kana karışıp sepsise ilerleyebilir, antibiyotik ve acil sağlık ekibi gerektirir."
+        },
+        {
+          "heading": "2. Böbrek Taşı Krizi Nasıl Anlaşılır?",
+          "text": "Belin bir yanından kasığa ve cinsel bölgeye vuran çok şiddetli, dalgalar halinde kıvrandırıcı ağrı; hasta yerinden duramaz sürekli pozisyon değiştirir, idrarda pembe/kırmızı kan olabilir, genelde ateş yoktur. Taşı düşürmek için saatlik bol temiz su için ve bel bölgesine ılık kompres uygulayın; ağrıda mide sağlığı elveriyorsa NSAİİ (İbuprofen/Diklofenak) etkilidir."
+        },
+        {
+          "heading": "3. Hijyen & İlaç Referansı",
+          "text": "Susuz kalmak İYE ve taşın bir numaralı nedenidir: günde en az 2.5 litre su içmeye çalışın, idrarı tutmayın. Komplike olmayan kadın sistitinde saha protokollerinde Fosfomisin (tek doz) veya Nitrofurantoin/Siprofloksasin yer alır; hamilelerde kinolon grubu (Siprofloksasin) KULLANILMAZ, güvenli seçenek için hekim ve İlaç Ara uyarılarına bakın."
+        }
+      ]
+    },
+    {
+      "id": "lib-med-wound-sepsis",
+      "packId": "lib-medical-encyclopedia",
+      "lang": "tr",
+      "category": "Saha Tıbbı • Travma & Yara",
+      "categoryKey": "medical",
+      "title": "5. Yara Temizliği, Kapatma Kuralları, Apse, Tetanoz & Sepsis",
+      "summary": "Enkaz yaralarında ölümcül enfeksiyonu önlemek için basınçlı yıkama, ne zaman dikiş/bant atılmayacağı ve sepsis alarmları.",
+      "sections": [
+        {
+          "heading": "1. Altın Kural: Hangi Yara Asla Kapatılmaz?",
+          "text": "Enkaz kirli yaraları, derin delici/çivili batmalar, hayvan/insan ısırıkları, ezilmiş dokular ve 6–8 saatten eski yaralar ASLA dikişle veya yapıştırma bantla tam kapatılmaz! Kapatılırsa içeride oksijensiz bakteri (tetanoz/gazlı kangren) ürer. Yalnızca temiz, taze (<6 saat), düz kesiler bol yıkandıktan sonra yara bandı (steri-strip) ile yaklaştırılır."
+        },
+        {
+          "heading": "2. Basınçlı Yıkama & Antiseptik",
+          "text": "Yarayı temizlemenin %90'ı suyla yıkamaktır: Temiz içme suyu veya serum fizyolojiği delik açılmış temiz şişe/enjektörle tazyikli biçimde sıkarak kum, cam ve toprağı akıtın. Alkol veya oksijenli suyu (H2O2) açık derin dokunun içine DÖKMEYİN (sağlıklı hücreyi öldürür); yara çevresini Povidon-İyot (Batikon) ile silip nemli temiz gazlı bezle örtün."
+        },
+        {
+          "heading": "3. Apse, Tetanoz & Sepsis (Kan Zehirlenmesi)",
+          "text": "Yara çevresinde giderek genişleyen kızarıklık, ısı artışı, zonklama ve irin varsa enfeksiyon başlamıştır; kol/bacakta kırmızı çizgilerin yukarı yürümesi + titreme + ateş + hızlı nabız + kafa karışıklığı SEPSİS işaretidir ve acil damar yolu antibiyotik ister. Tetanoz aşısı son 5 yılda yapılmamış kirli yaralarda mutlaka en yakın sağlık birimine ulaşıp tetanoz aşısı/serum yaptırın."
+        }
+      ]
+    },
+    {
+      "id": "lib-med-fracture-sprain",
+      "packId": "lib-medical-encyclopedia",
+      "lang": "tr",
+      "category": "Saha Tıbbı • Ortopedi",
+      "categoryKey": "medical",
+      "title": "6. Kırık, Çıkık & Burkulma Saha Müdahalesi (Atelleme & CMS)",
+      "summary": "Yanlış taşımayla felç/damar yırtılmasını önlemek için doğru atel kuralı, açık kırık bakımı ve PRICE yöntemi.",
+      "sections": [
+        {
+          "heading": "1. Temel Kural: Kırığı Düzeltmeye Çalışma, Olduğu Gibi Sabitle",
+          "text": "Eğilmiş kırık kemikleri veya eklemleri zorla yerine oturtmaya çalışmayın (ana atardamarı ve siniri kesebilirsiniz). Kemik ucu dışarı çıkmışsa (Açık Kırık) içeri itmeyin; üzerini nemli temiz steril bezle kapatın. Atel (tahta, karton, rulo dergi, battaniye) mutlaka kırığın bir ALT ve bir ÜST eklemini içine alacak uzunlukta olmalı ve sert kenarlar pamuk/kumaşla desteklenmelidir."
+        },
+        {
+          "heading": "2. Atel Sonrası Zorunlu CMS Kontrolü",
+          "text": "Her sargıdan sonra 15 dakikada bir parmak ucunu kontrol edin (CMS): C (Circulation/Dolaşım): Parmak ucu sıcak ve pembe mi? Basınca 2 sn'de renk dönüyor mu? M (Motion/Hareket): Parmaklarını oynatabiliyor mu? S (Sensation/His): Uyuşma, karıncalanma var mı? Soğuma, morarma veya uyuşma varsa sargıyı DERHAL gevşetin."
+        },
+        {
+          "heading": "3. Burkulma İçin PRICE Protokolü & Omurga Kuralı",
+          "text": "Yüksekten düşme, enkaz altında kalma sonrası boyun/sırt ağrısı varsa hastayı asla oturtmayın; baş-boyun-gövde aynı eksende kütük tekniğiyle sert sedyeyle taşıyın. Basit ayak bileği burkulmasında (üzerine 4 adım basılabiliyorsa): Koruma (Protection), Dinlenme (Rest), Buz/soğuk kompres (Ice — beze sarılı 15 dk), Elastik Bandaj (Compression) ve Kalp hizasından yukarı kaldırma (Elevation) uygulayın."
+        }
+      ]
+    },
+    {
+      "id": "lib-med-burns-eye-nose",
+      "packId": "lib-medical-encyclopedia",
+      "lang": "tr",
+      "category": "Saha Tıbbı • Yanık, Göz & KBB",
+      "categoryKey": "medical",
+      "title": "7. Yanık Dereceleri, Göz Yaralanması & Durmayan Burun Kanaması",
+      "summary": "Yanıkta diş macunu/yoğurt hatasını önleme, su kabarcığı bakımı, kimyasal göz yıkama ve doğru burun tamponu.",
+      "sections": [
+        {
+          "heading": "1. Yanık İlk Müdahalesi & Asla Yapılmayacaklar",
+          "text": "Yanan giysiyi suyla söndürün, deriye yapışmış kumaşı çekip KOPARMAYIN (etrafından kesin), yüzük/saat/kemerleri şişme başlamadan hemen çıkarın. Yanığı 15–20 dakika serin (buzsuz!) akan temiz su altında soğutun. Diş macunu, yoğurt, salça, yağ, buz ASLA sürmeyin. Su toplamış kabarcıkları (bül) enfeksiyon kalkanı olduğu için PATLATMAYIN; temiz streç filmle veya yapışmayan gazlı bezle gevşek sarın."
+        },
+        {
+          "heading": "2. Yanık Yüzdesi & Sıvı İhtiyacı",
+          "text": "Hastanın avuç içi (parmaklar dahil) vücut yüzeyinin ~%1'idir. Yetişkinde %15, çocukta %10 üzeri 2./3. derece yanıklar ile yüz, el, ayak, genital bölge veya solunum yolu (isli balgam, yanmış burun kılı) yanıkları hayati acildir; bilinç açıksa saatlik yudum yudum ORS içirin. 3. derece (beyaz/kömürleşmiş, hissiz) yanık acil hastane ister."
+        },
+        {
+          "heading": "3. Göz Yaralanması & Burun Kanaması",
+          "text": "Gözde kimyasal (çamaşır suyu, kireç, toz) varsa göz kapağını açıp en az 20 dakika kesintisiz temiz suyla burun kökünden dışa doğru yıkayın; göze batmış cismi ÇIKARMAYIN, iki gözü birden kapatın (sağlam göz oynarsa yaralı göz de oynar). Burun kanamasında başı geriye ATMAYIN (kan genze/mideye dolar): başı hafif ÖNE eğip burun kanatlarını kemiğin altındaki yumuşak yerden tam 10 dakika hiç bırakmadan sıkın."
+        }
+      ]
+    },
+    {
+      "id": "lib-med-heart-stroke",
+      "packId": "lib-medical-encyclopedia",
+      "lang": "tr",
+      "category": "Saha Tıbbı • Kalp & Beyin",
+      "categoryKey": "medical",
+      "title": "8. Kalp Krizi vs Panik Atak & İnme (Felç — FAST Testi)",
+      "summary": "Deprem stresiyle oluşan panik atağı gerçek kalp krizinden ayırma, aspirin kuralı ve ilk saatlerde beyin kurtaran FAST testi.",
+      "sections": [
+        {
+          "heading": "1. Kalp Krizi Belirtileri & Panik Atak Ayrımı",
+          "text": "Kalp Krizi: Göğüs ortasında 'üzerinde fil oturuyormuş gibi' baskı/yanma (parmak ucuyla değil avuç içiyle gösterilir), sol kola, omuza, alt çeneye, sırt veya mide üstüne yayılır; soğuk terleme, bulantı, ölüm korkusu eşlik eder ve 10+ dakika dinlenmekle geçmez. Panik atak genellikle iğnelenme, hızlı solunum ve parmak uyuşmasıyla gelir, 15–20 dk içinde yavaş nefesle azalır. Şüphede her zaman kalp krizi gibi davranın!"
+        },
+        {
+          "heading": "2. Kalp Krizinde İlk Yapılacaklar (Aspirin Kuralı)",
+          "text": "Hastayı hemen dinlendirin, yarı oturur pozisyona alın, yürütmeyin, kravat/kemeri gevşetin. Bilinen aspirin alerjisi, aktif mide/beyin kanaması yoksa ve inme şüphesi DEĞİLSE hastaya 300 mg normal Aspirini (asetilsalisilik asit) ÇİĞNETEREK yutturun (mideden hızlı emilir, pıhtıyı sınırlar). Varsa hastanın kendi dilaltı spreyi/tabletini (izosorbid/nitrogliserin) tansiyonu aşırı düşük değilse verin; asla başkasının ilacını vermeyin."
+        },
+        {
+          "heading": "3. İnme (Felç) İçin 30 Saniyelik FAST Testi",
+          "text": "F (Face/Yüz): Gülümsemesini isteyin — yüzün bir yarısı sarkıyor mu? A (Arms/Kollar): İki kolunu öne kaldırmasını isteyin — biri aşağı düşüyor mu? S (Speech/Konuşma): Basit bir cümleyi tekrarlatın — peltek veya anlamsız mı? T (Time/Zaman): Belirtinin tam başlangıç saatini not edin ve derhal acile ulaştırın. İnme şüphesinde ASPİRİN VERMEYİN (beyin kanamasıysa öldürür!) ve ağızdan su/yemek vermeyin (boğulma riski)."
+        }
+      ]
+    },
+    {
+      "id": "lib-med-anaphylaxis-asthma",
+      "packId": "lib-medical-encyclopedia",
+      "lang": "tr",
+      "category": "Saha Tıbbı • Alerji & Nöbet",
+      "categoryKey": "medical",
+      "title": "9. Alerjik Şok (Anafilaksi), Astım Krizi & Sara (Epilepsi) Nöbeti",
+      "summary": "Arı sokması veya ilaç sonrası nefes kesen anafilaksi, tozlu enkazda astım krizi ve sara nöbetinde yapılan ölümcül hatalar.",
+      "sections": [
+        {
+          "heading": "1. Anafilaksi (Hayati Alerjik Şok)",
+          "text": "İlaç, arı sokması veya gıda sonrası dakikalar içinde dudak/dil/göz şişmesi, tüm vücutta kaşıntılı kabarıklık (ürtiker), hırıltılı nefes darlığı, ses kısıklığı ve baş dönmesi varsa ANAFİLAKSİDİR. Hastanın yanında kendi Adrenalin oto-enjektörü (EpiPen vb.) varsa uyluk dış yanına 10 saniye bastırarak uygulayın (kot pantolon üstünden bile yapılabilir). Sırtüstü yatırıp bacaklarını kaldırın; nefes çok darsa yarı oturtun; antihistaminik tek başına hava yolu ödemini çözmez, acil tahliye şarttır."
+        },
+        {
+          "heading": "2. Astım / KOAH & Enkaz Tozu Krizi",
+          "text": "Hasta öksürük, göğüste sıkışma ve ıslık sesiyle nefes veremiyorsa dik oturtup kollarını dizlerine/masaya dayayın (büzük dudak nefesi: burundan al, mum üfler gibi yavaş ver). Kendi kurtarıcı inhaler spreyi (Salbutamol / Ventolin) varsa: 2 puf sıkıp 10–20 dk bekleyin (varsa ara hazne/pet şişe spacer etkinliği artırır); düzelmezse acil tıbbi yardım gerekir."
+        },
+        {
+          "heading": "3. Sara (Epilepsi) Nöbeti — Doğrular & Yanlışlar",
+          "text": "Nöbette hastanın çenesini ZORLA AÇMAYIN, ağzına kaşık/tahta/parmak SOKMAYIN, kollarını/bacaklarını bastırarak TUTMAYIN! Doğrusu: Başının altına yumuşak ceket koyun, etraftaki sert cisimleri uzaklaştırın, kravatı gevşetin, süreyi tutun. Kasılma bitince kusmuk boğmasın diye yan yatırın (iyileşme/recovery pozisyonu). Nöbet 5 dakikadan uzun sürerse veya uyanmadan ikinci nöbet başlarsa hayati acildir."
+        }
+      ]
+    },
+    {
+      "id": "lib-med-abdomen-appendicitis",
+      "packId": "lib-medical-encyclopedia",
+      "lang": "tr",
+      "category": "Saha Tıbbı • Karın Acilleri",
+      "categoryKey": "medical",
+      "title": "10. Akut Karın Ağrısı, Apandisit & Mide-Bağırsak Kanaması",
+      "summary": "Cerrahi gerektiren karın acillerini basit gaz/gastritten ayırma ve yanlış ağrı kesici/lavman tehlikesini önleme.",
+      "sections": [
+        {
+          "heading": "1. Apandisit Nasıl Tanınır?",
+          "text": "Genellikle göbek çevresinde hafif ağrı ve iştahsızlık/bulantı ile başlar, 6–12 saat içinde SAĞ ALT KARIN bölgesine yerleşip şiddetlenir. Sağ alt karına bastırıp ani bıraktığınızda ağrı daha da artıyorsa (rebound), zıplamak/öksürmek ağrıyı artırıyorsa ve hafif ateş varsa apandisit ihtimali yüksektir. Acil cerrahi müdahale gerektirir."
+        },
+        {
+          "heading": "2. Karın Acilinde Asla Yapılmayacak 4 Hata",
+          "text": "Tanı konmamış şiddetli karın ağrısında: 1) Güçlü ağrı kesici (NSAEİ/diklofenak vb.) VERMEYİN — apandisit patlamasını maskeler! 2) Karına SICAK su torbası KOYMAYIN — iltihaplı organı hızla patlatabilir! 3) Müshil veya lavman YAPMAYIN! 4) Cerrahi ihtimalinde katı yiyecek vermeyin, dizler hafif bükülü sırtüstü/yan rahat pozisyonda tutun."
+        },
+        {
+          "heading": "3. Mide Kanaması & Bağırsak Tıkanıklığı",
+          "text": "Kahve telvesi gibi koyu veya taze kan kusma, ya da zift/katran gibi simsiyah pis kokulu dışkı ÜST GİS KANAMASIDIR; soğuk terleme ve baygınlıkla şoka gider — hemen ağızdan yeme-içmeyi kesip acile ulaştırın. Hiç gaz-dışkı çıkaramama + karında davul gibi şişlik + fışkırır kusma ise bağırsak tıkanıklığıdır ve acil cerrahi ister."
+        }
+      ]
+    },
+    {
+      "id": "lib-med-hypertension-sugar",
+      "packId": "lib-medical-encyclopedia",
+      "lang": "tr",
+      "category": "Saha Tıbbı • Tansiyon & Diyabet",
+      "categoryKey": "medical",
+      "title": "11. Tansiyon Krizi, Hipoglisemi (Şeker Düşmesi) & Diyabetik Aciller",
+      "summary": "Afette ilacı biten veya stresi yükselen hastalarda 10 dakikada öldürebilen hipoglisemi ile tansiyon krizini yönetme.",
+      "sections": [
+        {
+          "heading": "1. Şeker Düşmesi (Hipoglisemi) — 15/15 Kuralı",
+          "text": "Soğuk terleme, el titremesi, çarpıntı, ani sinirlilik, kafa karışıklığı veya bayılma varsa şeker düşüktür (<70 mg/dL) ve dakikalar içinde beyin hasarı yapabilir. Bilinç AÇIKSA hemen 15 gr hızlı şeker verin: 1 yemek kaşığı bal/reçel veya 3–4 kesme şeker veya yarım bardak şekerli su/meyve suyu; 15 dakika sonra düzelmezse tekrarlayın. Bilinç KAPALIYSA ağızdan ASLA sıvı vermeyin (boğulur); yan yatırıp yanak içine bal/jel sürüp acil yardım çağırın. İki durum arasında kararsızsanız şeker vermek şeker komasından çok daha güvenlidir!"
+        },
+        {
+          "heading": "2. Yüksek Şeker (Diyabetik Ketoasidoz — DKA)",
+          "text": "Günlerce insülinsiz kalmada gelişir: aşırı susama, sık idrar, derin ve hızlı soluk alma, nefeste çürük elma/aseton kokusu ve karın ağrısı/kusma vardır. Hastane/insülin sağlanana kadar bilinci açıksa bol sade su içirin."
+        },
+        {
+          "heading": "3. Tansiyon Krizi & Limon/Sarımsak Efsanesi",
+          "text": "Büyük tansiyon 180+ / küçük 120+ ise hastayı sakin, loş bir köşede yarı oturur dinlendirin, yavaş nefes aldırın (limon suyu tansiyonu düşürmez, panik tansiyonu yükseltir). Göğüs ağrısı, görme bozukluğu, felç veya şiddetli baş ağrısı yoksa sakinleştikten 20 dk sonra tekrar ölçün; organ hasarı belirtisi varsa acildir. İki doz alerjik olmayan hastanın kendi reçeteli tansiyon ilacı varsa düzenli saatinde devam ettirilmelidir."
+        }
+      ]
+    },
+    {
+      "id": "lib-med-dental-ent",
+      "packId": "lib-medical-encyclopedia",
+      "lang": "tr",
+      "category": "Saha Tıbbı • Diş, Kulak & Boğaz",
+      "categoryKey": "medical",
+      "title": "12. Diş Apsesi, Şiddetli Diş Ağrısı, Kulak & Boğaz Enfeksiyonu",
+      "summary": "Diş hekiminin olmadığı koşullarda yanağı şişiren apse kontrolü, karanfil yağı ve orta kulak iltihabı rahatlatma.",
+      "sections": [
+        {
+          "heading": "1. Şiddetli Diş Ağrısı & Apse Bakımı",
+          "text": "Ağrıyan dişin üzerine ASLA aspirin, alkol veya kolonya bastırmayın (diş etini kimyasal olarak yakar!). Ilık tuzlu suyla (1 bardak suya yarım çay kaşığı tuz) sık sık gargara yapın. Diş çürüğü oyuğuna pamukla 1 damla karanfil yağı (öjenol) koymak sinir ağrısını geçici uyuşturur. İbuprofen veya Parasetamol ağrı kontrolünde etkilidir."
+        },
+        {
+          "heading": "2. Yüzü Şişiren Diş Apsesi (Tehlike İşareti)",
+          "text": "Dişte şişlik + ateş + yanak/göz altı ödemi varsa apse gelişmiştir; dıştan BUZ/SOĞUK kompres yapın (asla sıcak koymayın, enfeksiyonu yayar!). Yutkunma güçlüğü, dil altında sertlik veya nefes darlığı başlarsa enfeksiyon boyna iniyor demektir — hayatidir! Hekim erişimi yokken saha protokollerinde Amoksisilin-Klavulanat veya Klindamisin (penisilin alerjisinde) kullanılır; apseyi kirli iğneyle kendiniz patlatmaya çalışmayın."
+        },
+        {
+          "heading": "3. Kulak & Boğaz Enfeksiyonu",
+          "text": "Kulak zarı delik olabileceğinden ağrıyan kulağa rastgele yağ/su/damla DAMLATMAYIN. Dıştan ılık bez ve ağızdan ağrı kesici (Parasetamol/İbuprofen) verin. Boğaz enfeksiyonunda yüksek ateş, bademciklerde beyaz plaklar varsa ve öksürük yoksa bakteriyel anjin olabilir; ılık tuzlu su gargarası ve bol ılık sıvı boğazı rahatlatır."
+        }
+      ]
+    },
+    {
+      "id": "lib-med-skin-parasites",
+      "packId": "lib-medical-encyclopedia",
+      "lang": "tr",
+      "category": "Saha Tıbbı • Cilt & Parazit",
+      "categoryKey": "medical",
+      "title": "13. Çadır & Kamp Ortamında Uyuz, Bit, Mantar & Cilt Enfeksiyonları",
+      "summary": "Ortak battaniye ve su kısıtlılığında hızla yayılan uyuz, bit ve impetigo salgınlarını durdurma protokolü.",
+      "sections": [
+        {
+          "heading": "1. Uyuz (Scabies) Tanısı & Toplu Tedavi",
+          "text": "Özellikle gece yatınca artan şiddetli kaşıntı; parmak araları, bilek içleri, dirsek ve bel çevresinde küçük kabarcıklar/tüneller uyuzdur. Gazyağı/çamaşır suyu cilde ASLA sürülmez! Tıbbi losyon (Permetrin %5 krem — boyundan ayak parmak ucuna sürülür, 8–12 saat sonra yıkanır; veya Kükürt/Wilkinson pomad) tüm yakın temaslılarla AYNI GECE uygulanmalıdır."
+        },
+        {
+          "heading": "2. Kıyafet & Çarşaf Arındırma (İlaçsız Yöntem)",
+          "text": "Uyuz akarı ve vücut biti insan vücudu dışında uzun yaşayamaz. Kıyafet, yastık ve battaniyeleri 60°C sıcak suda yıkayın veya yıkayamıyorsanız hava almayan çöp poşetine koyup ağzını sıkıca bağlayarak tam 5–7 gün kenarda bekletin (parazit açlıktan ölür). Saç bitinde ince tarakla ıslak saç tarama + Permetrin %1 şampuan etkilidir."
+        },
+        {
+          "heading": "3. İmpetigo & Ayak Mantarı (Siper Ayağı)",
+          "text": "Ağız/burun çevresinde bal rengi kabuklu yaralar (impetigo) çok bulaşıktır: sabunlu suyla nazikçe yıkayıp antibiyotikli krem (Mupirosin/Fusidik asit) sürün ve havluları ayırın. Islak çorapla günlerce kalmak 'siper ayağı' ve ağır mantara yol açar: ayakları günde en az 1 kez kurutup havalandırın, pudra veya çorap değişimiyle kuru tutun."
+        }
+      ]
+    },
+    {
+      "id": "lib-med-cold-heat-bites",
+      "packId": "lib-medical-encyclopedia",
+      "lang": "tr",
+      "category": "Saha Tıbbı • Çevre & Isırıklar",
+      "categoryKey": "medical",
+      "title": "14. Donma (Frostbite), Sıcak Çarpması, Kuduz & Kene Isırıkları",
+      "summary": "Aşırı soğuk/sıcakta organ ve hayat koruma, memeli ısırığında 15 dakika kuralı ve güvenli kene çıkarma tekniği.",
+      "sections": [
+        {
+          "heading": "1. Donma (Frostbite) & Sıcak Çarpması",
+          "text": "Donma (soluk, sert, hissiz parmak/kulak): Donmuş dokuyu ASLA karla ovmayın, soba/ateşe yaklaştırmayın ve yürümek zorundaysanız tekrar donma riski varsa çözmeyin! Güvenli sıcak ortamda 37–39°C (dirseği yakmayan) ılık suda 20–30 dk yavaşça çözüp temiz kuru sargıyla sarın. Sıcak çarpması (40°C+ ateş + terlemenin durması + kafa karışıklığı): Gölgeye alın, ıslak çarşafa sarıp sürekli yelpazeleyin, boyun-koltuk altı-kasıklara soğuk su koyun (bilinç kapalıysa içecek vermeyin)."
+        },
+        {
+          "heading": "2. Köpek/Kedi/Vahşi Hayvan Isırığı (Kuduz Önleme)",
+          "text": "Kuduz belirtileri başladıktan sonra %100 ölümcüldür ama erken yıkama ve aşı %100 korur! Isırık veya tırmalama yerini HEMEN bol akar su ve KALIP SABUNLA tam 15 dakika kesintisiz köpürterek yıkayın, ardından Batikon sürün. Yarayı DİKTİRMEYİN ve ilk 24 saatte mutlaka kuduz aşısı/immünoglobulini için sağlık merkezine ulaşın."
+        },
+        {
+          "heading": "3. Kene Isırığı (KKKA / Lyme)",
+          "text": "Kenenin üzerine kolonya, yağ, sigara, oje ASLA sürmeyin (mide içeriğini kusup virüsü bulaştırır!). İnce uçlu cımbızla keneyi deriye en yakın yerden (kafasından) dik olarak yavaş ve sabit güçle yukarı çekin; gövdesini sıkmayın. Ardından bölgeyi sabun+alkol/batikonla temizleyin ve 10–14 gün boyunca ateş, halsizlik, kas ağrısı, kanama olursa hemen hastaneye gidin."
+        }
+      ]
+    }
+  ]
+}

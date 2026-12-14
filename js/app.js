@@ -890,7 +890,7 @@ window.PrepperApp = (() => {
       ).includes(qNorm);
       const matchesCat = (a) => {
         if (state.wikiCatFilter === 'all') return true;
-        if (state.wikiCatFilter === 'medical') return !a.categoryKey;
+        if (state.wikiCatFilter === 'medical') return !a.categoryKey || a.categoryKey === 'medical';
         return a.categoryKey === state.wikiCatFilter;
       };
 
@@ -990,7 +990,7 @@ window.PrepperApp = (() => {
           </div>
           <div class="grid-2">
             <button id="btn-wiki-open-meds" class="action-btn cyan" style="font-size:13px">💊 İlaç Ara (${Meds ? Meds.meds.length : 46})</button>
-            <button id="btn-open-kiwix-guide" class="action-btn orange" style="font-size:13px">📚 Kiwix Kur (2.8 GB Wiki)</button>
+            <button id="btn-open-kiwix-guide" class="action-btn orange" style="font-size:13px">📚 Kiwix Kur (WikiMed / Wiki)</button>
           </div>
           <div class="grid-2">
             <button id="btn-go-wiki-packs" class="pill-btn status-ok" style="justify-content:center">⬇️ İçerik Paketleri İndir</button>
@@ -1012,7 +1012,7 @@ window.PrepperApp = (() => {
           ` : ''}
         </div>
 
-        <input id="in-wiki-search" class="input" placeholder="🔍 Kütüphane ve ilaçlarda ara (parol, barınak, kar, düğüm, psiko...)" value="${state.wikiQuery}">
+        <input id="in-wiki-search" class="input" placeholder="🔍 Hastalık, ilaç, barınak, düğüm ara (zatürre, apse, parol, inme, kar...)" value="${state.wikiQuery}">
 
         <div class="chip-row">
           <button class="chip ${state.wikiCatFilter === 'all' ? 'active' : ''}" data-wiki-cat="all">Tümü</button>
@@ -1022,7 +1022,7 @@ window.PrepperApp = (() => {
           <button class="chip ${state.wikiCatFilter === 'psych' ? 'active' : ''}" data-wiki-cat="psych">🧠 Psikoloji</button>
           <button class="chip ${state.wikiCatFilter === 'knots' ? 'active' : ''}" data-wiki-cat="knots">🪢 Düğümler</button>
           <button class="chip ${state.wikiCatFilter === 'family' ? 'active' : ''}" data-wiki-cat="family">👶 Aile/Doğum</button>
-          <button class="chip ${state.wikiCatFilter === 'medical' ? 'active' : ''}" data-wiki-cat="medical">🩺 Tıp &amp; KBRN</button>
+          <button class="chip ${state.wikiCatFilter === 'medical' ? 'active' : ''}" data-wiki-cat="medical">🩺 Tıp &amp; Tedavi</button>
         </div>
 
         ${state.wikiCatFilter === 'meds' ? `
@@ -1045,7 +1045,7 @@ window.PrepperApp = (() => {
           ${downloadedEntries.map((e) => (e.kind === 'article' ? renderArticleBtn(e.item, true) : renderInstalledPackRow(e.item))).join('')}
           ${downloadedEntries.length === 0 ? `<div class="stat-box" style="font-size:12px;color:var(--text-secondary)">
               ${q ? 'İndirilen ek paketlerde aramayla eşleşen içerik yok.' : 'Henüz ek kütüphane paketi indirmediniz. İndirdiğiniz her paket sırasıyla AFAD planının altına eklenecektir.'}
-              ${!q ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="btn-quick-dl-lib-all" class="pill-btn status-ok">⬇️ Tüm Hayatta Kalma &amp; Teknik Paketleri İndir (~51 KB)</button><button id="btn-quick-dl-wiki-tr" class="pill-btn">⬇️ Tıp Vikipedisi</button></div>' : ''}
+              ${!q ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="btn-quick-dl-lib-all" class="pill-btn status-ok">⬇️ Tüm Tıp, Hayatta Kalma &amp; Teknik Paketleri İndir (~80 KB)</button><button id="btn-quick-dl-wiki-tr" class="pill-btn">⬇️ Tıp Vikipedisi</button></div>' : ''}
             </div>` : ''}
 
           <div class="section-label">🛡️ ÇEKİRDEK ACİL ANSİKLOPEDİ (${coreWikiArticles.length})</div>
@@ -1368,16 +1368,19 @@ window.PrepperApp = (() => {
         <a href="https://f-droid.org/packages/org.kiwix.kiwixmobile/" target="_blank" rel="noopener" class="pill-btn" style="justify-content:center;text-decoration:none;font-size:11px">🔓 Android APK (F-Droid)</a>
       </div>
       <div class="card" style="padding:12px;border-color:rgba(0,209,255,0.45)">
-        <div style="font-size:14px;font-weight:800;color:var(--cyan)">2. Adım: Kiwix İçinden Türkçe Vikipedi İndir</div>
+        <div style="font-size:14px;font-weight:800;color:var(--cyan)">2. Adım: Kiwix İçinden Arşiv İndir (Boyuta Göre Seç)</div>
         <div style="font-size:12px;color:#E2E4EC;line-height:1.55">
-          Kiwix uygulamasını açın → Sağ üst arama kutusuna <b>Türkçe Vikipedi</b> (veya <b>WikiMed</b>) yazın → <b>Resimsiz (~2.8 GB)</b> paketine dokunup indirin. Dosya otomatik olarak Kiwix'in kendi klasörüne kaydolur ve çevrimdışı listede görünür.
+          Kiwix uygulamasını açıp sağ üst arama kutusundan size uygun arşive dokunun:<br>
+          • <b>🩺 Türkçe Tıp Vikipedisi (WikiMed / Tıp — ~50–350 MB):</b> Binlerce hastalık, belirti ve tedavi maddesi — tüm Vikipedi'den 10 kat küçük, her telefona sığar.<br>
+          • <b>🏥 Doktor Olmayan Yerde (Hesperian — ~50–150 MB):</b> WHO destekli saha tedavi el kitabı (aramaya <b>hesperian</b> yazın).<br>
+          • <b>📚 Türkçe Vikipedi TAMAMI (Resimsiz — ~2.8 GB):</b> 600.000+ genel ansiklopedi maddesi. Dosya otomatik Kiwix klasörüne kaydolur.
         </div>
       </div>
       <div class="card" style="padding:12px">
         <div style="font-size:14px;font-weight:800">3. Adım: Çevrimdışı Oku</div>
         <div style="font-size:12px;color:var(--text-secondary);line-height:1.5">
-          • Tam Vikipedi'yi (600.000+ madde) internet yokken <b>Kiwix</b> içinden okuyun.<br>
-          • İlaç Rehberi, Hayatta Kalma, Teknik, Psikoloji ve Düğümler ise <b>Kiwix gerektirmeden</b> doğrudan bu uygulamanın <b>📖 WİKİ OKU</b> sekmesinde çalışır.
+          • Tam Vikipedi &amp; WikiMed arşivini internet yokken <b>Kiwix</b> içinden okuyun.<br>
+          • <b>🩺 Saha Tıbbı &amp; Hastalık Tedavi Ansiklopedisi (14 bölüm)</b>, <b>💊 İlaç Rehberi</b>, Hayatta Kalma, Teknik, Psikoloji ve Düğümler ise <b>Kiwix gerektirmeden</b> doğrudan bu uygulamanın <b>📖 WİKİ OKU</b> sekmesinde çalışır.
         </div>
         <div style="font-size:11px;color:var(--text-secondary);border-top:1px solid var(--border-subtle);padding-top:8px">
           <b>İleri Seviye / Harici USB (${target.folderName}):</b> Bilgisayara/USB'ye dosya indirmek için:
