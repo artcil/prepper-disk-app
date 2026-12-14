@@ -131,7 +131,18 @@ window.PrepperOfflineMap = (() => {
   function classifyOsmElement(el) {
     const t = el.tags || {};
     const rawName = t.name || t['name:tr'] || t['name:en'] || '';
+    const nl = rawName.toLowerCase();
     const am = t.amenity || '';
+    if (
+      t.healthcare === 'blood_donation'
+      || ((/\bafad\b/.test(nl) || nl.includes('il afet') || /\bakom\b/.test(nl)) && !nl.includes('yer hareketi'))
+      || ((nl.includes('kızılay') || nl.includes('kizilay')) && /(şube|sube|merkez|kan|afet|toplum|başkan|baskan)/.test(nl))
+    ) {
+      return { type: 'AFAD/Kızılay', subType: 'AFAD / Kızılay', name: rawName || 'AFAD / Kızılay Merkezi', priority: 1 };
+    }
+    if (am === 'townhall' || (t.office === 'government' && /(belediye|kaymakam|valili)/i.test(rawName))) {
+      return { type: 'Kamu', subType: 'Belediye / Kaymakamlık', name: rawName || 'Belediye / Kaymakamlık', priority: 1 };
+    }
     if (t.emergency === 'assembly_point') {
       return { type: 'Toplanma', subType: 'Toplanma Alanı', name: rawName || 'Afet Toplanma Alanı', priority: 1 };
     }
@@ -163,7 +174,7 @@ window.PrepperOfflineMap = (() => {
     const lat = Number(centerLat).toFixed(5);
     const lon = Number(centerLon).toFixed(5);
     const parkR = Math.min(radiusM, 2500);
-    const query = `[out:json][timeout:12];(nwr["amenity"~"^(hospital|clinic|pharmacy|police|fire_station|drinking_water)$"](around:${radiusM},${lat},${lon});nwr["emergency"="assembly_point"](around:${radiusM},${lat},${lon});nwr["natural"="spring"](around:${radiusM},${lat},${lon});way["leisure"="park"]["name"](around:${parkR},${lat},${lon}););out center;`;
+    const query = `[out:json][timeout:12];(nwr["amenity"~"^(hospital|clinic|pharmacy|police|fire_station|drinking_water|townhall)$"](around:${radiusM},${lat},${lon});nwr["office"="government"](around:${radiusM},${lat},${lon});nwr["healthcare"="blood_donation"](around:${radiusM},${lat},${lon});nwr["emergency"="assembly_point"](around:${radiusM},${lat},${lon});nwr["natural"="spring"](around:${radiusM},${lat},${lon});way["leisure"="park"]["name"](around:${parkR},${lat},${lon}););out center;`;
 
     let lastErr = null;
     for (let i = 0; i < OVERPASS_MIRRORS.length; i += 1) {
@@ -233,7 +244,7 @@ window.PrepperOfflineMap = (() => {
           if (capped.length >= 220) break;
         }
 
-        const counts = { Toplanma: 0, Hastane: 0, Emniyet: 0, İtfaiye: 0, Su: 0, Sağlık: 0, Eczane: 0 };
+        const counts = { Toplanma: 0, Hastane: 0, Emniyet: 0, İtfaiye: 0, Su: 0, Sağlık: 0, Eczane: 0, 'AFAD/Kızılay': 0, Kamu: 0 };
         capped.forEach((p) => {
           if (counts[p.type] != null) counts[p.type] += 1;
         });
@@ -434,6 +445,8 @@ window.PrepperOfflineMap = (() => {
       });
 
       const poiColor = (t) => {
+        if (t === 'AFAD/Kızılay') return '#FF2D55';
+        if (t === 'Kamu') return '#818CF8';
         if (t === 'Hastane') return '#FF3B30';
         if (t === 'Sağlık') return '#FF6482';
         if (t === 'Eczane') return '#BF5AF2';

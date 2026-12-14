@@ -321,21 +321,25 @@ window.PrepperUsbStorage = (() => {
           const cached = await cache.match(url);
           if (cached) data = await cached.json();
         }
-        if (!data && navigator.onLine) {
-          const res = await fetch(url);
-          if (res.ok) {
-            const text = await res.text();
-            data = JSON.parse(text);
-            if (cache) {
-              await cache.put(url, new Response(text, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } }));
+        if ((!data || data.v !== '2026.12.2') && navigator.onLine) {
+          try {
+            const res = await fetch(url);
+            if (res.ok) {
+              const text = await res.text();
+              data = JSON.parse(text);
+              if (cache) {
+                await cache.put(url, new Response(text, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } }));
+              }
             }
+          } catch {
+            // Keep existing cached copy if refresh fails
           }
         }
       } catch {
         data = null;
       }
       if (!data || !Array.isArray(data.items)) continue;
-      const types = data.types || ['Toplanma', 'Hastane', 'Emniyet', 'İtfaiye', 'Su', 'Sağlık', 'Eczane'];
+      const types = data.types || ['Toplanma', 'Hastane', 'Emniyet', 'İtfaiye', 'Su', 'Sağlık', 'Eczane', 'AFAD/Kızılay', 'Kamu'];
       data.items.forEach((it, idx) => {
         const name = it[0];
         const tName = types[it[1]] || 'Toplanma';

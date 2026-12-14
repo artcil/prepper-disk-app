@@ -63,7 +63,7 @@ window.PrepperApp = (() => {
     libraryArticles: [],
     downloadedPois: JSON.parse(localStorage.getItem('prepper_downloaded_pois_v1') || '[]'),
     customPois: JSON.parse(localStorage.getItem('prepper_custom_pois_v1') || '[]'),
-    poiFilter: 'all',
+    poiFilter: 'Toplanma',
     poiShowAll: false,
     poiDownloadText: '',
     whistleOn: false,
@@ -346,6 +346,8 @@ window.PrepperApp = (() => {
     if (!filter || filter === 'all') return true;
     if (filter === 'Hastane') return p.type === 'Hastane';
     if (filter === 'Toplanma') return p.type === 'Toplanma';
+    if (filter === 'AFAD/Kızılay') return p.type === 'AFAD/Kızılay';
+    if (filter === 'Kamu') return p.type === 'Kamu';
     if (filter === 'Emniyet') return p.type === 'Emniyet';
     if (filter === 'İtfaiye') return p.type === 'İtfaiye';
     if (filter === 'Su') return Boolean(p.type && p.type.includes('Su'));
@@ -554,9 +556,11 @@ window.PrepperApp = (() => {
     const countBy = (f) => allPois.filter((p) => matchesPoiCategory(p, f)).length;
     const poiFilterChipsHtml = `
       <div class="chip-row">
+        <button class="chip ${state.poiFilter === 'Toplanma' ? 'active' : ''}" data-poi-filter="Toplanma">🟢 Toplanma (${countBy('Toplanma')})</button>
         <button class="chip ${state.poiFilter === 'all' ? 'active' : ''}" data-poi-filter="all">Tümü (${allPois.length})</button>
         <button class="chip ${state.poiFilter === 'Hastane' ? 'active' : ''}" data-poi-filter="Hastane">🏥 Hastane (${countBy('Hastane')})</button>
-        <button class="chip ${state.poiFilter === 'Toplanma' ? 'active' : ''}" data-poi-filter="Toplanma">🟢 Toplanma (${countBy('Toplanma')})</button>
+        <button class="chip ${state.poiFilter === 'AFAD/Kızılay' ? 'active' : ''}" data-poi-filter="AFAD/Kızılay">🆘 AFAD/Kızılay (${countBy('AFAD/Kızılay')})</button>
+        <button class="chip ${state.poiFilter === 'Kamu' ? 'active' : ''}" data-poi-filter="Kamu">🏛️ Belediye/Kamu (${countBy('Kamu')})</button>
         <button class="chip ${state.poiFilter === 'Emniyet' ? 'active' : ''}" data-poi-filter="Emniyet">👮 Emniyet (${countBy('Emniyet')})</button>
         <button class="chip ${state.poiFilter === 'İtfaiye' ? 'active' : ''}" data-poi-filter="İtfaiye">🚒 İtfaiye (${countBy('İtfaiye')})</button>
         <button class="chip ${state.poiFilter === 'Su' ? 'active' : ''}" data-poi-filter="Su">🔵 Su (${countBy('Su')})</button>
@@ -646,9 +650,18 @@ window.PrepperApp = (() => {
       <div class="card">
         <div class="card-title-row">
           <span class="card-title">🗺️ Çevrimdışı Harita Görüntüleyici</span>
-          <span id="map-cached-badge" class="badge ${state.mapCachedCount > 0 ? 'green' : 'cyan'}">${state.mapCachedCount} karo önbellekte</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span id="map-cached-badge" class="badge ${state.mapCachedCount > 0 ? 'green' : 'cyan'}">${state.mapCachedCount} karo</span>
+            <button id="btn-top-refresh-gps" class="pill-btn status-ok" style="min-height:28px;padding:4px 8px;font-size:11px">🛰️ Konumuma Git</button>
+          </div>
         </div>
         ${activeMapPack ? `<div style="font-size:12px;color:var(--green)">✅ ${activeMapPack.layerLabel}</div>` : ''}
+        <div class="chip-row">
+          <button class="chip ${state.mapStyle === 'street' ? 'active' : ''}" data-map-style="street">☀️ Sokak</button>
+          <button class="chip ${state.mapStyle === 'dark' ? 'active' : ''}" data-map-style="dark">🌑 Koyu</button>
+          <button class="chip ${state.mapStyle === 'topo' ? 'active' : ''}" data-map-style="topo">⛰️ Topoğrafya</button>
+          <button class="chip ${state.mapStyle === 'satellite' ? 'active' : ''}" data-map-style="satellite">🛰️ Uydu</button>
+        </div>
         <div style="position:relative">
           <canvas id="offline-map-canvas" style="width:100%;height:280px;display:block;border-radius:10px;border:1px solid #262932;touch-action:none"></canvas>
           <div style="position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px">
@@ -657,40 +670,36 @@ window.PrepperApp = (() => {
             <button id="btn-map-recenter" class="pill-btn" style="width:36px;height:36px;justify-content:center;font-size:15px" title="Konumuma Odaklan">📍</button>
           </div>
         </div>
-        <div class="chip-row">
-          <button class="chip ${state.mapStyle === 'street' ? 'active' : ''}" data-map-style="street">☀️ Sokak</button>
-          <button class="chip ${state.mapStyle === 'dark' ? 'active' : ''}" data-map-style="dark">🌑 Koyu</button>
-          <button class="chip ${state.mapStyle === 'topo' ? 'active' : ''}" data-map-style="topo">⛰️ Topoğrafya</button>
-          <button class="chip ${state.mapStyle === 'satellite' ? 'active' : ''}" data-map-style="satellite">🛰️ Uydu</button>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <button id="btn-download-area-tiles" class="action-btn green" style="flex:1">⬇️ Bu Bölge Haritasını Çevrimdışı İndir (~2.5 MB)</button>
-          ${state.mapCachedCount > 0 ? '<button id="btn-clear-map-tiles" class="action-btn" style="flex:0 0 54px;color:var(--red)" title="Harita Karolarını Temizle">🗑️</button>' : ''}
-        </div>
-        <div class="grid-2">
-          <button id="btn-download-area-pois" class="action-btn cyan" style="font-size:12px">📍 Çevremdeki Canlı Noktaları İndir (3 km)</button>
-          <button id="btn-add-custom-poi" class="action-btn orange" style="font-size:12px">📌 Kendi Noktamı Ekle</button>
-        </div>
-        <button id="btn-go-map-packs" class="pill-btn status-ok" style="justify-content:center">🇹🇷 7 Bölge / 81 İl Paket Seçimine Git →</button>
-        ${state.mapDownloadText ? `<div class="mono" style="font-size:12px;color:var(--cyan)">${state.mapDownloadText}</div>` : ''}
-        ${state.poiDownloadText ? `<div class="mono" style="font-size:12px;color:var(--green)">${state.poiDownloadText}</div>` : ''}
+        ${poiFilterChipsHtml}
+        <div style="font-size:11px;color:var(--text-secondary)">🟢 Toplanma • 🔴 Hastane • 🆘 AFAD/Kızılay • 🏛️ Belediye/Kamu • 🟠 Emniyet/İtfaiye • 🔵 Su • 🟡 Özel • Noktaya dokununca harita &amp; pusula döner.</div>
       </div>
 
       <div class="card">
         <div class="card-title-row">
-          <span class="card-title">📍 Yakındaki Acil Noktalar &amp; Seçmeli Menü (${sortedPois.length})</span>
-          <button id="btn-top-refresh-gps" class="pill-btn status-ok" style="min-height:28px;padding:4px 8px;font-size:11px">🛰️ Konumuma Git</button>
+          <span class="card-title">📍 Yakındaki Acil Noktalar (${sortedPois.length})</span>
+          <span class="badge cyan">${state.poiFilter === 'all' ? 'Tümü' : state.poiFilter}</span>
         </div>
-        ${poiFilterChipsHtml}
         ${noRealPoisYet ? `
-          <button id="btn-quick-install-tr-all" class="action-btn green-solid" style="font-size:13px">⚡ Türkiye 81 İl Acil Noktalarını Yükle (41.582 Nokta • 1.8 MB)</button>
-          <div style="font-size:11px;color:var(--orange)">⚠️ Şu an yalnızca 8 örnek başlangıç noktası görünüyor. Size en yakın hastane, emniyet, itfaiye, su ve toplanma noktalarını görmek için yukarıdaki butona dokunun.</div>
+          <button id="btn-quick-install-tr-all" class="action-btn green-solid" style="font-size:13px">⚡ Türkiye 81 İl Acil Noktalarını Yükle (AFAD, Kızılay, Belediye Dahil • ~1.9 MB)</button>
+          <div style="font-size:11px;color:var(--orange)">⚠️ Şu an yalnızca 8 örnek başlangıç noktası görünüyor. Size en yakın toplanma, hastane, AFAD/Kızılay, belediye, emniyet ve su noktalarını görmek için yukarıdaki butona dokunun.</div>
         ` : ''}
         <div class="poi-scroll-list">
           ${poiRows}
         </div>
         ${sortedPois.length > visibleLimit ? `<button id="btn-poi-show-all" class="pill-btn" style="justify-content:center">Daha Fazla Göster (${sortedPois.length})</button>` : ''}
-        <div style="font-size:11px;color:var(--text-secondary)">🟢 Toplanma • 🔴 Hastane • 🟠 Emniyet/İtfaiye • 🔵 Su • 🟡 Özel • Noktaya dokununca harita &amp; pusula hemen o noktaya döner.</div>
+        <div style="border-top:1px solid var(--border-subtle);padding-top:10px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;gap:8px;align-items:center">
+            <button id="btn-download-area-tiles" class="action-btn green" style="flex:1">⬇️ Bu Bölge Haritasını Çevrimdışı İndir (~2.5 MB)</button>
+            ${state.mapCachedCount > 0 ? '<button id="btn-clear-map-tiles" class="action-btn" style="flex:0 0 54px;color:var(--red)" title="Harita Karolarını Temizle">🗑️</button>' : ''}
+          </div>
+          <div class="grid-2">
+            <button id="btn-download-area-pois" class="action-btn cyan" style="font-size:12px">📍 Çevremdeki Canlı Noktaları İndir (3 km)</button>
+            <button id="btn-add-custom-poi" class="action-btn orange" style="font-size:12px">📌 Kendi Noktamı Ekle</button>
+          </div>
+          <button id="btn-go-map-packs" class="pill-btn status-ok" style="justify-content:center">🇹🇷 7 Bölge / 81 İl Paket Seçimine Git →</button>
+          ${state.mapDownloadText ? `<div class="mono" style="font-size:12px;color:var(--cyan)">${state.mapDownloadText}</div>` : ''}
+          ${state.poiDownloadText ? `<div class="mono" style="font-size:12px;color:var(--green)">${state.poiDownloadText}</div>` : ''}
+        </div>
       </div>
     `;
   }
@@ -2198,7 +2207,7 @@ window.PrepperApp = (() => {
           await Usb.writeAreaPoisToUsb(res.pois);
           state.poiFilter = 'all';
           state.poiShowAll = false;
-          state.poiDownloadText = `✅ ${res.pois.length} gerçek nokta çevrimdışı kaydedildi! (Toplanma: ${res.counts.Toplanma}, Hastane: ${res.counts.Hastane}, Emniyet: ${res.counts.Emniyet}, İtfaiye: ${res.counts.İtfaiye}, Su: ${res.counts.Su})`;
+          state.poiDownloadText = `✅ ${res.pois.length} gerçek nokta çevrimdışı kaydedildi! (Toplanma: ${res.counts.Toplanma}, Hastane: ${res.counts.Hastane}, AFAD/Kızılay: ${res.counts['AFAD/Kızılay'] || 0}, Kamu: ${res.counts.Kamu || 0}, Emniyet: ${res.counts.Emniyet}, İtfaiye: ${res.counts.İtfaiye}, Su: ${res.counts.Su})`;
         } catch (err) {
           state.poiDownloadText = '⚠️ ' + err.message;
         }
@@ -2254,6 +2263,8 @@ window.PrepperApp = (() => {
           <select id="in-cpoi-type" class="select">
             <option value="Toplanma">🟢 Toplanma Alanı</option>
             <option value="Hastane">🏥 Hastane</option>
+            <option value="AFAD/Kızılay">🆘 AFAD / Kızılay Merkezi</option>
+            <option value="Kamu">🏛️ Belediye / Kaymakamlık / Valilik</option>
             <option value="Emniyet">👮 Emniyet / Polis</option>
             <option value="İtfaiye">🚒 İtfaiye</option>
             <option value="Su">🔵 Su Kaynağı</option>
