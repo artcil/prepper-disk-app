@@ -1,4 +1,4 @@
-const CORE_CACHE = 'prepper-core-v2.2.0';
+const CORE_CACHE = 'prepper-core-v2.2.1';
 const PACKS_CACHE = 'prepper-packs-v1.8.0';
 const TILE_CACHE = 'prepper-map-tiles-v2';
 
@@ -43,6 +43,13 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+
+  if (url.searchParams.has('refresh')) {
+    event.respondWith(
+      fetch(event.request).catch(() => caches.match(url.pathname.startsWith('/') ? `.${url.pathname}` : event.request))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then((cached) => {

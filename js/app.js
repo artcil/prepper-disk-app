@@ -2332,6 +2332,14 @@ window.PrepperApp = (() => {
         state.mapCenterLon = state.gps.lon;
         state.mapCustomCenter = false;
         selectNearestPoiToGps(true);
+        if (state.targetCoord) {
+          const dk = Tools.haversineKm(state.gps.lat, state.gps.lon, state.targetCoord.lat, state.targetCoord.lon);
+          if (state.poiFilter === 'all' || state.poiFilter === 'Toplanma') {
+            state.mapZoom = 13;
+          } else {
+            state.mapZoom = dk > 30 ? 8 : dk > 15 ? 9 : dk > 6 ? 10 : dk > 2.5 ? 12 : 13;
+          }
+        }
         render();
       };
     });

@@ -5,6 +5,7 @@ window.PrepperUsbStorage = (() => {
   const IDB_NAME = 'prepper_fs_handles_v1';
   const IDB_STORE = 'handles';
   const PACKS_CACHE_NAME = 'prepper-packs-v1.8.0';
+  const POI_PACK_VERSION = '2026.12.3';
 
   let mountedUsbFiles = [];
   let mountedSourceName = null;
@@ -231,7 +232,8 @@ window.PrepperUsbStorage = (() => {
       try {
         const cache = await caches.open(PACKS_CACHE_NAME);
         if (isRealPoiPack || isRealLibraryPack) {
-          const res = await fetch(assetUrl);
+          const bustUrl = `${assetUrl}?refresh=${encodeURIComponent(pack.version || POI_PACK_VERSION)}`;
+          const res = await fetch(bustUrl, { cache: 'no-store' });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const text = await res.text();
           const parsed = JSON.parse(text);
@@ -321,9 +323,10 @@ window.PrepperUsbStorage = (() => {
           const cached = await cache.match(url);
           if (cached) data = await cached.json();
         }
-        if ((!data || data.v !== '2026.12.2') && navigator.onLine) {
+        if ((!data || data.v !== POI_PACK_VERSION) && navigator.onLine) {
           try {
-            const res = await fetch(url);
+            const bustUrl = `${url}?refresh=${POI_PACK_VERSION}`;
+            const res = await fetch(bustUrl, { cache: 'no-store' });
             if (res.ok) {
               const text = await res.text();
               data = JSON.parse(text);

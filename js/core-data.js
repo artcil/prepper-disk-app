@@ -688,7 +688,7 @@ window.PrepperCoreData = {
     'tr-poi-all': {
       kind: 'poi_pack',
       useGpsCenter: true,
-      layerLabel: 'Türkiye 81 İl — 42.579 Acil Nokta (AFAD/Kızılay/Belediye Dahil)',
+      layerLabel: 'Türkiye 81 İl — 42.632 Acil Nokta (AFAD/Kızılay/Belediye Dahil)',
       title: '🇹🇷 Türkiye 81 İl Acil Noktaları'
     },
     'tr-poi-marmara': {
@@ -696,7 +696,7 @@ window.PrepperCoreData = {
       centerLat: 40.99281,
       centerLon: 29.02714,
       zoom: 11,
-      layerLabel: 'Marmara Bölgesi — 14.615 Acil Nokta',
+      layerLabel: 'Marmara Bölgesi — 14.628 Acil Nokta',
       title: '📍 Marmara Acil Noktaları'
     },
     'tr-poi-ege': {
@@ -704,7 +704,7 @@ window.PrepperCoreData = {
       centerLat: 38.4237,
       centerLon: 27.1428,
       zoom: 11,
-      layerLabel: 'Ege Bölgesi — 6.907 Acil Nokta',
+      layerLabel: 'Ege Bölgesi — 6.930 Acil Nokta',
       title: '📍 Ege Acil Noktaları'
     },
     'tr-poi-ic-anadolu': {
@@ -712,7 +712,7 @@ window.PrepperCoreData = {
       centerLat: 39.9208,
       centerLon: 32.8541,
       zoom: 11,
-      layerLabel: 'İç Anadolu — 5.333 Acil Nokta',
+      layerLabel: 'İç Anadolu — 5.338 Acil Nokta',
       title: '📍 İç Anadolu Acil Noktaları'
     },
     'tr-poi-akdeniz': {
@@ -720,7 +720,7 @@ window.PrepperCoreData = {
       centerLat: 36.8969,
       centerLon: 30.7133,
       zoom: 11,
-      layerLabel: 'Akdeniz — 6.698 Acil Nokta',
+      layerLabel: 'Akdeniz — 6.703 Acil Nokta',
       title: '📍 Akdeniz Acil Noktaları'
     },
     'tr-poi-karadeniz': {
@@ -728,7 +728,7 @@ window.PrepperCoreData = {
       centerLat: 41.2867,
       centerLon: 36.33,
       zoom: 11,
-      layerLabel: 'Karadeniz — 3.717 Acil Nokta',
+      layerLabel: 'Karadeniz — 3.720 Acil Nokta',
       title: '📍 Karadeniz Acil Noktaları'
     },
     'tr-poi-dogu-anadolu': {
@@ -736,7 +736,7 @@ window.PrepperCoreData = {
       centerLat: 39.9043,
       centerLon: 41.2679,
       zoom: 11,
-      layerLabel: 'Doğu Anadolu — 2.141 Acil Nokta',
+      layerLabel: 'Doğu Anadolu — 2.143 Acil Nokta',
       title: '📍 Doğu Anadolu Acil Noktaları'
     },
     'tr-poi-guneydogu': {
@@ -744,7 +744,7 @@ window.PrepperCoreData = {
       centerLat: 37.0662,
       centerLon: 37.3833,
       zoom: 11,
-      layerLabel: 'Güneydoğu Anadolu — 3.168 Acil Nokta',
+      layerLabel: 'Güneydoğu Anadolu — 3.170 Acil Nokta',
       title: '📍 Güneydoğu Acil Noktaları'
     },
     'tr-34-istanbul-poi': {
