@@ -25,6 +25,21 @@
   ],
   "packs": [
     {
+      "id": "pdf-afad-aile",
+      "title": "🎒 AFAD Aile Afet Planı & Kızılay İlk Yardım PDF Paketi",
+      "layer": "content",
+      "parentId": "content/manuals-pdf",
+      "lang": "tr",
+      "detailLevel": "rich",
+      "version": "2026.12",
+      "sizeBytes": 31457280,
+      "sha256": "9900aabbccddeeff1122334455667788123456789abcdef0123456789abcdef9",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/manuals-pdf/afad-aile-2026.12.pdf", "type": "application/pdf" }
+      ]
+    },
+    {
       "id": "lib-survival-climate",
       "title": "🏕️ Hayatta Kalma: Kar/Buz, Aşırı Sıcak, Su Filtresi, Barınak & Beslenme",
       "layer": "content",
@@ -253,21 +268,6 @@
       "dependencies": [],
       "assets": [
         { "url": "./packs/content/wikipedia/en/wikipedia_en_all_maxi.zim", "type": "application/octet-stream" }
-      ]
-    },
-    {
-      "id": "pdf-afad-aile",
-      "title": "AFAD Aile Afet Planı & Kızılay İlk Yardım PDF Paketi",
-      "layer": "content",
-      "parentId": "content/manuals-pdf",
-      "lang": "tr",
-      "detailLevel": "rich",
-      "version": "2026.12",
-      "sizeBytes": 31457280,
-      "sha256": "9900aabbccddeeff1122334455667788123456789abcdef0123456789abcdef9",
-      "dependencies": [],
-      "assets": [
-        { "url": "./packs/content/manuals-pdf/afad-aile-2026.12.pdf", "type": "application/pdf" }
       ]
     },
     {

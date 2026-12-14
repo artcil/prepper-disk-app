@@ -366,6 +366,7 @@ window.PrepperUsbStorage = (() => {
       (p) => installed[p.id] && p.assets && p.assets[0] && p.assets[0].url && p.assets[0].url.includes('/packs/content/library/')
     );
     if (libPacks.length === 0) return [];
+    libPacks.sort((a, b) => ((installed[a.id] && installed[a.id].installedAt) || 0) - ((installed[b.id] && installed[b.id].installedAt) || 0));
 
     const articles = [];
     const cache = ('caches' in window) ? await caches.open(PACKS_CACHE_NAME).catch(() => null) : null;

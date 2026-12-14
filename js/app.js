@@ -894,22 +894,60 @@ window.PrepperApp = (() => {
         return a.categoryKey === state.wikiCatFilter;
       };
 
+      const afadItems = Data.afadBagChecklist || [];
+      const afadDoneCount = afadItems.filter((_, i) => state.afadChecklistDone[i]).length;
+      const afadMatchesQuery = !qNorm || (Meds ? Meds.normalizeTr : (s) => s.toLowerCase())(
+        'AFAD Aile Afet Planı 72 Saat Çanta Listesi Kızılay İlk Yardım Toplanma'
+      ).includes(qNorm);
+
       const downloadedLib = (state.libraryArticles || []).filter((a) => matchesQuery(a) && matchesCat(a));
       const downloadedWikiArticles = (Data.wikiArticles || []).filter(
         (a) => !a.isCore && installedIds.includes(a.packId) && matchesQuery(a) && matchesCat(a)
       );
       const installedManualPacks = packs.filter((p) => {
+        if (p.id === 'pdf-afad-aile') return false;
         if (!installedIds.includes(p.id) || p.layer !== 'content') return false;
         const pc = Data.packContents && Data.packContents[p.id];
         if (!pc || pc.kind === 'wiki' || pc.kind === 'library_pack') return false;
         if (state.wikiCatFilter !== 'all' && state.wikiCatFilter !== 'medical') return false;
         return !qNorm || (Meds ? Meds.normalizeTr(p.title) : p.title.toLowerCase()).includes(qNorm);
       });
-      const downloadedTotal = downloadedLib.length + downloadedWikiArticles.length + installedManualPacks.length;
+
+      const downloadedEntries = [];
+      let orderIdx = 0;
+      downloadedLib.forEach((a) => {
+        const ts = (state.installedPacks[a.packId] && state.installedPacks[a.packId].installedAt) || 0;
+        downloadedEntries.push({ kind: 'article', item: a, installedAt: ts, orderIdx: orderIdx++ });
+      });
+      downloadedWikiArticles.forEach((a) => {
+        const ts = (state.installedPacks[a.packId] && state.installedPacks[a.packId].installedAt) || 0;
+        downloadedEntries.push({ kind: 'article', item: a, installedAt: ts, orderIdx: orderIdx++ });
+      });
+      installedManualPacks.forEach((p) => {
+        const ts = (state.installedPacks[p.id] && state.installedPacks[p.id].installedAt) || 0;
+        downloadedEntries.push({ kind: 'pack', item: p, installedAt: ts, orderIdx: orderIdx++ });
+      });
+      downloadedEntries.sort((a, b) => (a.installedAt - b.installedAt) || (a.orderIdx - b.orderIdx));
+
+      const displayDownloadedCount = (afadMatchesQuery ? 1 : 0) + downloadedEntries.length;
       const coreWikiArticles = (Data.wikiArticles || []).filter(
         (a) => a.isCore && matchesQuery(a) && matchesCat(a)
       );
       const medHits = Meds ? Meds.searchMeds(q, 'all') : [];
+
+      const afadPinnedCard = afadMatchesQuery ? `
+        <button class="hero-card green-accent" data-open-pack="pdf-afad-aile" style="min-height:68px;border-color:rgba(48,209,88,0.75)">
+          <div>
+            <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px;flex-wrap:wrap">
+              <span class="badge green">📌 SABİT #1</span>
+              <span class="badge cyan mono">${afadDoneCount}/${afadItems.length} HAZIR</span>
+            </div>
+            <div class="hero-card-title" style="font-size:15px">🎒 AFAD Aile Afet Planı &amp; 72 Saat Çanta Listesi</div>
+            <div class="hero-card-sub">Her zaman en üstte • Aile toplanma, 72 saatlik çanta kontrol listesi &amp; Kızılay ilk yardım</div>
+          </div>
+          <span style="font-size:20px;color:var(--text-secondary)">›</span>
+        </button>
+      ` : '';
 
       const renderArticleBtn = (a, isDownloaded) => `
         <button class="hero-card ${isDownloaded ? 'green-accent' : 'cyan-accent'}" data-open-wiki="${a.id}" style="min-height:68px">
@@ -1002,13 +1040,13 @@ window.PrepperApp = (() => {
             </div>
           `).join('') || '<div class="stat-box">Aramayla eşleşen ilaç bulunamadı.</div>'}
         ` : `
-          <div class="section-label">📦 İNDİRİLEN İÇERİKLER (${downloadedTotal})</div>
-          ${downloadedTotal > 0
-            ? `${downloadedLib.map((a) => renderArticleBtn(a, true)).join('')}${downloadedWikiArticles.map((a) => renderArticleBtn(a, true)).join('')}${installedManualPacks.map(renderInstalledPackRow).join('')}`
-            : `<div class="stat-box" style="font-size:12px;color:var(--text-secondary)">
-                ${q ? 'İndirilen paketlerde aramayla eşleşen içerik yok.' : 'Henüz ek kütüphane paketi indirmediniz. "📦 PAKET İNDİR" sekmesinden Hayatta Kalma, Teknik, Psikoloji, Düğüm ve Aile paketlerini indirdiğinizde tüm maddeleri doğrudan burada açılır.'}
-                ${!q ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="btn-quick-dl-lib-all" class="pill-btn status-ok">⬇️ Tüm Hayatta Kalma &amp; Teknik Paketleri İndir (~51 KB)</button><button id="btn-quick-dl-wiki-tr" class="pill-btn">⬇️ Tıp Vikipedisi</button></div>' : ''}
-              </div>`}
+          <div class="section-label">📦 İNDİRİLEN İÇERİKLER (${displayDownloadedCount})</div>
+          ${afadPinnedCard}
+          ${downloadedEntries.map((e) => (e.kind === 'article' ? renderArticleBtn(e.item, true) : renderInstalledPackRow(e.item))).join('')}
+          ${downloadedEntries.length === 0 ? `<div class="stat-box" style="font-size:12px;color:var(--text-secondary)">
+              ${q ? 'İndirilen ek paketlerde aramayla eşleşen içerik yok.' : 'Henüz ek kütüphane paketi indirmediniz. İndirdiğiniz her paket sırasıyla AFAD planının altına eklenecektir.'}
+              ${!q ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="btn-quick-dl-lib-all" class="pill-btn status-ok">⬇️ Tüm Hayatta Kalma &amp; Teknik Paketleri İndir (~51 KB)</button><button id="btn-quick-dl-wiki-tr" class="pill-btn">⬇️ Tıp Vikipedisi</button></div>' : ''}
+            </div>` : ''}
 
           <div class="section-label">🛡️ ÇEKİRDEK ACİL ANSİKLOPEDİ (${coreWikiArticles.length})</div>
           ${coreWikiArticles.map((a) => renderArticleBtn(a, false)).join('') || '<div class="stat-box">Çekirdek maddelerde eşleşme bulunamadı.</div>'}
@@ -1022,6 +1060,24 @@ window.PrepperApp = (() => {
         const langOk = state.packLangFilter === 'all' || !p.lang || p.lang === state.packLangFilter || p.lang === 'multi';
         return layerOk && langOk;
       });
+      if (state.packFilterLayer === 'content') {
+        const baseOrder = new Map(filteredPacks.map((p, idx) => [p.id, idx]));
+        const rankOf = (p) => {
+          if (p.id === 'pdf-afad-aile') return 0;
+          return state.installedPacks[p.id] ? 1 : 2;
+        };
+        filteredPacks.sort((a, b) => {
+          const ra = rankOf(a);
+          const rb = rankOf(b);
+          if (ra !== rb) return ra - rb;
+          if (ra === 1) {
+            const ta = (state.installedPacks[a.id] && state.installedPacks[a.id].installedAt) || 0;
+            const tb = (state.installedPacks[b.id] && state.installedPacks[b.id].installedAt) || 0;
+            if (ta !== tb) return ta - tb;
+          }
+          return (baseOrder.get(a.id) || 0) - (baseOrder.get(b.id) || 0);
+        });
+      }
 
       const formatSize = (bytes) => {
         const mb = bytes / (1024 * 1024);
@@ -1713,7 +1769,7 @@ window.PrepperApp = (() => {
             </label>
           `).join('')}
         `);
-        document.getElementById('m-close').onclick = closeModal;
+        document.getElementById('m-close').onclick = () => { closeModal(); render(); };
         document.querySelectorAll('[data-afad-check]').forEach((chk) => {
           chk.onchange = () => {
             state.afadChecklistDone[chk.dataset.afadCheck] = chk.checked;
@@ -2212,7 +2268,7 @@ window.PrepperApp = (() => {
           </div>
           <button id="m-save-cpoi" class="action-btn green-solid">💾 Çevrimdışı Kaydet ve Yönel</button>
         `);
-        document.getElementById('m-close').onclick = closeModal;
+        document.getElementById('m-close').onclick = () => { closeModal(); render(); };
         document.getElementById('in-cpoi-src').onchange = (ev) => {
           const val = ev.target.value;
           if (val === 'gps') {

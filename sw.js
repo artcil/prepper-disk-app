@@ -1,4 +1,4 @@
-const CORE_CACHE = 'prepper-core-v2.0.0';
+const CORE_CACHE = 'prepper-core-v2.0.1';
 const PACKS_CACHE = 'prepper-packs-v1.8.0';
 const TILE_CACHE = 'prepper-map-tiles-v2';
 
