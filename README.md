@@ -28,10 +28,12 @@ Canlı adres: **`https://artcil.github.io/prepper-disk-app/`**
 
 ---
 
-## ✨ v1.0 İçindeki Temel Özellikler
+## ✨ Temel Özellikler (v2.0)
 
-### 🚨 1. Panik Anı İlk Yardım & KBRN (Adım Adım Vektör Rehberler)
+### 🚨 1. Panik Anı İlk Yardım, İlaç Rehberi & Sabit Kimlik (ICE)
 * **Etkileşimli `EVET / HAYIR` Triyaj Akışı:** Şok anında 3 dokunuşla doğru hayati müdahaleye yönlendirir.
+* **💊 Çevrimdışı İlaç & Etken Madde Rehberi (`💊 İlaç Ara`):** Dışarıda bulunan bir ilacın Türkiye marka veya etken madde adıyla (*Parol, Augmentin, Arveles, Ventolin, Batikon, İnsülin vb.* — 46 etken madde, 120+ marka) ne işe yaradığını ve kritik yasaklarını internet olmadan anında gösterir.
+* **🪪 ACİL Altında Sabit Kimlik Kartı (ICE):** Bilinç kaybında ilk müdahale ekibinin görmesi için sabit özet kart ve tek tıkla `1080×1920` kilit ekranı / ekran koruyucu PNG üretici.
 * **Şiddetli Kanama & Turnike:** Vektör çizimli adımlar + **2 saatlik Turnike Zamanlayıcısı**.
 * **Kalp Masajı (KPR) & Heimlich:** Web Audio tabanlı **105 BPM sesli & titreşimli KPR metronomu**.
 * **Enkaz & Ezilme (Crush) Sendromu:** Enkazdan çıkan yaralıya doktor görmeden *potasyumlu sıvı/kontrolsüz su verilmemesi* gibi kritik uyarılar.
@@ -57,7 +59,7 @@ Canlı adres: **`https://artcil.github.io/prepper-disk-app/`**
 ### 📚 4. Modüler İndirme, Çok Dilli Taban & Harici USB-C/OTG Köprüsü
 * **5 Dilli Altyapı:** Girişte seçilebilen `Türkçe`, `English`, `Deutsch`, `العربية (RTL)` ve `Español` dil tabanı.
 * **Harita & İçerik Ayrımı:** İlk açılışta yalnızca ~4 MB çekirdek iner; il haritaları (`poi-only`, `.pmtiles` vektör, topoğrafya), bölgesel radyo/röle paketleri ve Wikipedia seçkileri sonradan seçmeli indirilir.
-* **Çevrimdışı Wikipedia Okuyucu (`📖 WİKİ OKU`):** İndirilen seçkilerde anlık arama + telefon veya USB'deki büyük `.zim` arşivlerini okuma akışı.
+* **Çevrimdışı Kütüphane Okuyucu & 5 İndirilebilir Paket (`📖 WİKİ OKU`):** Kar/buzda & aşırı sıcakta barınak/su/beslenme, teknik/mekanik/12V enerji & yer-hava işaretleri, WHO Psikolojik İlk Yardım (PFA), 6 SVG çizimli düğüm ve bebek/acil doğum/kronik hasta bakımı paketleri doğrudan uygulama içinde indirilir ve okunur; 2.8–110 GB tam Vikipedi (`.zim`) için 3 adımlı **Kiwix** kurulum akışı sunulur.
 * **Harici USB-C / OTG Disk Köprüsü & Otomatik Klasör Kaydı:** Tek dokunuşla USB/kayıt klasörü seçip indirilen paketleri, telsiz `CHIRP .csv` listesini ve kara kutu/AFAD yedeklerini doğrudan USB diske (`PrepperDisk/`) veya mobil Dosyalar paylaşımına yazar; ayrıca büyük paketler için canlı boş alan kontrolü yapar.
 * **Kilit Ekranı ICE Duvar Kağıdı Üretici:** Bilinç kaybında kurtarma ekiplerinin görmesi için `1080×1920` acil kimlik görseli oluşturur.
 

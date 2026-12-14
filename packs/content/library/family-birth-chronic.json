@@ -1,0 +1,111 @@
+{
+  "packId": "lib-family-birth-chronic",
+  "version": "1.0.0",
+  "categoryKey": "family",
+  "title": "👶 Bebek, Hamile, Acil Saha Doğumu & Kronik Hasta Bakımı",
+  "articles": [
+    {
+      "id": "lib-fam-baby",
+      "packId": "lib-family-birth-chronic",
+      "lang": "tr",
+      "category": "Bebek & Anne",
+      "categoryKey": "family",
+      "title": "Elektriksiz Bebek Bakımı, Güvenli Mama & Anne Sütü Koruması",
+      "summary": "Afette bebek ishalini/hipotermisini önleme, emzirme devamlılığı ve temiz mama hazırlama kuralları.",
+      "sections": [
+        {
+          "heading": "1. Anne Sütü Afette Hayat Kurtarır",
+          "text": "Stres anında sütün bir miktar azalması geçicidir; bebek sık sık emzirildikçe ve anne bol temiz su içtikçe süt yeniden artar. İlk 6 ayda ek suya/mamaya mümkünse hiç geçmeyin çünkü kirli sudan yapılan mama afette bebek ishalinin ve ölümünün bir numaralı sebebidir."
+        },
+        {
+          "heading": "2. Mama Hazırlamak Zorundaysanız (Temiz Su & Kaşık Kuralı)",
+          "text": "1) Su mutlaka kaynatılıp (1 dk fokurdama) ılıtılmış olmalıdır (soğutulmuş çiğ şişe su bulunamıyorsa kaynatılmış su şarttır). 2) Biberon emziği ve halkalarını temizlemek zorsa, biberon yerine kaynar suyla yıkanmış küçük fincan/kaşıkla (cup feeding) içirmek çok daha hijyeniktir. 3) Hazırlanan mama bekletilmez; 1–2 saat içinde içilmeyen kısım dökülür."
+        },
+        {
+          "heading": "3. Bebeği Soğuktan Koruma (Kanguru Bakımı)",
+          "text": "Bebekler çok hızlı ısı kaybeder. Bebeğin çıplak göğsünü annenin/babanın çıplak göğsüne yatırıp üzerini ortak battaniye ve bereyle örtmek (Ten-Tene / Kanguru Teması) elektrik olmadan en etkili doğal kuvözdür."
+        }
+      ]
+    },
+    {
+      "id": "lib-fam-childbirth",
+      "packId": "lib-family-birth-chronic",
+      "lang": "tr",
+      "category": "Acil Doğum",
+      "categoryKey": "family",
+      "title": "Hastanesiz Acil Saha Doğumu Protokolü",
+      "summary": "Hastaneye yetişilemeyen doğumda temizlik, bebeği karşılama, göbek kordonu ve kanama önleme adımları.",
+      "sections": [
+        {
+          "heading": "1. Temizlik Hazırlığı & Bebeğin Çıkışı",
+          "text": "Ellerinizi sabunla veya alkol/kül ile iyice yıkayın, temiz örtü/naylon serin. Bebek başı görünürken annenin ıkınmasını kontrollü tutun; bebeğin başını asla çekmeyin, yalnızca iki elinizle nazikçe destekleyin. Omuzlar kendiliğinden döner ve çıkar. Bebeğin ağzında/burnunda sıvı varsa temiz bezle silin."
+        },
+        {
+          "heading": "2. Kurulama, Nefes & Göbek Kordonu (1–3 Dk Bekle!)",
+          "text": "Bebek doğar doğmaz ıslak bırakılırsa hızla hipotermiye girer: hemen temiz kuru bezle kurulayıp annenin çıplak göğsüne yatırın (ağlaması akciğeri açar; sessizse sırtını havluyla nazikçe ovun). Göbek kordonunu HEMEN KESMEYİN: 1–3 dakika atımının durmasını bekleyin. Temiz kaynatılmış veya alkollenmiş kalın iplikle bebeğin karnından ~10 cm ve ~15 cm uzaktan iki sıkı düğüm (Camadan) atın; makas/bıçağınız yoksa kordonu HİÇ KESMEYİN (plasentayı bebekle birlikte temiz poşete sarmak, kirli bıçakla kesip tetanos bulaştırmaktan güvenlidir!)."
+        },
+        {
+          "heading": "3. Plasenta & Doğum Sonrası Kanama Kontrolü",
+          "text": "Plasenta genellikle 10–30 dk içinde kendiliğinden çıkar — kordonu ASLA çekip koparmayın! Çıktıktan sonra anneyi hemen bebeği emzirmeye başlatın ve alt karın (göbek altı) rahim bölgesine yumuşak dairesel masaj yapın: bu rahmi sertleştirip kanamayı durdurur."
+        }
+      ]
+    },
+    {
+      "id": "lib-fam-diabetes",
+      "packId": "lib-family-birth-chronic",
+      "lang": "tr",
+      "category": "Kronik Hastalık",
+      "categoryKey": "family",
+      "title": "Diyabet Yönetimi: İnsülin Saklama, Hipoglisemi & Hiperglisemi",
+      "summary": "Elektriksiz ortamda insülinin bozulmasını önleme ve ölümcül şeker düşmesine (hipoglisemi) saniyelik müdahale.",
+      "sections": [
+        {
+          "heading": "1. Şeker Düşmesi (Hipoglisemi — Acil Ölüm Riski)",
+          "text": "Soğuk terleme, ellerde titreme, sinirlilik, baş dönmesi veya bayılma görülürse (şüphede kaldığınızda bile) DÜŞÜK ŞEKER kabul edin — yüksek şeker saatler/günler içinde öldürür, düşük şeker DAKİKALAR içinde öldürür! Bilinç açıksa hemen 15 g hızlı şeker verin: 3–4 küp şeker, 1 yemek kaşığı bal/reçel veya yarım bardak şekerli su. 15 dk sonra düzelmezse tekrarlayın."
+        },
+        {
+          "heading": "2. İnsülin Soğutma & Doz Kuralı",
+          "text": "Açılmış insülin kalemleri 25–28°C oda sıcaklığında 28 gün bozulmaz. Açılmamış kalemleri elektriksizken Zeer Pot (ıslak kum doldurulmuş çift toprak saksı) veya serin gölgede tutun — ASLA buzluğa değdirip dondurmayın. Yemek bulunamadığında uzun etkili bazal insülin (Lantus/Levemir) hayat kurtarıcı olarak devam ederken, yemekle yapılan hızlı insülin (NovoRapid/Humalog) yenmeyen öğün için vurulmamalıdır."
+        }
+      ]
+    },
+    {
+      "id": "lib-fam-renal",
+      "packId": "lib-family-birth-chronic",
+      "lang": "tr",
+      "category": "Kronik Hastalık",
+      "categoryKey": "family",
+      "title": "Diyaliz ve Böbrek Hastaları İçin Afet Diyeti & Sıvı Kısıtı",
+      "summary": "Diyaliz merkezine ulaşılamayan ilk 3–5 günde kalp durmasını (hiperkalemi) önleyen hayati beslenme tablosu.",
+      "sections": [
+        {
+          "heading": "1. Yüksek Potasyumlu Gıdalardan Kesin Uzak Durun!",
+          "text": "Böbrek potasyumu atamadığında kanda birikerek kalbi durdurabilir. Diyaliz geciktiğinde ŞU GIDALARI ASLA YEMEYİN: Muz, kuru kayısı/kuru üzüm/hurma, patates, domates/salça, portakal suyu, fındık/badem/ceviz, mercimek/kuru fasulye ve çikolata."
+        },
+        {
+          "heading": "2. Güvenli Seçenekler & Sıvı Sınırı",
+          "text": "Daha düşük potasyumlu güvenli alternatifler: Beyaz pirinç/ekmek, makarna, elma/armut, sade bisküvi. Susuzluğu azaltmak için tuzlu konservelerden kaçının; ağzı su içmek yerine ıslatmak veya küçük buz/şekersiz sakız kullanmak sıvı yükünü (akciğer ödemini) dengeler. İlk fırsatta 112/AFAD aracılığıyla mobil diyaliz nakli isteyin."
+        }
+      ]
+    },
+    {
+      "id": "lib-fam-chronic-other",
+      "packId": "lib-family-birth-chronic",
+      "lang": "tr",
+      "category": "Kronik Hastalık",
+      "categoryKey": "family",
+      "title": "Kalp, Tansiyon, Astım & Epilepsi (Sara) Nöbeti Saha Müdahalesi",
+      "summary": "İlaçların yan etki/yoksunluk krizlerini tanıma ve sara nöbetinde yapılan tehlikeli hatalardan kaçınma.",
+      "sections": [
+        {
+          "heading": "1. Epilepsi (Sara) Nöbetinde Doğru & Yanlışlar",
+          "text": "Kasılan/nöbet geçiren hastanın ağzını ASLA kaşıkla veya parmakla açmaya çalışmayın (çene kırılır/parmak kopar), yüzüne su dökmeyin ve kollarını bastırıp tutmayın! Başının altına yumuşak ceket/yastık koyup çevredeki sert taş/camları çekin, nöbet bitince kusmuğa karşı hastayı yan (koma/derlenme) pozisyonuna çevirin."
+        },
+        {
+          "heading": "2. Kalp & Astım Krizinde Pozisyon",
+          "text": "Göğüs ağrısı veya nefes darlığı çeken kalp/astım hastasını ASLA sırtüstü düz yatırmayın (nefes borusunu ve kalbi sıkıştırır). Yarı oturur (W pozisyonu: sırtı bir duvara/çantaya dayalı, dizler hafif bükülü) tutun; göğüs ağrısı varsa 300 mg Aspirin çiğnetin, astımda Ventolin 2 puf uygulayın."
+        }
+      ]
+    }
+  ]
+}

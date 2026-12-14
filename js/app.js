@@ -1,6 +1,7 @@
 window.PrepperApp = (() => {
   const { t, setLang, getLang, LANGUAGES } = window.PrepperI18n;
   const Data = window.PrepperCoreData;
+  const Meds = window.PrepperMedsData;
   const Tools = window.PrepperTools;
   const Usb = window.PrepperUsbStorage;
   const MapEngine = window.PrepperOfflineMap;
@@ -23,6 +24,10 @@ window.PrepperApp = (() => {
     packLangFilter: 'all',
     vaultSubTab: 'wiki',
     wikiQuery: '',
+    wikiCatFilter: 'all',
+    medQuery: '',
+    medCatFilter: 'all',
+    showIceEditorInEmergency: false,
     falloutHours: 7,
     kiAge: 'adult',
     kiForm: 'tab65',
@@ -55,6 +60,7 @@ window.PrepperApp = (() => {
     mapCachedCount: 0,
     mapDownloadText: '',
     packPois: [],
+    libraryArticles: [],
     downloadedPois: JSON.parse(localStorage.getItem('prepper_downloaded_pois_v1') || '[]'),
     customPois: JSON.parse(localStorage.getItem('prepper_custom_pois_v1') || '[]'),
     poiFilter: 'all',
@@ -112,6 +118,7 @@ window.PrepperApp = (() => {
     await Usb.initSavedTargetHandle();
     await loadCatalog();
     state.packPois = await Usb.loadInstalledPoiPacks(state.catalog);
+    state.libraryArticles = await Usb.loadInstalledLibraryPacks(state.catalog);
     selectNearestPoiToGps(false);
     startSensors();
     render();
@@ -457,6 +464,14 @@ window.PrepperApp = (() => {
         <span class="badge red">BAŞLA ›</span>
       </button>
 
+      <button id="btn-open-meds-lookup" class="hero-card cyan-accent" style="min-height:66px">
+        <div>
+          <div class="hero-card-title">💊 İlaç Ara (Çevrimdışı Etken Madde Rehberi)</div>
+          <div class="hero-card-sub">Dışarıda bulduğunuz ilacın marka/etken adını yazın — ne işe yaradığını görün</div>
+        </div>
+        <span class="badge cyan">HAZIR ›</span>
+      </button>
+
       <div class="section-label">${t('secFirstAid')}</div>
       ${guideCards}
 
@@ -464,6 +479,32 @@ window.PrepperApp = (() => {
       <div class="grid-2">
         <button id="btn-quick-whistle" class="action-btn ${state.whistleOn ? 'red active' : ''}">🚨 3 kHz Düdük</button>
         <button id="btn-quick-cpr" class="action-btn ${state.cprOn ? 'green active' : ''}">🫀 KPR ${state.cprOn ? state.cprCount : '105 BPM'}</button>
+      </div>
+
+      <div class="section-label">ACİL DURUM KİMLİK KARTI (SABİT ICE)</div>
+      <div class="card" style="border-color:rgba(48,209,88,0.45)">
+        <div class="card-title-row">
+          <span class="card-title">🪪 Acil Durum Kimlik Kartı (ICE)</span>
+          <button id="btn-em-toggle-ice" class="pill-btn" style="min-height:28px;padding:3px 9px;font-size:11px">${(state.showIceEditorInEmergency || !state.iceData.name) ? '▲ Gizle' : '✏️ Düzenle'}</button>
+        </div>
+        <div class="stat-box" style="font-size:12px;line-height:1.55;border-color:rgba(255,59,48,0.4)">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <span><b>Ad Soyad:</b> ${state.iceData.name || '<span style="color:var(--orange)">Girilmedi</span>'}</span>
+            <span class="badge red">${state.iceData.blood || 'Kan Grubu?'}</span>
+          </div>
+          <div><b>Alerji:</b> ${state.iceData.allergy || 'Yok'} • <b>İlaç/Kronik:</b> ${state.iceData.meds || 'Yok'}</div>
+          <div><b>Yakın Tel:</b> <span class="mono" style="color:var(--green)">${state.iceData.contact || 'Belirtilmedi'}</span></div>
+        </div>
+        ${(state.showIceEditorInEmergency || !state.iceData.name) ? `
+          <input id="em-ice-name" class="input" placeholder="Ad Soyad" value="${state.iceData.name}">
+          <div class="grid-2">
+            <input id="em-ice-blood" class="input" placeholder="Kan Grubu (A Rh+)" value="${state.iceData.blood}">
+            <input id="em-ice-allergy" class="input" placeholder="Alerji" value="${state.iceData.allergy}">
+          </div>
+          <input id="em-ice-meds" class="input" placeholder="Kronik Hastalık / İlaç (Örn: İnsülin)" value="${state.iceData.meds}">
+          <input id="em-ice-contact" class="input" placeholder="Yakın Tel (05xx...)" value="${state.iceData.contact}">
+        ` : ''}
+        <button id="btn-em-gen-ice" class="action-btn green-solid">🖼️ 1080×1920 Kilit Ekranı / Ekran Koruyucu İndir</button>
       </div>
     `;
   }
@@ -690,30 +731,6 @@ window.PrepperApp = (() => {
     `).join('') || '<div style="font-size:12px;color:var(--text-secondary)">Henüz saha kaydı yok.</div>';
 
     return `
-      <div class="section-label">${t('secRadio')}</div>
-      <div class="card">
-        <div class="card-title-row">
-          <span class="card-title">📡 Radyo Ufku & Saha Anten</span>
-          <button id="btn-export-chirp" class="pill-btn status-ok">⬇️ CHIRP .CSV</button>
-        </div>
-        <div class="grid-2">
-          <div class="stat-box">
-            <div class="stat-label">VHF/UHF Görüş Hattı</div>
-            <div id="horizon-out" class="stat-value mono" style="color:var(--cyan)">~${horizonKm} km</div>
-            <div style="font-size:11px;color:var(--text-secondary)">Sen: ${state.gps.altM}m ↔ Karşı: <input id="in-target-alt" type="number" value="50" style="width:52px;background:#16181D;color:#fff;border:1px solid #262932;border-radius:4px;padding:2px 4px">m</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">1/4 Dalga Anten Boyu</div>
-            <div id="ant-out" class="stat-value mono" style="color:var(--orange)">${ant.quarterCm} cm</div>
-            <div style="font-size:11px;color:var(--text-secondary)">Frekans: <input id="in-ant-freq" type="number" step="0.1" value="145.5" style="width:62px;background:#16181D;color:#fff;border:1px solid #262932;border-radius:4px;padding:2px 4px"> MHz</div>
-          </div>
-        </div>
-        <div class="section-label">GPS'E GÖRE EN YAKIN TRAC RÖLELERİ</div>
-        ${repHtml}
-        <div class="section-label">BÖLGESEL ACİL FM / AM / SW YAYINLARI</div>
-        ${bcastHtml}
-      </div>
-
       <div class="section-label">${t('secCalc')}</div>
       <div class="card">
         <div class="card-title">💧 Su Klorlama (%5 Kokusuz Çamaşır Suyu) & ORS</div>
@@ -790,6 +807,30 @@ window.PrepperApp = (() => {
         </div>
         ${blackboxHtml}
       </div>
+
+      <div class="section-label">${t('secRadio')}</div>
+      <div class="card">
+        <div class="card-title-row">
+          <span class="card-title">📡 Radyo Ufku & Saha Anten</span>
+          <button id="btn-export-chirp" class="pill-btn status-ok">⬇️ CHIRP .CSV</button>
+        </div>
+        <div class="grid-2">
+          <div class="stat-box">
+            <div class="stat-label">VHF/UHF Görüş Hattı</div>
+            <div id="horizon-out" class="stat-value mono" style="color:var(--cyan)">~${horizonKm} km</div>
+            <div style="font-size:11px;color:var(--text-secondary)">Sen: ${state.gps.altM}m ↔ Karşı: <input id="in-target-alt" type="number" value="50" style="width:52px;background:#16181D;color:#fff;border:1px solid #262932;border-radius:4px;padding:2px 4px">m</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">1/4 Dalga Anten Boyu</div>
+            <div id="ant-out" class="stat-value mono" style="color:var(--orange)">${ant.quarterCm} cm</div>
+            <div style="font-size:11px;color:var(--text-secondary)">Frekans: <input id="in-ant-freq" type="number" step="0.1" value="145.5" style="width:62px;background:#16181D;color:#fff;border:1px solid #262932;border-radius:4px;padding:2px 4px"> MHz</div>
+          </div>
+        </div>
+        <div class="section-label">GPS'E GÖRE EN YAKIN TRAC RÖLELERİ</div>
+        ${repHtml}
+        <div class="section-label">BÖLGESEL ACİL FM / AM / SW YAYINLARI</div>
+        ${bcastHtml}
+      </div>
     `;
   }
 
@@ -841,16 +882,34 @@ window.PrepperApp = (() => {
 
     if (state.vaultSubTab === 'wiki') {
       const zimFiles = usb.files.filter((f) => f.name.toLowerCase().endsWith('.zim'));
-      const q = state.wikiQuery.trim().toLowerCase();
+      const q = state.wikiQuery.trim();
+      const qNorm = Meds ? Meds.normalizeTr(q) : q.toLowerCase();
       const installedIds = Object.keys(state.installedPacks);
-      const matchesQuery = (a) => !q || (a.title + ' ' + a.summary + ' ' + a.category + ' ' + a.sections.map((s) => s.heading + ' ' + s.text).join(' ')).toLowerCase().includes(q);
+      const matchesQuery = (a) => !qNorm || (Meds ? Meds.normalizeTr : (s) => s.toLowerCase())(
+        a.title + ' ' + a.summary + ' ' + a.category + ' ' + a.sections.map((s) => s.heading + ' ' + s.text).join(' ')
+      ).includes(qNorm);
+      const matchesCat = (a) => {
+        if (state.wikiCatFilter === 'all') return true;
+        if (state.wikiCatFilter === 'medical') return !a.categoryKey;
+        return a.categoryKey === state.wikiCatFilter;
+      };
 
+      const downloadedLib = (state.libraryArticles || []).filter((a) => matchesQuery(a) && matchesCat(a));
       const downloadedWikiArticles = (Data.wikiArticles || []).filter(
-        (a) => !a.isCore && installedIds.includes(a.packId) && matchesQuery(a)
+        (a) => !a.isCore && installedIds.includes(a.packId) && matchesQuery(a) && matchesCat(a)
       );
+      const installedManualPacks = packs.filter((p) => {
+        if (!installedIds.includes(p.id) || p.layer !== 'content') return false;
+        const pc = Data.packContents && Data.packContents[p.id];
+        if (!pc || pc.kind === 'wiki' || pc.kind === 'library_pack') return false;
+        if (state.wikiCatFilter !== 'all' && state.wikiCatFilter !== 'medical') return false;
+        return !qNorm || (Meds ? Meds.normalizeTr(p.title) : p.title.toLowerCase()).includes(qNorm);
+      });
+      const downloadedTotal = downloadedLib.length + downloadedWikiArticles.length + installedManualPacks.length;
       const coreWikiArticles = (Data.wikiArticles || []).filter(
-        (a) => a.isCore && matchesQuery(a)
+        (a) => a.isCore && matchesQuery(a) && matchesCat(a)
       );
+      const medHits = Meds ? Meds.searchMeds(q, 'all') : [];
 
       const renderArticleBtn = (a, isDownloaded) => `
         <button class="hero-card ${isDownloaded ? 'green-accent' : 'cyan-accent'}" data-open-wiki="${a.id}" style="min-height:68px">
@@ -858,10 +917,23 @@ window.PrepperApp = (() => {
             <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px;flex-wrap:wrap">
               ${isDownloaded ? '<span class="badge green">✅ İNDİRİLDİ</span>' : ''}
               <span class="badge cyan">${a.category}</span>
-              <span class="badge">${a.lang.toUpperCase()}</span>
+              <span class="badge">${(a.lang || 'tr').toUpperCase()}</span>
             </div>
             <div class="hero-card-title" style="font-size:15px">${a.title}</div>
             <div class="hero-card-sub">${a.summary}</div>
+          </div>
+          <span style="font-size:20px;color:var(--text-secondary)">›</span>
+        </button>
+      `;
+
+      const renderInstalledPackRow = (p) => `
+        <button class="hero-card green-accent" data-open-pack="${p.id}" style="min-height:64px">
+          <div>
+            <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px">
+              <span class="badge green">✅ İNDİRİLEN PAKET</span>
+              <span class="badge cyan">v${p.version}</span>
+            </div>
+            <div class="hero-card-title" style="font-size:15px">${p.title}</div>
           </div>
           <span style="font-size:20px;color:var(--text-secondary)">›</span>
         </button>
@@ -871,20 +943,23 @@ window.PrepperApp = (() => {
         ${subTabsHtml}
         <div class="card" style="border-color:rgba(0,209,255,0.45)">
           <div class="card-title-row">
-            <span class="card-title">📖 Çevrimdışı Wikipedia Okuyucu</span>
+            <span class="card-title">📖 Çevrimdışı Kütüphane, İlaç &amp; Kiwix</span>
             <span class="badge green">OFFLINE HAZIR</span>
           </div>
           <div style="font-size:12px;color:var(--text-secondary);line-height:1.45">
-            <b>Nasıl okunur?</b><br>
-            1) <b>İndirilen Seçkiler:</b> İndirdiğiniz Vikipedi paketlerinin maddeleri hemen alttaki listede açılır.<br>
-            2) <b>Tam Vikipedi (.zim — 2.8–110 GB):</b> Telefon veya Harici USB-C diskteki <span class="mono">.zim</span> dosyasını kotasız okuyabilirsiniz.
+            1) <b>İlaç Rehberi &amp; İndirilen Paketler:</b> Kiwix gerekmeden doğrudan bu ekranda aranır ve okunur.<br>
+            2) <b>Tam Vikipedi (2.8–110 GB .zim):</b> Tarayıcı sığdıramadığı için ücretsiz <b>Kiwix</b> uygulamasıyla kendi klasörüne iner ve çevrimdışı okunur.
           </div>
           <div class="grid-2">
-            <label class="action-btn cyan" style="cursor:pointer;font-size:13px">
-              📂 .zim Dosyası Aç
+            <button id="btn-wiki-open-meds" class="action-btn cyan" style="font-size:13px">💊 İlaç Ara (${Meds ? Meds.meds.length : 46})</button>
+            <button id="btn-open-kiwix-guide" class="action-btn orange" style="font-size:13px">📚 Kiwix Kur (2.8 GB Wiki)</button>
+          </div>
+          <div class="grid-2">
+            <button id="btn-go-wiki-packs" class="pill-btn status-ok" style="justify-content:center">⬇️ İçerik Paketleri İndir</button>
+            <label class="pill-btn" style="justify-content:center;cursor:pointer">
+              📂 USB .zim Doğrula
               <input id="in-wiki-zim" type="file" accept=".zim" class="hidden">
             </label>
-            <button id="btn-go-wiki-packs" class="action-btn" style="font-size:13px">⬇️ Paket / Tam Wiki</button>
           </div>
           ${zimFiles.length > 0 ? `
             <div class="stat-box" style="border-color:var(--green)">
@@ -899,18 +974,45 @@ window.PrepperApp = (() => {
           ` : ''}
         </div>
 
-        <input id="in-wiki-search" class="input" placeholder="🔍 Vikipedi maddelerinde ara (yanık, kırık, iyot, serpinti...)" value="${state.wikiQuery}">
+        <input id="in-wiki-search" class="input" placeholder="🔍 Kütüphane ve ilaçlarda ara (parol, barınak, kar, düğüm, psiko...)" value="${state.wikiQuery}">
 
-        <div class="section-label">📦 İNDİRİLEN WİKİ PAKETİ İÇERİKLERİ (${downloadedWikiArticles.length})</div>
-        ${downloadedWikiArticles.length > 0
-          ? downloadedWikiArticles.map((a) => renderArticleBtn(a, true)).join('')
-          : `<div class="stat-box" style="font-size:12px;color:var(--text-secondary)">
-              ${q ? 'İndirilen wiki paketlerinde aramayla eşleşen madde yok.' : 'Henüz ek Wikipedia paketi indirmediniz. İndirdiğiniz tüm wiki maddeleri burada görünecektir.'}
-              ${!q ? '<div style="margin-top:8px"><button id="btn-quick-dl-wiki-tr" class="pill-btn status-ok">⬇️ Türkçe Tıp Vikipedisi İndir (120 MB)</button></div>' : ''}
-            </div>`}
+        <div class="chip-row">
+          <button class="chip ${state.wikiCatFilter === 'all' ? 'active' : ''}" data-wiki-cat="all">Tümü</button>
+          <button class="chip ${state.wikiCatFilter === 'meds' ? 'active' : ''}" data-wiki-cat="meds">💊 İlaçlar (${Meds ? Meds.meds.length : 0})</button>
+          <button class="chip ${state.wikiCatFilter === 'survival' ? 'active' : ''}" data-wiki-cat="survival">🏕️ Hayatta Kalma</button>
+          <button class="chip ${state.wikiCatFilter === 'tech' ? 'active' : ''}" data-wiki-cat="tech">🔧 Teknik</button>
+          <button class="chip ${state.wikiCatFilter === 'psych' ? 'active' : ''}" data-wiki-cat="psych">🧠 Psikoloji</button>
+          <button class="chip ${state.wikiCatFilter === 'knots' ? 'active' : ''}" data-wiki-cat="knots">🪢 Düğümler</button>
+          <button class="chip ${state.wikiCatFilter === 'family' ? 'active' : ''}" data-wiki-cat="family">👶 Aile/Doğum</button>
+          <button class="chip ${state.wikiCatFilter === 'medical' ? 'active' : ''}" data-wiki-cat="medical">🩺 Tıp &amp; KBRN</button>
+        </div>
 
-        <div class="section-label">🛡️ ÇEKİRDEK ACİL ANSİKLOPEDİ (${coreWikiArticles.length})</div>
-        ${coreWikiArticles.map((a) => renderArticleBtn(a, false)).join('') || '<div class="stat-box">Çekirdek maddelerde eşleşme bulunamadı.</div>'}
+        ${state.wikiCatFilter === 'meds' ? `
+          <div class="section-label">💊 ÇEVRİMDIŞI İLAÇ &amp; ETKEN MADDE REHBERİ (${medHits.length})</div>
+          ${medHits.map((m) => `
+            <div class="card" style="padding:12px;border-color:rgba(0,209,255,0.4)">
+              <div class="card-title-row">
+                <b style="font-size:15px;color:#fff">${m.generic}</b>
+                <span class="badge cyan">${m.category}</span>
+              </div>
+              <div class="mono" style="font-size:11px;color:var(--cyan)">Markalar: ${m.brands}</div>
+              <div style="font-size:13px;color:#E2E4EC"><b>Ne için?</b> ${m.uses}</div>
+              <div style="font-size:12px;color:var(--text-secondary)"><b>Kullanım:</b> ${m.usage}</div>
+              <div class="alert-banner" style="font-size:11px;padding:7px 10px">⚠️ ${m.warnings}</div>
+            </div>
+          `).join('') || '<div class="stat-box">Aramayla eşleşen ilaç bulunamadı.</div>'}
+        ` : `
+          <div class="section-label">📦 İNDİRİLEN İÇERİKLER (${downloadedTotal})</div>
+          ${downloadedTotal > 0
+            ? `${downloadedLib.map((a) => renderArticleBtn(a, true)).join('')}${downloadedWikiArticles.map((a) => renderArticleBtn(a, true)).join('')}${installedManualPacks.map(renderInstalledPackRow).join('')}`
+            : `<div class="stat-box" style="font-size:12px;color:var(--text-secondary)">
+                ${q ? 'İndirilen paketlerde aramayla eşleşen içerik yok.' : 'Henüz ek kütüphane paketi indirmediniz. "📦 PAKET İNDİR" sekmesinden Hayatta Kalma, Teknik, Psikoloji, Düğüm ve Aile paketlerini indirdiğinizde tüm maddeleri doğrudan burada açılır.'}
+                ${!q ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="btn-quick-dl-lib-all" class="pill-btn status-ok">⬇️ Tüm Hayatta Kalma &amp; Teknik Paketleri İndir (~51 KB)</button><button id="btn-quick-dl-wiki-tr" class="pill-btn">⬇️ Tıp Vikipedisi</button></div>' : ''}
+              </div>`}
+
+          <div class="section-label">🛡️ ÇEKİRDEK ACİL ANSİKLOPEDİ (${coreWikiArticles.length})</div>
+          ${coreWikiArticles.map((a) => renderArticleBtn(a, false)).join('') || '<div class="stat-box">Çekirdek maddelerde eşleşme bulunamadı.</div>'}
+        `}
       `;
     }
 
@@ -1134,6 +1236,7 @@ window.PrepperApp = (() => {
     state.afadChecklistDone = {};
     state.blackbox = [];
     state.packPois = [];
+    state.libraryArticles = [];
     state.downloadedPois = [];
     state.customPois = [];
     state.hasRealGps = false;
@@ -1192,56 +1295,96 @@ window.PrepperApp = (() => {
     openModal(`
       <div class="card-title-row">
         <button class="pill-btn" id="m-close">✕ Kapat</button>
-        <span class="badge ${pack.phoneEligible ? 'cyan' : 'orange'}">ALAN KONTROLÜ • ÇİFT SEÇENEK</span>
+        <span class="badge orange">KİWİX • 3 ADIMDA TAM VİKİPEDİ</span>
       </div>
       <div style="font-size:18px;font-weight:800">${pack.title}</div>
       ${spaceBox}
-      <div class="stat-box" style="font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <span><b>Aktif Kayıt Hedefi:</b> <span class="mono" style="color:var(--cyan)">${target.folderName}</span></span>
-        <button id="m-pick-usb-dir" class="pill-btn status-ok" style="flex-shrink:0">📂 Klasör Seç</button>
+      <div class="warn-banner" style="font-size:12px;line-height:1.5">
+        <b>Neden doğrudan Kiwix uygulaması?</b><br>
+        2.8 GB–110 GB boyutundaki sıkıştırılmış <span class="mono">.zim</span> Vikipedi arşivlerini tarayıcı önbelleği sığdıramaz ve açamaz. Ücretsiz açık kaynaklı <b>Kiwix</b> uygulaması bu dosyayı doğrudan kendi klasörüne indirir ve internetsiz açar.
+      </div>
+      <div class="card" style="padding:12px;border-color:rgba(48,209,88,0.5)">
+        <div style="font-size:14px;font-weight:800;color:var(--green)">1. Adım: Ücretsiz Kiwix Uygulamasını Yükle</div>
+        <div class="grid-2">
+          <a href="https://play.google.com/store/apps/details?id=org.kiwix.kiwixmobile" target="_blank" rel="noopener" class="action-btn green" style="text-decoration:none;font-size:12px">🤖 Google Play (Android)</a>
+          <a href="https://apps.apple.com/app/kiwix/id997079563" target="_blank" rel="noopener" class="action-btn cyan" style="text-decoration:none;font-size:12px">🍎 App Store (iPhone)</a>
+        </div>
+        <a href="https://f-droid.org/packages/org.kiwix.kiwixmobile/" target="_blank" rel="noopener" class="pill-btn" style="justify-content:center;text-decoration:none;font-size:11px">🔓 Android APK (F-Droid)</a>
       </div>
       <div class="card" style="padding:12px;border-color:rgba(0,209,255,0.45)">
-        <div class="card-title-row">
-          <span class="card-title">📱 Seçenek 1: Telefon Hafızasına İndir</span>
-          <span class="badge cyan">İndirilenler / Dosyalar</span>
+        <div style="font-size:14px;font-weight:800;color:var(--cyan)">2. Adım: Kiwix İçinden Türkçe Vikipedi İndir</div>
+        <div style="font-size:12px;color:#E2E4EC;line-height:1.55">
+          Kiwix uygulamasını açın → Sağ üst arama kutusuna <b>Türkçe Vikipedi</b> (veya <b>WikiMed</b>) yazın → <b>Resimsiz (~2.8 GB)</b> paketine dokunup indirin. Dosya otomatik olarak Kiwix'in kendi klasörüne kaydolur ve çevrimdışı listede görünür.
         </div>
-        <div style="font-size:12px;color:var(--text-secondary);line-height:1.5">
-          Büyük <b>.zim</b> arşivleri tarayıcı önbelleği yerine telefonun kendi indirme yöneticisiyle <b>İndirilenler / Dosyalar</b> klasörüne indirilir (ekran kilitlense bile kesilmez). İndirme bitince <b>📖 WİKİ OKU → 📂 .zim Dosyası Aç</b> ile telefonunuzdan hemen bağlayabilirsiniz.
-        </div>
-        ${!pack.phoneEligible ? '<div style="font-size:12px;color:var(--orange);font-weight:700">⚠️ Uyarı: ~110 GB boyutu çoğu telefonun dahili hafızasını aşar; Harici USB-C SSD önerilir.</div>' : ''}
-        <a href="${pack.kiwixUrl || 'https://library.kiwix.org'}" target="_blank" rel="noopener" class="action-btn cyan" style="text-decoration:none">📱 Telefona İndir (Kiwix Kütüphanesi)</a>
-        <a href="${pack.kiwixDirectUrl || 'https://download.kiwix.org/zim/wikipedia/'}" target="_blank" rel="noopener" class="pill-btn" style="justify-content:center;text-decoration:none">📂 Doğrudan .zim Dizinini Aç</a>
       </div>
-      <div class="card" style="padding:12px;border-color:rgba(48,209,88,0.45)">
-        <div class="card-title-row">
-          <span class="card-title">🔌 Seçenek 2: Harici USB-C / OTG Disk</span>
-          <span class="badge green">0 MB Telefon Kotası</span>
-        </div>
+      <div class="card" style="padding:12px">
+        <div style="font-size:14px;font-weight:800">3. Adım: Çevrimdışı Oku</div>
         <div style="font-size:12px;color:var(--text-secondary);line-height:1.5">
-          <b>.zim</b> dosyasını exFAT formatlı bir USB-C / OTG belleğe kaydedip telefona taktığınızda, telefon hafızasından hiç yer harcamadan doğrudan USB üzerinden okuyabilirsiniz.<br>
-          <b>Android Chrome İpucu:</b> <b>⋮ → İndirilenler → ⚙️ → İndirme konumu</b> üzerinden Harici USB'yi seçerseniz 2.8 GB dosya doğrudan USB diske iner.
+          • Tam Vikipedi'yi (600.000+ madde) internet yokken <b>Kiwix</b> içinden okuyun.<br>
+          • İlaç Rehberi, Hayatta Kalma, Teknik, Psikoloji ve Düğümler ise <b>Kiwix gerektirmeden</b> doğrudan bu uygulamanın <b>📖 WİKİ OKU</b> sekmesinde çalışır.
         </div>
-        <div class="grid-2">
-          <button id="m-go-usb-tab" class="action-btn green" style="font-size:13px">🔌 USB & Kimlik Sekmesi</button>
-          <button id="m-go-wiki-zim" class="action-btn" style="font-size:13px">📂 İndirilen .zim Aç</button>
+        <div style="font-size:11px;color:var(--text-secondary);border-top:1px solid var(--border-subtle);padding-top:8px">
+          <b>İleri Seviye / Harici USB (${target.folderName}):</b> Bilgisayara/USB'ye dosya indirmek için:
+          <a href="${pack.kiwixDirectUrl || 'https://download.kiwix.org/zim/wikipedia/'}" target="_blank" rel="noopener" style="color:var(--cyan)">download.kiwix.org</a>
         </div>
       </div>
     `);
     document.getElementById('m-close').onclick = closeModal;
-    document.getElementById('m-pick-usb-dir').onclick = async () => {
-      await handlePickSaveDirectory();
-      openDualStorageModal(pack);
+  }
+
+  function openMedsModal() {
+    if (!Meds) return;
+    const renderMedRows = () => {
+      const box = document.getElementById('m-med-results');
+      if (!box) return;
+      const list = Meds.searchMeds(state.medQuery, state.medCatFilter);
+      box.innerHTML = list.map((m) => `
+        <div class="card" style="padding:11px;border-color:rgba(0,209,255,0.35)">
+          <div class="card-title-row">
+            <b style="font-size:14px;color:#FFFFFF">${m.generic}</b>
+            <span class="badge cyan">${m.category}</span>
+          </div>
+          <div class="mono" style="font-size:11px;color:var(--cyan)">Markalar: ${m.brands}</div>
+          <div style="font-size:13px;color:#E2E4EC"><b>Ne için kullanılır?</b> ${m.uses}</div>
+          <div style="font-size:12px;color:var(--text-secondary)"><b>Kullanım:</b> ${m.usage}</div>
+          <div class="alert-banner" style="font-size:11px;padding:7px 10px">⚠️ ${m.warnings}</div>
+        </div>
+      `).join('') || '<div class="stat-box" style="font-size:12px;color:var(--text-secondary)">Aramanızla eşleşen ilaç bulunamadı. Kutudaki etken madde adını da deneyin.</div>';
     };
-    document.getElementById('m-go-usb-tab').onclick = () => {
-      closeModal();
-      state.vaultSubTab = 'usb';
-      render();
-    };
-    document.getElementById('m-go-wiki-zim').onclick = () => {
-      closeModal();
-      state.vaultSubTab = 'wiki';
-      render();
-    };
+
+    openModal(`
+      <div class="card-title-row">
+        <button class="pill-btn" id="m-close">✕ Kapat</button>
+        <span class="badge cyan">💊 ÇEVRİMDIŞI İLAÇ REHBERİ (${Meds.meds.length})</span>
+      </div>
+      <div style="font-size:18px;font-weight:800">Bu İlaç Ne İçin Kullanılır?</div>
+      <div class="warn-banner" style="font-size:11px">
+        ⚠️ Tıbbi referanstır. Son kullanma tarihi geçmiş (özellikle Tetradox/Doksisiklin), kutusu parçalanmış veya kime ait olduğu belirsiz ilaçlarda dikkatli olun; ilk fırsatta hekime danışın.
+      </div>
+      <input id="m-med-search" class="input" placeholder="🔍 Marka veya etken yaz (Parol, Augmentin, Ventolin, Buscopan...)" value="${state.medQuery}">
+      <div class="chip-row" id="m-med-cats">
+        <button class="chip ${state.medCatFilter === 'all' ? 'active' : ''}" data-med-cat="all">Tümü</button>
+        ${Meds.categories.map((c) => `<button class="chip ${state.medCatFilter === c ? 'active' : ''}" data-med-cat="${c}">${c}</button>`).join('')}
+      </div>
+      <div id="m-med-results" style="display:flex;flex-direction:column;gap:8px"></div>
+    `);
+    renderMedRows();
+    document.getElementById('m-close').onclick = closeModal;
+    const inp = document.getElementById('m-med-search');
+    if (inp) {
+      inp.oninput = () => {
+        state.medQuery = inp.value;
+        renderMedRows();
+      };
+      setTimeout(() => inp.focus(), 50);
+    }
+    document.querySelectorAll('[data-med-cat]').forEach((b) => {
+      b.onclick = () => {
+        state.medCatFilter = b.dataset.medCat;
+        document.querySelectorAll('[data-med-cat]').forEach((x) => x.classList.toggle('active', x.dataset.medCat === state.medCatFilter));
+        renderMedRows();
+      };
+    });
   }
 
   async function executePackInstall(pack, btn) {
@@ -1285,6 +1428,11 @@ window.PrepperApp = (() => {
       state.packPois = await Usb.loadInstalledPoiPacks(state.catalog);
       const cnt = state.installedPacks[pack.id] && state.installedPacks[pack.id].poiCount;
       if (cnt) extraNote += ` (${cnt.toLocaleString('tr-TR')} gerçek acil nokta çevrimdışı yüklendi)`;
+    }
+    if (pack.assets && pack.assets[0] && pack.assets[0].url && pack.assets[0].url.includes('/packs/content/library/')) {
+      state.libraryArticles = await Usb.loadInstalledLibraryPacks(state.catalog);
+      const acnt = state.installedPacks[pack.id] && state.installedPacks[pack.id].articleCount;
+      if (acnt) extraNote += ` (${acnt} rehber madde 📖 WİKİ OKU'ya eklendi)`;
     }
     state.lastMobileUsbFile = null;
     let usbNote = '';
@@ -1432,20 +1580,22 @@ window.PrepperApp = (() => {
   }
 
   function openWikiArticleModal(articleId) {
-    const art = (Data.wikiArticles || []).find((a) => a.id === articleId);
+    const pool = [...(Data.wikiArticles || []), ...(state.libraryArticles || [])];
+    const art = pool.find((a) => a.id === articleId);
     if (!art) return;
-    const related = (Data.wikiArticles || []).filter((x) => x.id !== art.id && x.lang === art.lang).slice(0, 3);
+    const related = pool.filter((x) => x.id !== art.id && (x.categoryKey ? x.categoryKey === art.categoryKey : x.lang === art.lang)).slice(0, 3);
     openModal(`
       <div class="card-title-row">
         <button class="pill-btn" id="m-close">✕ Kapat</button>
-        <span class="badge cyan">${art.category} • ${art.lang.toUpperCase()}</span>
+        <span class="badge cyan">${art.category} • ${(art.lang || 'tr').toUpperCase()}</span>
       </div>
       <div style="font-size:19px;font-weight:800;line-height:1.3">${art.title}</div>
       <div class="stat-box" style="font-size:13px;color:var(--cyan)">${art.summary}</div>
+      ${art.svg ? `<div>${art.svg}</div>` : ''}
       ${art.sections.map((s) => `
         <div class="card" style="padding:12px">
           <div style="font-size:15px;font-weight:800;color:#FFFFFF">${s.heading}</div>
-          <div style="font-size:14px;color:#E2E4EC;line-height:1.55">${s.text}</div>
+          <div style="font-size:14px;color:#E2E4EC;line-height:1.55;white-space:pre-line">${s.text}</div>
         </div>
       `).join('')}
       ${related.length ? `
@@ -1465,6 +1615,14 @@ window.PrepperApp = (() => {
     const content = (Data.packContents && Data.packContents[packId]) || null;
     if (!content) {
       alert('Bu paket çevrimdışı önbelleğe alındı.');
+      return;
+    }
+    if (content.kind === 'library_pack') {
+      state.vaultSubTab = 'wiki';
+      state.wikiCatFilter = content.categoryKey || 'all';
+      state.wikiQuery = '';
+      state.packNotice = `✅ ${content.title} açıldı.`;
+      render();
       return;
     }
     if (content.kind === 'wiki') {
@@ -1714,7 +1872,7 @@ window.PrepperApp = (() => {
     if (!state.showOnboarding) return;
     overlay.innerHTML = `
       <div class="modal-sheet" style="max-height:95dvh;border-radius:18px;margin:auto">
-        <div class="badge cyan">ACİL DURUM OFFLINE • MOBILE PREPPER DISK v1.9</div>
+        <div class="badge cyan">ACİL DURUM OFFLINE • MOBILE PREPPER DISK v2.0</div>
         <div style="font-size:20px;font-weight:800">${t('onboardingTitle')}</div>
         <div style="font-size:13px;color:var(--text-secondary)">${t('onboardingSub')}</div>
         <div class="section-label">1. DİL SEÇİMİ (5 DİL TABANI)</div>
@@ -1782,6 +1940,37 @@ window.PrepperApp = (() => {
     });
     const triageBtn = document.getElementById('btn-open-triage');
     if (triageBtn) triageBtn.onclick = () => openTriageModal('start');
+
+    const medsBtn = document.getElementById('btn-open-meds-lookup');
+    if (medsBtn) medsBtn.onclick = openMedsModal;
+
+    const emToggleIce = document.getElementById('btn-em-toggle-ice');
+    if (emToggleIce) {
+      emToggleIce.onclick = () => {
+        state.showIceEditorInEmergency = !state.showIceEditorInEmergency;
+        render();
+      };
+    }
+
+    const emGenIce = document.getElementById('btn-em-gen-ice');
+    if (emGenIce) {
+      emGenIce.onclick = () => {
+        const n = document.getElementById('em-ice-name');
+        if (n) {
+          state.iceData = {
+            name: n.value.trim(),
+            blood: document.getElementById('em-ice-blood').value.trim(),
+            allergy: document.getElementById('em-ice-allergy').value.trim(),
+            meds: document.getElementById('em-ice-meds').value.trim(),
+            contact: document.getElementById('em-ice-contact').value.trim()
+          };
+          localStorage.setItem('prepper_ice_v1', JSON.stringify(state.iceData));
+        }
+        Tools.generateIceWallpaper(state.iceData);
+        state.showIceEditorInEmergency = false;
+        render();
+      };
+    }
 
     const sosBtn = document.getElementById('btn-quick-sos');
     if (sosBtn) {
@@ -1968,6 +2157,7 @@ window.PrepperApp = (() => {
         try {
           state.installedPacks = await Usb.installPack(pack);
           state.packPois = await Usb.loadInstalledPoiPacks(state.catalog);
+          state.libraryArticles = await Usb.loadInstalledLibraryPacks(state.catalog);
           state.userSelectedTarget = false;
           selectNearestPoiToGps(true);
           state.mapCenterLat = state.gps.lat;
@@ -2337,6 +2527,46 @@ window.PrepperApp = (() => {
         render();
       };
     }
+    const wikiOpenMedsBtn = document.getElementById('btn-wiki-open-meds');
+    if (wikiOpenMedsBtn) wikiOpenMedsBtn.onclick = openMedsModal;
+
+    const openKiwixGuideBtn = document.getElementById('btn-open-kiwix-guide');
+    if (openKiwixGuideBtn) {
+      openKiwixGuideBtn.onclick = () => {
+        const p = (state.catalog && state.catalog.packs || []).find((x) => x.id === 'wiki-tr-all-nopic') || {
+          id: 'wiki-tr-all-nopic',
+          title: 'Türkçe Vikipedi TAMAMI (Resimsiz — ~2.8 GB)',
+          sizeBytes: 3006477107,
+          phoneEligible: true,
+          kiwixDirectUrl: 'https://download.kiwix.org/zim/wikipedia/'
+        };
+        openDualStorageModal(p);
+      };
+    }
+
+    document.querySelectorAll('[data-wiki-cat]').forEach((btn) => {
+      btn.onclick = () => {
+        state.wikiCatFilter = btn.dataset.wikiCat;
+        render();
+      };
+    });
+
+    const quickDlLibAll = document.getElementById('btn-quick-dl-lib-all');
+    if (quickDlLibAll) {
+      quickDlLibAll.onclick = async () => {
+        quickDlLibAll.disabled = true;
+        quickDlLibAll.textContent = '⏳ Kütüphane paketleri indiriliyor...';
+        const libPacks = (state.catalog && state.catalog.packs || []).filter((p) => p.id.startsWith('lib-'));
+        for (const lp of libPacks) {
+          try {
+            state.installedPacks = await Usb.installPack(lp);
+          } catch {}
+        }
+        state.libraryArticles = await Usb.loadInstalledLibraryPacks(state.catalog);
+        render();
+        updateStorageReadout();
+      };
+    }
     const quickDlWikiTr = document.getElementById('btn-quick-dl-wiki-tr');
     if (quickDlWikiTr) {
       quickDlWikiTr.onclick = async () => {
@@ -2399,6 +2629,7 @@ window.PrepperApp = (() => {
         ev.stopPropagation();
         state.installedPacks = await Usb.removePack(btn.dataset.removePack);
         state.packPois = await Usb.loadInstalledPoiPacks(state.catalog);
+        state.libraryArticles = await Usb.loadInstalledLibraryPacks(state.catalog);
         if (state.activeMapPackId === btn.dataset.removePack) {
           state.activeMapPackId = null;
           localStorage.removeItem('prepper_active_map_v1');
@@ -2444,6 +2675,7 @@ window.PrepperApp = (() => {
           state.downloadedPois = JSON.parse(localStorage.getItem('prepper_downloaded_pois_v1') || '[]');
           state.customPois = JSON.parse(localStorage.getItem('prepper_custom_pois_v1') || '[]');
           state.packPois = await Usb.loadInstalledPoiPacks(state.catalog);
+          state.libraryArticles = await Usb.loadInstalledLibraryPacks(state.catalog);
           state.usbNotice = r.kind === 'full'
             ? `✅ USB tam yedeği geri yüklendi (${r.restoredPacks} paket + kara kutu/çanta kayıtları).`
             : `✅ "${r.packTitle}" USB üzerinden geri yüklendi.`;

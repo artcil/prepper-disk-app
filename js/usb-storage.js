@@ -222,21 +222,30 @@ window.PrepperUsbStorage = (() => {
   async function installPack(pack) {
     const installed = getInstalledMap();
     let poiCount = null;
+    let articleCount = null;
     const assetUrl = pack.assets && pack.assets[0] && pack.assets[0].url;
     const isRealPoiPack = Boolean(assetUrl && assetUrl.includes('/maps/tr/tr-poi-'));
+    const isRealLibraryPack = Boolean(assetUrl && assetUrl.includes('/packs/content/library/'));
 
     if ('caches' in window) {
       try {
         const cache = await caches.open(PACKS_CACHE_NAME);
-        if (isRealPoiPack) {
+        if (isRealPoiPack || isRealLibraryPack) {
           const res = await fetch(assetUrl);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const text = await res.text();
           const parsed = JSON.parse(text);
-          if (!parsed || !Array.isArray(parsed.items)) {
-            throw new Error('Geçersiz POI paket formatı.');
+          if (isRealPoiPack) {
+            if (!parsed || !Array.isArray(parsed.items)) {
+              throw new Error('Geçersiz POI paket formatı.');
+            }
+            poiCount = parsed.items.length;
+          } else {
+            if (!parsed || !Array.isArray(parsed.articles)) {
+              throw new Error('Geçersiz kütüphane paket formatı.');
+            }
+            articleCount = parsed.articles.length;
           }
-          poiCount = parsed.items.length;
           await cache.put(assetUrl, new Response(text, {
             status: 200,
             headers: { 'Content-Type': 'application/json; charset=utf-8' }
@@ -244,7 +253,8 @@ window.PrepperUsbStorage = (() => {
           if (getStorageTarget().mode === 'usb_dir' && targetDirHandle) {
             const okPerm = await ensureWritePermission(targetDirHandle);
             if (okPerm) {
-              await writeTextFile(targetDirHandle, ['PrepperDisk', 'maps', `${pack.id}.json`], text);
+              const subFolder = isRealPoiPack ? 'maps' : 'packs';
+              await writeTextFile(targetDirHandle, ['PrepperDisk', subFolder, `${pack.id}.json`], text);
             }
           }
         } else {
@@ -259,7 +269,7 @@ window.PrepperUsbStorage = (() => {
           await cache.put(`./__pack_meta/${pack.id}.json`, new Response(payload));
         }
       } catch (err) {
-        if (isRealPoiPack) throw err;
+        if (isRealPoiPack || isRealLibraryPack) throw err;
       }
     }
     installed[pack.id] = {
@@ -268,6 +278,7 @@ window.PrepperUsbStorage = (() => {
       layer: pack.layer,
       assetUrl: assetUrl || null,
       poiCount,
+      articleCount,
       installedAt: Date.now()
     };
     saveInstalledMap(installed);
@@ -346,6 +357,44 @@ window.PrepperUsbStorage = (() => {
       });
     }
     return Array.from(dedup.values());
+  }
+
+  async function loadInstalledLibraryPacks(catalog) {
+    const installed = getInstalledMap();
+    const allPacks = (catalog && catalog.packs) || [];
+    const libPacks = allPacks.filter(
+      (p) => installed[p.id] && p.assets && p.assets[0] && p.assets[0].url && p.assets[0].url.includes('/packs/content/library/')
+    );
+    if (libPacks.length === 0) return [];
+
+    const articles = [];
+    const cache = ('caches' in window) ? await caches.open(PACKS_CACHE_NAME).catch(() => null) : null;
+    for (const pack of libPacks) {
+      const url = pack.assets[0].url;
+      let data = null;
+      try {
+        if (cache) {
+          const cached = await cache.match(url);
+          if (cached) data = await cached.json();
+        }
+        if (!data && navigator.onLine) {
+          const res = await fetch(url);
+          if (res.ok) {
+            const text = await res.text();
+            data = JSON.parse(text);
+            if (cache) {
+              await cache.put(url, new Response(text, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } }));
+            }
+          }
+        }
+      } catch {
+        data = null;
+      }
+      if (data && Array.isArray(data.articles)) {
+        articles.push(...data.articles);
+      }
+    }
+    return articles;
   }
 
   function classifyFile(name, size) {
@@ -773,6 +822,7 @@ window.PrepperUsbStorage = (() => {
     installPack,
     removePack,
     loadInstalledPoiPacks,
+    loadInstalledLibraryPacks,
     formatBytes,
     getStorageEstimate,
     checkStorageForBytes,

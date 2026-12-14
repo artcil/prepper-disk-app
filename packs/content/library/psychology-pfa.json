@@ -1,0 +1,126 @@
+{
+  "packId": "lib-psychology-pfa",
+  "version": "1.0.0",
+  "categoryKey": "psych",
+  "title": "🧠 Psikolojik İlk Yardım (WHO PFA) & Kriz Yönetimi Rehberi",
+  "articles": [
+    {
+      "id": "lib-psy-who-pfa",
+      "packId": "lib-psychology-pfa",
+      "lang": "tr",
+      "category": "Psikolojik İlk Yardım",
+      "categoryKey": "psych",
+      "title": "WHO Psikolojik İlk Yardım: Bak – Dinle – Bağ Kur Modeli",
+      "summary": "Dünya Sağlık Örgütü protokolüne göre afet sonrası ağır şoktaki insana sahada güvenli yaklaşım.",
+      "sections": [
+        {
+          "heading": "1. BAK (Observe)",
+          "text": "Önce ortam güvenliğini kontrol edin; sonra acil fiziksel tıbbi/su/battaniye ihtiyacı olanları, tek başına kalmış çocukları ve aşırı şok nedeniyle tepkisiz/donmuş kişileri fark edin. Psikolojik destekten önce daima su, ısınma ve güvenli alan sağlanır."
+        },
+        {
+          "heading": "2. DİNLE (Listen)",
+          "text": "Kişinin göz hizasına inin, sakin ve alçak tonda adınızı söyleyin. Zorla travmayı anlattırmayın (tekrar yaşatmak zarar verir)! Kişi anlatmak isterse sözünü kesmeden dinleyin; susmak isterse yanında sessizce ve güven verici şekilde oturun."
+        },
+        {
+          "heading": "3. BAĞ KUR (Link)",
+          "text": "Temel ihtiyaçlara (su, barınma, tıbbi nokta), doğru resmi bilgiye (söylenti değil doğrulanmış bilgi!) ve ailesiyle/yakınlarıyla yeniden birleşmesine adım adım yardımcı olun. Küçük, somut sonraki adımı verin ('Şimdi şu çadıra geçip sıcak çay içeceğiz')."
+        }
+      ]
+    },
+    {
+      "id": "lib-psy-grounding",
+      "packId": "lib-psychology-pfa",
+      "lang": "tr",
+      "category": "Panik & Şok",
+      "categoryKey": "psych",
+      "title": "Panik Atak & Donakalma (Freeze) Durdurma: 5-4-3-2-1 Topraklama",
+      "summary": "Deprem veya artçı sonrası titreyen, nefes alamayan ya da tamamen donmuş kişiyi 2 dakikada ana döndürme.",
+      "sections": [
+        {
+          "heading": "1. Fizyolojik Çifte İç Çekiş (30 Saniyede Kalp Hızını Düşürür)",
+          "text": "Kişiye 'sakin ol' demek yerine birlikte nefes alın: Burundan tam nefes alın, durmadan üstüne 1 kısa nefes daha çekip akciğerleri doldurun ve ağzınızdan çok yavaş, uzun bir 's...' veya üfleme ile verin. Bunu 3–4 kez yapmak doğrudan vagus sinirini uyararak paniği fizyolojik olarak kırar."
+        },
+        {
+          "heading": "2. 5-4-3-2-1 Duyusal Topraklama Tekniği",
+          "text": "Ayaklarının yere bastığını hissettirip yüksek sesle şunları saydırın:\n• Etrafında gördüğün 5 şey söyle (ağaç, araba, mont...)\n• Dokunabildiğin 4 şeyi hisset (toprak, elin, pantolonun, şişe)\n• Duyduğun 3 sesi söyle (rüzgâr, sesim, adım)\n• Aldığın 2 kokuyu söyle\n• Ağzındaki 1 tadı / yudum suyu hisset.\nBu egzersiz beyni korku/felaket döngüsünden çıkarıp şimdiki ana kilitler."
+        }
+      ]
+    },
+    {
+      "id": "lib-psy-dos-donts",
+      "packId": "lib-psychology-pfa",
+      "lang": "tr",
+      "category": "İletişim",
+      "categoryKey": "psych",
+      "title": "Afet Anında Söylenmesi Gerekenler & ASLA Söylenmeyecek Cümleler",
+      "summary": "İyi niyetle söylenen ama afetzedede öfke veya travmayı derinleştiren yanlış sözlerden kaçınma.",
+      "sections": [
+        {
+          "heading": "ASLA Söylemeyin (İkincil Travma Yaratanlar)",
+          "text": "• 'Buna da şükür, beterin beteri var / en azından yaşıyorsun' (acıyı küçümser)\n• 'Neden kaçmadın / keşke şunu yapsaydın' (suçluluk yükler)\n• 'Her şey hemen düzelecek / söz veriyorum evin sağlamdır' (tutulamayacak söz güveni yıkar)\n• 'Benim de başıma şunlar geldi...' (odağı kendi hikayenize çeker)\n• 'Ağlama, güçlü ol' (duyguyu bastırır)"
+        },
+        {
+          "heading": "BUNLARI Söyleyin (Güven & Onay Verenler)",
+          "text": "• 'Şu an buradasın, yalnız değilsin, güvendesin.'\n• 'Şu an korkman, titremen veya ağlaman çok normal; bu anormal duruma verilen doğal bir tepki.'\n• 'Birlikte su içelim; seni dinliyorum, ne zaman hazırsan konuşabiliriz.'\n• 'Bildiğim kesin bilgi şu kadar; bilmediğim konuda seni yanıltmak istemem.'"
+        }
+      ]
+    },
+    {
+      "id": "lib-psy-children",
+      "packId": "lib-psychology-pfa",
+      "lang": "tr",
+      "category": "Çocuk & Aile",
+      "categoryKey": "psych",
+      "title": "Çocukları ve Ergenleri Afet Travmasından Koruma Rehberi",
+      "summary": "Yaş gruplarına göre çocukların tepkileri, yalan söylemeden açıklama yapma ve oyunla iyileşme.",
+      "sections": [
+        {
+          "heading": "1. Doğru ve Yaşa Uygun Bilgi Verme",
+          "text": "Çocuklara asla yalan söylemeyin (güven sarsılır), ancak yetişkinlerin izlediği yıkım/ölüm görüntülerini ve panik telefon konuşmalarını çocukların yanında izlemeyin/konuşmayın. Basit dille açıklayın: 'Yer kabuğu hareket etti, bu yüzden bazı eşyalar/binalar sarsıldı. Şimdi açık ve güvenli yerdeyiz ve birbirimizin yanındayız.'"
+        },
+        {
+          "heading": "2. Fiziksel Temas, Çizim & Küçük Görevler",
+          "text": "Okul öncesi çocuklarda alt ıslatma, ayrılık kaygısı ve öfke nöbetleri normaldir — cezalandırmayın, daha fazla kucaklayın. 6–12 yaşta resim çizmek, hikaye anlatmak veya su dağıtımı/çanta düzenleme gibi küçük yararlı sorumluluklar vermek 'çaresizlik' hissini azaltır. Uyku ve yemek saatlerini mümkün olduğunca düzenli tutun."
+        }
+      ]
+    },
+    {
+      "id": "lib-psy-elderly-grief",
+      "packId": "lib-psychology-pfa",
+      "lang": "tr",
+      "category": "Destek & Yas",
+      "categoryKey": "psych",
+      "title": "Yaşlılar, Engelliler ve Yas / Kayıp Anında Güvenli Destek",
+      "summary": "Hareket kısıtlı veya yakınını kaybetmiş bireylere afette saygılı ve sabırlı eşlik etme.",
+      "sections": [
+        {
+          "heading": "1. Yaşlı ve Engelli Bireylerle İletişim",
+          "text": "Gözlük, işitme cihazı ve baston gibi yardımcı araçları hızlı tahliyede unutulmuş olabilir; işitme güçlüğü varsa karşısında yüzünüzü aydınlığa çevirip tane tane konuşun. Görme engelli bireyi kolundan tutup çekiştirmeyin — dirseğinize tutunmasını teklif edip önündeki basamak ve engelleri sözle tarif edin."
+        },
+        {
+          "heading": "2. Yas ve Akut Kayıp Tepkisi",
+          "text": "Büyük kayıp anında donukluk, inkar veya aşırı öfke gelişebilir. İlk saatlerde kişi kendine/çevreye zarar vermiyorsa sakin bir alan sağlayın, yanında sessizce bulunun, bir bardak su uzatın ve temel kararları (evrak, defin dışı bürokrasi) tek başına almak zorunda bırakmayın."
+        }
+      ]
+    },
+    {
+      "id": "lib-psy-caregiver",
+      "packId": "lib-psychology-pfa",
+      "lang": "tr",
+      "category": "Ekip & Liderlik",
+      "categoryKey": "psych",
+      "title": "Kurtarıcı ve Aile Lideri Tükenmişliğini (Burnout) Önleme",
+      "summary": "Diğerlerini ayakta tutan kişinin çökmemesi için nöbet, uyku ve bilgi detoksu kuralları.",
+      "sections": [
+        {
+          "heading": "1. Uçak Maskesi Kuralı: Önce Kendini Ayakta Tut",
+          "text": "Ailede veya grupta herkesi yöneten kişi 36–48 saat uykusuz ve susuz kalırsa muhakeme yeteneğini kaybeder ve yanlış karar verir. Mümkünse 2 yetişkin 3–4 saatlik uyku/nöbet vardiyası kurmalıdır."
+        },
+        {
+          "heading": "2. Söylenti Detoksu & Gerçekçi Raporlama",
+          "text": "Afetlerde kulaktan kulağa yayılan panik söylentileri ('baraj yıkıldı, şu saatte büyük deprem olacak' vb.) toplu panik ve trafik kazalarına yol açar. Bilgi akışını sadece resmi TRT/AFAD radyosuna sınırlayın; günde kısa aralarla su için ve nefes molası verin."
+        }
+      ]
+    }
+  ]
+}

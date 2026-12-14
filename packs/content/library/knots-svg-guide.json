@@ -1,0 +1,128 @@
+{
+  "packId": "lib-knots-svg",
+  "version": "1.0.0",
+  "categoryKey": "knots",
+  "title": "🪢 6 Hayati Kurtarma, Çadır & Yük Düğümü (Vektör Çizimli)",
+  "articles": [
+    {
+      "id": "lib-knot-bowline",
+      "packId": "lib-knots-svg",
+      "lang": "tr",
+      "category": "Düğümler (SVG)",
+      "categoryKey": "knots",
+      "title": "1. İzbarço Düğümü (Bowline) — Kaymayan Kurtarma Halkası",
+      "summary": "Ağır yük altında bile sıkışıp daralmayan sabit halka oluşturur; iş bitince kolayca çözülür.",
+      "svg": "<svg viewBox='0 0 300 110' width='100%' height='110'><rect width='300' height='110' rx='10' fill='#0B0C0F'/><path d='M40 55 L110 55 C135 55 135 28 112 28 C92 28 92 78 122 78 L185 78 C220 78 220 32 185 32 L120 32' fill='none' stroke='#00D1FF' stroke-width='5' stroke-linecap='round'/><circle cx='112' cy='52' r='16' fill='none' stroke='#30D158' stroke-width='3' stroke-dasharray='4 3'/><text x='18' y='20' fill='#FFFFFF' font-size='11' font-weight='bold'>1. Delik (Kasa) Oluştur → Tavşan Çıkar → Ağaç Arkası → Deliğe Gir</text><text x='178' y='60' fill='#30D158' font-size='11' font-weight='bold'>Sabit Halka</text></svg>",
+      "sections": [
+        {
+          "heading": "Nerede Kullanılır?",
+          "text": "Kurtarma halatı bağlama, araç çekme, ağır yük kaldırma ve branda/ağaç bağlantılarında daralmayan halka için standarttır (canlı insan beline tek başına emniyet kemeri yerine geçmez, göğüs altından kaymaması gerekir)."
+        },
+        {
+          "heading": "Adım Adım Bağlama ('Tavşan Hikayesi')",
+          "text": "1) Ana ip üzerinde küçük bir halka (tavşan deliği) oluşturun.\n2) Kısa ucu (tavşan) delikten alttan yukarı çıkarın.\n3) Yukarı uzanan ana ipin (ağacın) arkasından dolaştırın.\n4) Tekrar aynı delikten aşağı sokup kısa ucu ve ana ipi karşılıklı çekin.\n5) Güvenlik için kısa uca mutlaka durdurucu basit bir emniyet düğümü atın."
+        }
+      ]
+    },
+    {
+      "id": "lib-knot-clove",
+      "packId": "lib-knots-svg",
+      "lang": "tr",
+      "category": "Düğümler (SVG)",
+      "categoryKey": "knots",
+      "title": "2. Kazık Bağı (Clove Hitch) — Direğe/Ağaca Hızlı Başlangıç",
+      "summary": "Çadır sırığı, ağaç gövdesi veya kazığa ipi saniyeler içinde sabitlemenin en pratik yolu.",
+      "svg": "<svg viewBox='0 0 300 110' width='100%' height='110'><rect width='300' height='110' rx='10' fill='#0B0C0F'/><rect x='60' y='38' width='180' height='34' rx='8' fill='#262932' stroke='#9E9EA7' stroke-width='2'/><path d='M120 35 L138 74 M142 35 L162 74 M110 55 L175 55' fill='none' stroke='#FF9500' stroke-width='5' stroke-linecap='round'/><text x='30' y='22' fill='#FFFFFF' font-size='11' font-weight='bold'>Direk Üstünden X Çaprazı Yap → İpi Çapraz Altından Sıkıştır</text><text x='90' y='96' fill='#FF9500' font-size='11'>Sundurma / Çadır Direği Başlangıcı</text></svg>",
+      "sections": [
+        {
+          "heading": "Nerede Kullanılır?",
+          "text": "Barınak ana sırığını iki ağaç arasına gererken, ip gerginliğini kolayca ayarlamak ve çadır kazığına hızlı bağlamak için idealdir."
+        },
+        {
+          "heading": "Adım Adım Bağlama & Uyarı",
+          "text": "1) İpi direğin etrafından 1 kez dolayın.\n2) Üstünden çapraz geçirip (X şekli) bir tur daha dolayın.\n3) Ucu kendi yaptığı çaprazın altından geçirip iki yandan sıkın.\nUYARI: Kaygan sentetik ipte ve yük yönü sürekli değişiyorsa sonuna mutlaka yarım kazık/emniyet kilidi ekleyin."
+        }
+      ]
+    },
+    {
+      "id": "lib-knot-square",
+      "packId": "lib-knots-svg",
+      "lang": "tr",
+      "category": "Düğümler (SVG)",
+      "categoryKey": "knots",
+      "title": "3. Camadan Düğümü (Square / Reef Knot) — Sargı & İki İpi Bağlama",
+      "summary": "Yara sargı bezi ve eş kalınlıktaki iki ipi düz ve yassı şekilde birbirine bağlamak için temel düğüm.",
+      "svg": "<svg viewBox='0 0 300 110' width='100%' height='110'><rect width='300' height='110' rx='10' fill='#0B0C0F'/><path d='M45 45 C105 45 105 70 140 70 C175 70 175 45 130 45' fill='none' stroke='#30D158' stroke-width='5' stroke-linecap='round'/><path d='M255 65 C195 65 195 40 160 40 C125 40 125 65 170 65' fill='none' stroke='#00D1FF' stroke-width='5' stroke-linecap='round'/><text x='42' y='22' fill='#FFFFFF' font-size='11' font-weight='bold'>Sağ Üstte (Dola) → Sonra Sol Üstte (Dola)</text><text x='52' y='98' fill='#FF3B30' font-size='11'>Sargı Bezi İçin İdeal • Ağır Yükte Kullanılmaz!</text></svg>",
+      "sections": [
+        {
+          "heading": "Nerede Kullanılır?",
+          "text": "İlk yardımda üçgen bandaj, turnike altı sargı ve eş kalınlıktaki iki ipin uçlarını birbirine bağlamada kullanılır. Basık durduğu için yaralıya batmaz ve kolay açılır."
+        },
+        {
+          "heading": "Adım Adım Bağlama",
+          "text": "1) Sağ ipi sol ipin ÜZERİNDEN geçirip dolayın.\n2) Şimdi sol ipi sağ ipin ÜZERİNDEN geçirip ters yönde tekrar dolayın.\n3) Her iki ipin ucu kendi ana ipiyle aynı taraftan paralel çıkmalıdır. Aynı tarafı üst üste yaparsanız 'koca karı düğümü' olur ve çözülmez/kayar! Ağır yük veya farklı kalınlıktaki iplerde camadan değil Sekizli veya Balıkçı bağı kullanın."
+        }
+      ]
+    },
+    {
+      "id": "lib-knot-tautline",
+      "packId": "lib-knots-svg",
+      "lang": "tr",
+      "category": "Düğümler (SVG)",
+      "categoryKey": "knots",
+      "title": "4. Gerdirme Düğümü (Taut-Line Hitch) — Çadır & Branda Gergi Ayarı",
+      "summary": "Çadır veya branda ipi gece gevşediğinde düğümü çözmeden yalnızca sürgüleyip gerdirmenizi sağlar.",
+      "svg": "<svg viewBox='0 0 300 110' width='100%' height='110'><rect width='300' height='110' rx='10' fill='#0B0C0F'/><line x1='30' y1='55' x2='270' y2='55' stroke='#00D1FF' stroke-width='4'/><path d='M180 55 L110 55' stroke='#FF9500' stroke-width='5'/><circle cx='120' cy='55' r='10' fill='none' stroke='#FF9500' stroke-width='4'/><circle cx='136' cy='55' r='10' fill='none' stroke='#FF9500' stroke-width='4'/><circle cx='164' cy='55' r='10' fill='none' stroke='#30D158' stroke-width='4'/><text x='36' y='22' fill='#FFFFFF' font-size='11' font-weight='bold'>2 İç Sarım → 1 Dış Sarım Kilidi (Kayar &amp; Kilitler)</text><text x='55' y='96' fill='#30D158' font-size='11'>İpi Çözmeden Gevşet / Gerdir (Branda &amp; Çadır)</text></svg>",
+      "sections": [
+        {
+          "heading": "Nerede Kullanılır?",
+          "text": "Yağmurda ıslanan branda ve çadır ipleri esneyip sarktığında, düğümü ileri iterek ipi yeniden davul gibi germek için altın standarttır."
+        },
+        {
+          "heading": "Adım Adım Bağlama",
+          "text": "1) İpi kazığın etrafından geçirin.\n2) Ucu ana ipin üzerine (halka içinde kalacak şekilde) içeride 2 kez sıkıca sarın.\n3) Aynı ucu iki sarımın biraz gerisinde halka DIŞINDAN 1 kez daha ana ipe bağlayıp sıkın.\n4) Düğümü elle kavrayıp ileri-geri kaydırdığınızda rahatça hareket eder; gergin ip çektiğinde ise kendini kilitler!"
+        }
+      ]
+    },
+    {
+      "id": "lib-knot-prusik",
+      "packId": "lib-knots-svg",
+      "lang": "tr",
+      "category": "Düğümler (SVG)",
+      "categoryKey": "knots",
+      "title": "5. Prusik Bağı — Kalın Ana İpe Kaymayan Sürtünme Kilidi",
+      "summary": "Çamaşır/branda ipi üzerine hareketli askı noktası kurar; yük binince ana ipi ısırıp kilitler.",
+      "svg": "<svg viewBox='0 0 300 110' width='100%' height='110'><rect width='300' height='110' rx='10' fill='#0B0C0F'/><line x1='20' y1='42' x2='280' y2='42' stroke='#FFFFFF' stroke-width='6'/><path d='M110 42 C110 25 125 25 125 42 C125 58 140 58 140 42 C140 25 155 25 155 42 C155 58 170 58 170 42 L150 92 L130 92 Z' fill='none' stroke='#FF3B30' stroke-width='4'/><text x='42' y='18' fill='#FFFFFF' font-size='11' font-weight='bold'>Kapalı İnce Halkayı Kalın İpe 3 Tur İçten Geçir</text><text x='185' y='80' fill='#FF3B30' font-size='11'>Yük Binince Kilitlenir</text></svg>",
+      "sections": [
+        {
+          "heading": "Nerede Kullanılır?",
+          "text": "İki ağaç arasına gerdiğiniz ana branda ipinin (ridgeline) üzerine 2 adet Prusik bağlayıp brandayı ortalayıp germekte, fener asmakta veya dik yamaçta acil yük çekmede kullanılır."
+        },
+        {
+          "heading": "Adım Adım Bağlama",
+          "text": "1) Ana ipten daha ince kapalı bir ip halkası (loop) alın.\n2) Halkayı ana ipin etrafından geçirip kendi içinden (cow hitch gibi) tam 3 tur geçirin.\n3) Sarımları yanaşmış halde düzeltin. Yana doğru boşta kaydırabilirsiniz; ancak dik/aşağı yük çekildiğinde ana ipi sımsıkı kavrar."
+        }
+      ]
+    },
+    {
+      "id": "lib-knot-figure8",
+      "packId": "lib-knots-svg",
+      "lang": "tr",
+      "category": "Düğümler (SVG)",
+      "categoryKey": "knots",
+      "title": "6. Sekizli Halka (Figure-Eight Loop) — En Güçlü Çekme & Emniyet Düğümü",
+      "summary": "İpin mukavemetini en yüksek oranda koruyan (%75–80) dağcılık ve ağır çekme düğümü.",
+      "svg": "<svg viewBox='0 0 300 110' width='100%' height='110'><rect width='300' height='110' rx='10' fill='#0B0C0F'/><path d='M35 55 L95 55 C120 55 120 28 145 28 C170 28 170 82 195 82 C230 82 230 32 195 32 C170 32 170 82 145 82 C120 82 120 55 95 55' fill='none' stroke='#30D158' stroke-width='5' stroke-linecap='round'/><text x='42' y='18' fill='#FFFFFF' font-size='11' font-weight='bold'>İpi İkiye Katla → 8 Şekli Çevir → Kendi İçinden Geçir</text><text x='50' y='100' fill='#30D158' font-size='11'>En Güçlü Çekme, Kaldırma &amp; Karabin Halkası</text></svg>",
+      "sections": [
+        {
+          "heading": "Nerede Kullanılır?",
+          "text": "Ağır araç çekme, dağcılık/kurtarma karabinası bağlama ve kesinlikle açılmaması gereken kritik yük hatları."
+        },
+        {
+          "heading": "Adım Adım Bağlama",
+          "text": "1) İpin ucunu 40–50 cm katlayıp çift katlı (bight) hale getirin.\n2) Katlı ucu iki paralel ipin üzerinden ve sonra tamamen arkasından dolayın (tam 1.5 tur = 8 şekli).\n3) Katlı ucu oluşan üst gözün içinden önden arkaya sokup tüm ipleri sıkın.\nNOT: Çok ağır yük bindikten sonra İzbarço'ya göre çözülmesi daha zordur; kalıcı güç gereken yerlerde tercih edilir."
+        }
+      ]
+    }
+  ]
+}

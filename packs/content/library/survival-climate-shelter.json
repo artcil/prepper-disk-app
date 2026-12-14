@@ -1,0 +1,188 @@
+{
+  "packId": "lib-survival-climate",
+  "version": "1.0.0",
+  "categoryKey": "survival",
+  "title": "🏕️ Hayatta Kalma, Kar/Buz, Sıcak, Su & Barınak/Yapı Kütüphanesi",
+  "articles": [
+    {
+      "id": "lib-surv-snow-shelter",
+      "packId": "lib-survival-climate",
+      "lang": "tr",
+      "category": "Soğuk İklim & Kar",
+      "categoryKey": "survival",
+      "title": "Kar & Buzda Barınak Yapımı (Quinzhee, Kar Siperi & Rüzgâr Duvarı)",
+      "summary": "Sıfırın altındaki havalarda donmadan hayatta kalmak için karın kendi yalıtımını kullanan barınak yapım teknikleri.",
+      "sections": [
+        {
+          "heading": "1. Neden Kar Yalıtır? (Sıkıştırma Kuralı)",
+          "text": "Taze kar %90'a yakın hava hapseder ve mükemmel bir ısı yalıtkanıdır. Bir kar kümesi içine çukur kazmadan önce en az 1–2 saat bekleyip (sinterleşme) sertleşmesini sağlamak tavan çökmesini önler."
+        },
+        {
+          "heading": "2. Quinzhee (Kar Kubbesi) Yapım Adımları",
+          "text": "1) Çantanızı ve dalları ortaya yığıp üzerine 2–2.5 m çapında, 1.5 m yüksekliğinde sıkı kar tepesi yapın. 2) Kar sertleşince alttan rüzgâra sırtı dönük alçak bir tünel kapısı açıp içindeki eşyaları ve fazlalık karı boşaltın. 3) Duvar kalınlığını test etmek için 30 cm'lik ince çubuklar saplayın; dışarıdan içeri çubuk ucunu görünce kazmayı durdurun. 4) Tavan iç yüzeyini elinizle pürüzsüzleştirin ki su damlamasın, yan duvara mutlaka 1 parmak kalınlığında havalandırma deliği açın (karbonmonoksit ve nefes buharı için)."
+        },
+        {
+          "heading": "3. Zemin Yalıtımı & Islak Ortamda Ateş",
+          "text": "İnsanın vücut ısısının %80'i ıslak veya donmuş zemine temasla kaybolur! Doğrudan karın üzerine asla yatmayın: altınıza çam/sedir dalları, karton, kuru çanta veya ayakkabı bağlayıp en az 10 cm kuru zemin yatağı kurun. Islak zeminde ateş yakarken doğrudan toprağın değil, yan yana dizilmiş kalın yaş ağaç kütüklerinden yapılan bir sal (platform) üzerinde ateş yakın; ince kuru çırayı kalın ağaç kabuğunun iç yüzünden soyarak çıkarın."
+        }
+      ]
+    },
+    {
+      "id": "lib-surv-snow-water",
+      "packId": "lib-survival-climate",
+      "lang": "tr",
+      "category": "Soğuk İklim & Kar",
+      "categoryKey": "survival",
+      "title": "Karda Su Elde Etme & Donma (Hipotermi / Frostbite) Koruması",
+      "summary": "Doğrudan kar yemenin neden öldürücü olduğu, güvenli kar/buz eritme yöntemi ve donmuş uzva ilk müdahale.",
+      "sections": [
+        {
+          "heading": "1. Doğrudan Kar Yememe Kuralı",
+          "text": "Soğukta doğrudan avuçla kar yemek vücut iç ısınızı hızla düşürür, ağız/boğaz mukozasını kurutur ve eritmek için harcanan enerji nedeniyle hipotermiyi hızlandırır. Önce su eritilip vücut ısısına yaklaştırılmalıdır."
+        },
+        {
+          "heading": "2. Buz vs. Kar Eritme Verimi",
+          "text": "10 birim gevşek kardan yalnızca ~1 birim su çıkar; oysa katı buzdan ~9 birim su elde edilir. Kap yakarken boş tencereyi doğrudan alev üzerine koymayın: önce tencere dibine bir miktar sıvı su (veya eritilmiş buz) koyup sonra karı azar azar ekleyerek tencerenin yanmasını ve metal kokusunu önleyin. Kapak yoksa bile ısı kaçışını azaltın; sadece beyaz temiz üst karı değil, berrak mavi/sert buzu tercih edin (az yakıt harcar)."
+        },
+        {
+          "heading": "3. Yüzeysel & Derin Donuk (Frostbite) Kuralları",
+          "text": "Hissetmeyen, mum gibi beyazlaşmış veya sertleşmiş parmak/burun/kulak ASLA karla ovulmaz ve doğrudan soba/ateşe yaklaştırılmaz (dokuyu parçalar). En güvenli yöntem, donmuş eli kendi koltuk altınıza veya sıcak (37–39°C — dirseğinizi yakmayan ılık) suya 20–30 dk sokmaktır. Yeniden donma riski varsa yolda çözdürmeyin — yürüyen hastada çözülmüş ayağın tekrar donması uzuv kaybına yol açar."
+        }
+      ]
+    },
+    {
+      "id": "lib-surv-heat-desert",
+      "packId": "lib-survival-climate",
+      "lang": "tr",
+      "category": "Sıcak & Kurak İklim",
+      "categoryKey": "survival",
+      "title": "Aşırı Sıcakta Hayatta Kalma (Güneş Damıtıcısı, Gölge & Sıcak Çarpması)",
+      "summary": "Çölde veya sıcak afet bölgesinde ter kaybını yarıya indiren hareket kuralları ve topraktan su çıkarma.",
+      "sections": [
+        {
+          "heading": "1. Gündüz Yat, Gece Yürü & Çift Katmanlı Gölge",
+          "text": "Sıcak ortamda güneşte yürümek saatte 1–1.5 L ter kaybettirir. Mümkünse 10:00–17:00 arası hareket etmeyin. Tek kat branda/çadır güneşte fırın etkisi yapar: brandayı yerden en az 40–60 cm yukarıda tutup üzerine ikinci bir gölgelik gerin (arada rüzgâr akımı olsun). Yüzeyi kumdan kazıp serin alt toprağa inmek sıcaklığı 10–15°C düşürür. Üst kıyafeti çıkarmayın — ince açık renkli gömlek teri yavaş buharlaştırarak doğal klima görevi görür."
+        },
+        {
+          "heading": "2. Güneş Damıtıcısı (Solar Still) ile Nem Toplama",
+          "text": "1) Güneş gören kuru dere yatağında ~1 m çapında, 50 cm derinliğinde kuyu kazın. 2) Ortasına temiz bir toplama kabı yerleştirin; etrafındaki çukur kenarlarına yeşil yapraklar (zehirli sütlü olmayan), nemli toprak veya tuzlu/kirli su dökebilirsiniz. 3) Kuyuyu şeffaf naylonla örtüp kenarlarını taş/kumla tam sızdırmaz kapatın. 4) Naylonun tam ortasına (kabın üzerine denk gelecek şekilde) küçük bir taş koyarak ters huni şekli verin. Güneş alttaki nemi buharlaştırır, naylon altında yoğunlaşan temiz tatlı su ortadaki kaba damlar."
+        },
+        {
+          "heading": "3. Sıcak Bitkinliği vs. Sıcak Çarpması (Acil Soğutma)",
+          "text": "Kafa karışıklığı, terlemenin durması (veya ateş >40°C) ve bayılma Sıcak Çarpmasıdır ve ölümcüldür. Kişiyi hemen gölgeye alın, üstünü gevşetin, tüm vücudu ıslak bezle örtüp el/karton ile sürekli hava/rüzgâr yapın; boyun, koltuk altı ve kasıklara soğuk/ıslak kompres koyun. Bilinç bulanıksa zorla su içirmeyin."
+        }
+      ]
+    },
+    {
+      "id": "lib-surv-water-filter",
+      "packId": "lib-survival-climate",
+      "lang": "tr",
+      "category": "Su & Arıtma",
+      "categoryKey": "survival",
+      "title": "Saha Su Bulma, 4 Katmanlı Filtre, Kaynatma & SODIS PET Dezenfeksiyon",
+      "summary": "Çamurlu suyu içilebilir hale getiren doğal kum-kömür filtresi ve kimyasal/enerji yoksa güneşle arıtma.",
+      "sections": [
+        {
+          "heading": "1. Doğada Su Kaynağı İzleri",
+          "text": "Yeşil söğüt/kamış bitkileri, vadi/dere yataklarının dış virajlarının çukur kısımları (kum kazıldığında taban suyu çıkabilir), sabah gün doğmadan otların üzerindeki çiğ (bacağa bağlanan temiz bezle silip sıkarak toplanır) ve dağ eteklerindeki kaya çatlakları başlıca su izleridir. Yeşil/durgun havuz suları, kötü kokulu endüstriyel kanallar ve kuş/hayvan leşinin bulunduğu su kesinlikle arıtılmadan kullanılmaz."
+        },
+        {
+          "heading": "2. 4 Katmanlı Kum – Kömür – Çakıl Filtre (Görsel Berraklık)",
+          "text": "Altı delinmiş 1.5–5 L plastik şişe veya kova ağzına sırasıyla (alttan üste): 1) Temiz bez/pamuk (en altta tıkaç), 2) İnce temiz kum (10 cm), 3) İyice ezilip yıkanmış odun ateşinden sönmüş mangal/odun KÖMÜRÜ (5–8 cm — kokuyu ve kimyasalı tutar), 4) İri çakıl taşları (üstte — büyük çamuru tutar). DİKKAT: Bu filtre suyu berraklaştırır ancak VİRÜS ve BAKTERİYİ öldürmez! Mutlaka ardından Kaynatma, Çamaşır Suyu Klorlama (ARAÇLAR sekmesi) veya SODIS uygulanmalıdır."
+        },
+        {
+          "heading": "3. Kaynatma & SODIS (Güneş Işığı UV Yöntemi)",
+          "text": "Kaynatma: Suyu fokurdamaya başladıktan sonra 1 dakika (2.000 m üzeri dağda 3 dk) kaynatmak tüm parazit, bakteri ve virüsleri öldürür. SODIS: Klor veya yakıt yoksa, berrak ve renksiz 1–2 L PET şişeleri filtre edilmiş berrak suyla doldurup kapağını kapatın; çatı/oluklu sac veya düz güneşli zemine yatay yatırın. Güneşli günde 6 saat, parçalı bulutlu günde 48 saat güneşin UV-A ışını sudaki mikropları yok eder."
+        }
+      ]
+    },
+    {
+      "id": "lib-surv-shelter-build",
+      "packId": "lib-survival-climate",
+      "lang": "tr",
+      "category": "Barınak & Yapı",
+      "categoryKey": "survival",
+      "title": "Acil Barınak & Basit Yapı Yapımı (A-Çerçeve, Sundurma, Branda & Hendek)",
+      "summary": "Enkaz dışında kalındığında yağmur, rüzgâr ve soğuğa karşı 1–2 saatte kurulabilecek güvenli yapı kuralları.",
+      "sections": [
+        {
+          "heading": "1. Yer Seçimi (6 Altın Kural)",
+          "text": "1) Çürük/devrilecek hasarlı binalardan ve yüksek duvarlardan en az bina yüksekliğinin 1.5 katı uzağa kurun. 2) Dere yatağı veya vadi tabanına kurmayın (ani sel basar!). 3) Çürük/kuru yaşlı ağaç dallarının altına kurmayın. 4) Hafif yüksek, doğal drenajlı düz zemin seçin. 5) Kapı yönünü hakim rüzgâra sırtı dönük (90°/180°) ayarlayın. 6) Çadır/barınak çevresine yağmur suyunu dışarı akıtacak 10 cm derinliğinde drenaj hendeği kazın."
+        },
+        {
+          "heading": "2. Sundurma (Lean-To) ve A-Çerçeve (Debris Hut) Yapısı",
+          "text": "A-Çerçeve: İki ağaç arasına göğüs hizasında sağlam yatay bir ana sırık bağlayın (Kazık Bağı / İzbarço düğümü). İki yana 45° açıyla sırayla yan kaburga dalları dizin; üzerine branda veya en az 40–50 cm kalınlığında kuru yaprak/çalılık örtün (su geçirmez çatı mantığı: yaprak/brandayı alttan yukarı kiremit gibi bindirin). Ne kadar dar yaparsanız (omuz + sırt çantası genişliği) vücut ısınız içeriyi o kadar sıcak tutar."
+        },
+        {
+          "heading": "3. Branda Germe & Rüzgâr Kırıcı Teknikleri",
+          "text": "Branda halkası yırtılırsa köşeye küçük yuvarlak bir taş/kozalağı kumaşın altına koyup kumaş üzerinden iple boğun — böylece ip brandayı delmeden taş üzerinden güçlü tutar. Su birikmesini önlemek için brandanın üst orta çizgisini mutlaka gergin (ip + Gerdirme düğümü ile) tutup çadır eğimi verin."
+        }
+      ]
+    },
+    {
+      "id": "lib-surv-sanitation",
+      "packId": "lib-survival-climate",
+      "lang": "tr",
+      "category": "Hijyen & Kamp",
+      "categoryKey": "survival",
+      "title": "Afet Kampı Hijyeni & Salgın Önleyen Saha Tuvaleti Kuralları",
+      "summary": "Deprem sonrası kolera, dizanteri ve tifo salgınlarını önlemek için atık, tuvalet ve el yıkama düzeni.",
+      "sections": [
+        {
+          "heading": "1. Su Kaynağından Minimum 60 Metre (80 Adım) Kuralı",
+          "text": "Afetlerde en çok can kaybı yaradan sonraki günlerde KIRLI SU ve SALGIN HASTALIK kaynaklıdır. Saha tuvaleti mutlaka akarsu, kuyu, gölet ve çadır/yemek alanından en az 60 metre (yaklaşık 75–80 yetişkin adımı) uzaklıkta ve bunların ALT KOTUNDA (eğim aşağısında) konumlandırılmalıdır."
+        },
+        {
+          "heading": "2. Kedi Çukuru (Tek Kişilik) & Hendek Tuvaleti (Grup)",
+          "text": "Tekil durumlarda 15–20 cm derinliğinde çukur kazın; işlem sonrası üzerini toprakla hemen kapatın (üst tabakadaki bakteriler atığı hızla parçalar). 48 saatten uzun kamp alanlarında 30 cm genişliğinde, 60–80 cm derinliğinde uzun hendek kazılır; her kullanım sonrası üzerine ince katman toprak/kül/kireç serpilerek sinek üremesi kesilir. Dolunca en az 25 cm üst toprakla kapatılıp işaretlenir."
+        },
+        {
+          "heading": "3. Sabun Yoksa Odun Külü ile El Dezenfeksiyonu",
+          "text": "Yemek hazırlamadan önce ve tuvaletten sonra mutlaka eller yıkanmalıdır. Sabun tükendiğinde temiz sönmüş odun külü + su doğal alkali (bazik) yapısıyla yağ ve mikropların büyük kısmını temizler; ardından temiz suyla durulanır."
+        }
+      ]
+    },
+    {
+      "id": "lib-surv-food-hunt",
+      "packId": "lib-survival-climate",
+      "lang": "tr",
+      "category": "Beslenme & Doğa",
+      "categoryKey": "survival",
+      "title": "Doğada Güvenli Bitki Testi, Basit Balıkçılık & Elektriksiz Gıda Koruma",
+      "summary": "Zehirlenmeden yenilebilir bitki testi aşamaları, pasif balık/av ilkeleri ve buzdolapsız et/gıda saklama.",
+      "sections": [
+        {
+          "heading": "1. Evrensel Yenilebilir Bitki Testi (Mantar Hariç!)",
+          "text": "UYARI: Bu test MANTARLARDA ASLA KULLANILMAZ! Bir seferde tek tip ve bol bulunan bir bitkiyi test edin, önceki 8 saat yemek yemeyin:\n1) Koku: Acı badem veya şeftali çekirdeği kokusu (siyanür) varsa ATIN.\n2) Cilt teması: Bitki suyunu bilek/dirsek iç yüzüne sürüp 15 dk bekleyin (yanma/kızarıklık varsa ATIN).\n3) Küçük parçayı haşlayın/hazırlayın, 3 sn dudağa değdirin (yakarsa ATIN).\n4) 15 dk sonra küçük parçayı 15 dk çiğnemeden dil altında tutup tükürün (acı/sabun tadı varsa ATIN).\n5) Çiğneyip 15 dk ağızda tutun (acıysa ATIN).\n6) Az miktarda yutup 8 saat bekleyin — bulantı/kramp olmazsa ~1 çeyrek fincan yiyip 8 saat daha bekleyin."
+        },
+        {
+          "heading": "2. Enerji Harcamayan Pasif Balıkçılık & Yaban Koruma",
+          "text": "Uzun yürüyüşlü av kovalamak yaktığınız kaloriyi karşılamaz. Enerji dostu yöntemler: PET şişe ağzını kesip ters çevirerek içine böcek/ekmek koyup sığ derenin akıntısına sabitlemek (küçük balık kapanı), kıyı sığlığında taşlardan U-şeklinde bent örmek, tel/çengelli iğneden çoklu olta bırakmak. Küçük yaban hayvanları ve kuşlar mutlaka tamamen pişirilmeli (parazit riski), kokmuş/hasta hayvanlara dokunulmamalıdır."
+        },
+        {
+          "heading": "3. Buzdolapsız Gıda Saklama (Tuzlama, Güneş Kurutma & Toprak Soğutma)",
+          "text": "Açılmış et/balık ince şeritlere (3–4 mm) kesilip bol tuzlanarak sineksiz rüzgârlı gölgede/düşük duman üzerinde tamamen sertleşene kadar kurutulursa günlerce bozulmaz. Sebze ve konserve olmayan gıdaları doğrudan güneş yerine toprağın 60–80 cm altına gömülü kapalı kova/küp içine koymak doğal ~12–15°C serinlik sağlar."
+        }
+      ]
+    },
+    {
+      "id": "lib-surv-poison-plants",
+      "packId": "lib-survival-climate",
+      "lang": "tr",
+      "category": "Beslenme & Doğa",
+      "categoryKey": "survival",
+      "title": "Doğa Zehirlenmelerine Karşı Kritik Kurallar (Mantar & Bitkiler)",
+      "summary": "Kırsalda ölümcül mantar ve bitki zehirlenmelerinden kaçınmanın kırmızı çizgileri.",
+      "sections": [
+        {
+          "heading": "1. Yabani Mantar Kuralı: %100 Bilmiyorsan ASLA Yeme",
+          "text": "Mantarlarda kalori yok denecek kadar azdır; bir tek ölümcül Amanita (Köygöçüren) mantarı 48 saat sonra karaciğer ve böbreği kalıcı iflas ettirir. 'Böcek yemişse zehirsizdir', 'gümüş kaşık kararırsa zehirlidir', 'kaynatınca zehri gider' efsanelerinin TAMAMI YALANDIR! Afet şartında kesin tanınmayan yabani mantar riskine girilmez."
+        },
+        {
+          "heading": "2. Kaçınılması Gereken Bitki İşaretleri",
+          "text": "Sapı kırıldığında beyaz/sarı sütlü özsu akıtan bitkiler (incir sütü vb. istisnalar hariç), 3 yapraklı sarmaşıklar, acı badem kokan tohumlar, şemsiye şeklinde beyaz çiçek açan dere kenarı bitkileri (baldıran — son derece zehirli!) ve siyah/kırmızı taneli tanınmayan meyveler kesinlikle yenmez."
+        }
+      ]
+    }
+  ]
+}

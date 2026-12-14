@@ -1,4 +1,4 @@
-const CORE_CACHE = 'prepper-core-v1.9.1';
+const CORE_CACHE = 'prepper-core-v2.0.0';
 const PACKS_CACHE = 'prepper-packs-v1.8.0';
 const TILE_CACHE = 'prepper-map-tiles-v2';
 
@@ -11,6 +11,7 @@ const CORE_ASSETS = [
   './css/styles.css',
   './js/i18n.js',
   './js/core-data.js',
+  './js/meds-data.js',
   './js/tools.js',
   './js/usb-storage.js',
   './js/offline-map.js',

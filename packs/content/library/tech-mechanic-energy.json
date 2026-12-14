@@ -1,0 +1,126 @@
+{
+  "packId": "lib-tech-energy",
+  "version": "1.0.0",
+  "categoryKey": "tech",
+  "title": "🔧 Teknik, Mekanik, 12V Enerji & Saha Haberleşme El Kitabı",
+  "articles": [
+    {
+      "id": "lib-tech-12v-battery",
+      "packId": "lib-tech-energy",
+      "lang": "tr",
+      "category": "Enerji & Elektrik",
+      "categoryKey": "tech",
+      "title": "12V Araç Aküsünden Güvenli Telefon/Radyo Şarjı & Akü Koruma",
+      "summary": "Şebeke kesildiğinde aracın çakmaklığından veya aküsünden cihazları yakmadan enerji alma kuralları.",
+      "sections": [
+        {
+          "heading": "1. Doğrudan 12V Aküye USB Kablosu Bağlanmaz!",
+          "text": "Telefon ve powerbankler 5V (veya PD 9V) ile çalışır; 12V araç aküsüne kablo sıyırıp doğrudan bağlamak telefonu saniyeler içinde yakar! Mutlaka 12V→5V düşürücü içeren Çakmaklık USB Adaptörü kullanın. Kablo sıyırarak çakmaklık çalıştıracaksanız adaptörün ortadaki metal yayı (+) KIRMIZI/artı kutba, yan metal kulakları (-) SİYAH/eksi kutba bağlanır."
+        },
+        {
+          "heading": "2. Aracı Marş Yapamayacak Kadar Boşaltmama Kuralı",
+          "text": "Standart bir araba aküsü ~50–70 Ah'tir; 10 telefon şarjı akünün yalnızca %10'unu harcar. Ancak uzun günlerce akü kullanılacaksa aracın motorunu haftada/3 günde bir 15–20 dk çalıştırarak şarj edin veya voltaj 12.1V altına düşmeden durdurun. Kapalı garajda EGZOZ ZEHİRLENMESİ nedeniyle asla motor çalıştırmayın!"
+        }
+      ]
+    },
+    {
+      "id": "lib-tech-solar-power",
+      "packId": "lib-tech-energy",
+      "lang": "tr",
+      "category": "Enerji & Elektrik",
+      "categoryKey": "tech",
+      "title": "Taşınabilir Güneş Paneli Açısı & Batarya Ömrünü 4 Kat Uzatma",
+      "summary": "Kışın ve yazın maksimum güneş verimi alma, gölge tuzağını önleme ve telefon şarjı saklama.",
+      "sections": [
+        {
+          "heading": "1. Türkiye İçin Güneş Paneli Açısı & Cam Arkası Tuzağı",
+          "text": "Güneş panelini daima GÜNEY yönüne çevirin. İdeal eğim: Yazın yataya yakın (~25°), baharda ~40°, kışın dike yakın (~55°). ÖNEMLİ: Çift cam veya pencere arkası UV ve ışığın %30–50'sini keser; panelin 1 hücresine bile düşen ince tel/dal gölgesi tüm panel akımını %70–90 düşürebilir! Panel açık havada doğrudan güneş görmelidir; telefonu doğrudan panelin altına (gölgeye) koyun ki güneş altında batarya aşırı ısınıp şişmesin."
+        },
+        {
+          "heading": "2. Telefon Pilini 72+ Saat Dayanıklı Tutma Ayarları",
+          "text": "Uçak Modu (GPS & Pusula uçak modunda çalışmaya devam eder!) + Ekran parlaklığı en düşük + Karanlık AMOLED tema (zaten bu uygulamada aktif) + Arka plan uygulama/Wi-Fi/Bluetooth kapalı. Telefon gece -5°C altı donarsa Li-Ion pil aniden kapanır: telefonu uyku tulumunun/cebinizin içinde vücut ısınızla ılık tutun."
+        }
+      ]
+    },
+    {
+      "id": "lib-tech-utilities",
+      "packId": "lib-tech-energy",
+      "lang": "tr",
+      "category": "Tesisat & Yapı",
+      "categoryKey": "tech",
+      "title": "Doğalgaz, Elektrik, Su Kesme & Deprem Sonrası Tesisat Kontrolü",
+      "summary": "İkinci bir yangın veya patlamayı önlemek için sayaç/vana kapatma ve güvenli yeniden açma adımları.",
+      "sections": [
+        {
+          "heading": "1. Acil Durum Kapatma Sırası",
+          "text": "Gaz kokusu varsa elektrik şalterini veya lamba düğmesini BİLE açıp kapatmayın (ark kıvılcımı patlatır!). Önce kapı/pencere açıp binadan çıkın, bina dışındaki sarı ana doğalgaz vanasını boruya DİK (90°) konuma getirip kapatın. Sızıntı yoksa içeriden: 1) Doğalgaz vanası (boruya dik), 2) Ana sigorta/kaçak akım şalteri, 3) Su sayacı ana vanası sırayla kapatılır."
+        },
+        {
+          "heading": "2. Temiz Su Rezervi Olarak Şofben & Rezervuar",
+          "text": "Şebeke suyu kesildiğinde panik yapmayın: ev içindeki termosifon/şofben tankında ve klozetin temiz üst su deposunda (içine mavi tablet/kimyasal atılmamışsa!) 15–60 litre temiz içme suyu rezervi kalır. Almadan önce binanın ana su vanasını kapatın ki pis şebeke suyu geri basmasın."
+        }
+      ]
+    },
+    {
+      "id": "lib-tech-mechanics",
+      "packId": "lib-tech-energy",
+      "lang": "tr",
+      "category": "Mekanik & Enkaz",
+      "categoryKey": "tech",
+      "title": "Enkazda Basit Makineler (Kaldıraç, Kama, Kriko) & İkincil Göçük Güvenliği",
+      "summary": "Ağır beton veya kiriş altından güvenli yük kaldırma mekaniği ve ölümcül kaldırma hataları.",
+      "sections": [
+        {
+          "heading": "1. Kaldıraç (Manivela) + Takoz (Cribbing) Kuralı",
+          "text": "Uzun sağlam metal boru/kalas + destek noktasına yakın sağlam taş/tahta dayanağı ile insan gücünü 5–10 kat artırabilirsiniz. ALTIN KURAL (Takozlama / Cribbing): Bir beton bloğu kaldıraç veya araç krikosuyla her 2–3 cm yükselttiğinizde, yan boşluğa anında sağlam tahta/tuğla takozu sokun! Asla yalnızca kriko veya tek kişinin tuttuğu levyeye güvenip altına el/vücut sokmayın — kriko kayarsa tüm yük iner."
+        },
+        {
+          "heading": "2. Taşıyıcı Kolonu Kırmama & Yük Dağıtımı",
+          "text": "Enkaz boşluğunda üstünüzde eğri duran taşıyıcı kolon/kirişe asla çekiçle vurmayın veya çekmeyin (zincirleme çökme yapar). Yük kaldırılırken noktasal basınç betonu çatlatır: kriko veya kalas ucunun altına mutlaka geniş tahta parçası koyarak basıncı yayın."
+        }
+      ]
+    },
+    {
+      "id": "lib-tech-repairs",
+      "packId": "lib-tech-energy",
+      "lang": "tr",
+      "category": "Mekanik & Onarım",
+      "categoryKey": "tech",
+      "title": "Acil Konut & Araç Saha Onarımları (Yalıtım, Lastik, Çekme)",
+      "summary": "Kırık pencere mühürleme, su geçirmez bantlama ve çamur/karda araç kurtarma tekniği.",
+      "sections": [
+        {
+          "heading": "1. Kırık Pencere & Çatı Acil Yalıtımı",
+          "text": "Kırık camlı çerçeveyi soğuk/yağmurdan korumak için iç ve dış taraftan 2 kat kalın naylon/çöp poşetini çerçeve ahşabına koli bandıyla gerin — aradaki hava boşluğu ısı yalıtımı sağlar. Koli bandı nemli/tozlu yüzeye yapışmaz: bantlamadan önce yüzeyi kuru bezle silin."
+        },
+        {
+          "heading": "2. Çamur / Karda Saplanan Aracı Çıkarma & Çekme Güvenliği",
+          "text": "Tekerleği boşta döndürmek aracı daha derine gömer. Çekiş tekerlerinin önüne paspas, kuru dal, tahta veya taş koyun; lastik havasını geçici olarak ~15–18 PSI'ye indirmek temas yüzeyini %40 büyütür (asfalt yolda tekrar şişirilmelidir). Çekme halatı gerilirken kopma ihtimaline karşı kimse halat hizasında (1.5 kat mesafe içinde) durmamalıdır; halatın ortasına ağır bir battaniye/ceket asmak koparsa fırlamasını engeller."
+        }
+      ]
+    },
+    {
+      "id": "lib-tech-signals",
+      "packId": "lib-tech-energy",
+      "lang": "tr",
+      "category": "Saha Haberleşme",
+      "categoryKey": "tech",
+      "title": "1/4 Dalga Saha Anten Yapımı, Ayna Sinyali & Yer-Hava İşaretleri",
+      "summary": "Elektriksiz iletişim menzilini büyütme ve helikopter/drona standart yardım kodları çizme.",
+      "sections": [
+        {
+          "heading": "1. Küçük Ayna (Heliograf) ile 15+ km Işık Sinyali",
+          "text": "Güneşli günde sıradan bir cep aynası veya parlak metal parçasının yansıması kilometrelerce uzaktan helikopter ve arama ekibinin dikkatini çeker. İki parmağınızla hedefe (uçak/tepe) doğru V işareti yapın, güneş ışığını V'nin ortasından hedefe düşürüp 3 kısa – 3 uzun – 3 kısa (SOS) aralıklı parlatın."
+        },
+        {
+          "heading": "2. Uluslararası Yer-Hava Yardım Kodları (Min. 3m × 1m)",
+          "text": "Açık alanda taş, dal, koyu/parlak kıyafet veya kürekle çizilen standart kodlar:\n• V = Yardım Gerekli\n• X = Tıbbi Yardım Gerekli\n• ↑ (Ok) = Bu Yönde İlerliyoruz\n• N = Hayır / Olumsuz\n• Y = Evet / Olumlu\n• LL = Hepsi İyi / Durum Stabil"
+        },
+        {
+          "heading": "3. Telden 1/4 Dalga Acil Telsiz Anteni",
+          "text": "Kırık telsiz antenini onarmak için ARAÇLAR sekmesindeki Anten Boyu Hesaplayıcısından frekansın cm değerini alın (örn. 145.5 MHz → 49 cm; PMR 446 MHz → 16 cm). Bu uzunlukta düz bakır elektrik teli kesip konnektör ortasına sabitlemek sinyali yeniden ulaştırır."
+        }
+      ]
+    }
+  ]
+}

@@ -585,6 +585,31 @@ window.PrepperCoreData = {
   ],
 
   packContents: {
+    'lib-survival-climate': {
+      kind: 'library_pack',
+      categoryKey: 'survival',
+      title: '🏕️ Hayatta Kalma, Kar/Buz, Sıcak, Su & Barınak Kütüphanesi'
+    },
+    'lib-tech-energy': {
+      kind: 'library_pack',
+      categoryKey: 'tech',
+      title: '🔧 Teknik, Mekanik, 12V Enerji & Haberleşme El Kitabı'
+    },
+    'lib-psychology-pfa': {
+      kind: 'library_pack',
+      categoryKey: 'psych',
+      title: '🧠 Psikolojik İlk Yardım (WHO PFA) & Kriz Yönetimi'
+    },
+    'lib-knots-svg': {
+      kind: 'library_pack',
+      categoryKey: 'knots',
+      title: '🪢 6 Hayati Kurtarma & Barınak Düğümü (SVG Çizimli)'
+    },
+    'lib-family-birth-chronic': {
+      kind: 'library_pack',
+      categoryKey: 'family',
+      title: '👶 Bebek, Acil Saha Doğumu & Kronik Hasta Bakımı'
+    },
     'medical-trauma': {
       kind: 'manual',
       title: '🏥 İleri Travma, Crush & Saha Müdahalesi',

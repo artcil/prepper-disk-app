@@ -16,6 +16,7 @@
   ],
   "categories": [
     { "id": "content/medical", "title": "Sağlık ve Saha Tıbbı", "layer": "content" },
+    { "id": "content/library", "title": "Kapsamlı Hayatta Kalma, Teknik & Psikoloji Kütüphanesi", "layer": "content" },
     { "id": "content/survival", "title": "Hayatta Kalma, Su ve Barınma", "layer": "content" },
     { "id": "content/radio-freq", "title": "Bölgesel Radyo ve Telsiz Röleleri", "layer": "content" },
     { "id": "content/wikipedia", "title": "Çok Dilli Wikipedia Seçkileri", "layer": "content" },
@@ -23,6 +24,81 @@
     { "id": "maps/tr", "title": "Modüler Harita & POI Paketleri", "layer": "map" }
   ],
   "packs": [
+    {
+      "id": "lib-survival-climate",
+      "title": "🏕️ Hayatta Kalma: Kar/Buz, Aşırı Sıcak, Su Filtresi, Barınak & Beslenme",
+      "layer": "content",
+      "parentId": "content/library",
+      "lang": "tr",
+      "detailLevel": "full-guide",
+      "version": "1.0.0",
+      "sizeBytes": 16035,
+      "sha256": "lib-survival-climate-2026-12",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/library/survival-climate-shelter.json", "type": "application/json" }
+      ]
+    },
+    {
+      "id": "lib-tech-energy",
+      "title": "🔧 Teknik, Mekanik, 12V Enerji, Güneş Paneli & Yer-Hava İşaretleri",
+      "layer": "content",
+      "parentId": "content/library",
+      "lang": "tr",
+      "detailLevel": "full-guide",
+      "version": "1.0.0",
+      "sizeBytes": 8757,
+      "sha256": "lib-tech-energy-2026-12",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/library/tech-mechanic-energy.json", "type": "application/json" }
+      ]
+    },
+    {
+      "id": "lib-psychology-pfa",
+      "title": "🧠 Psikolojik İlk Yardım (WHO PFA), Panik Durdurma & Çocuk/Yas Desteği",
+      "layer": "content",
+      "parentId": "content/library",
+      "lang": "tr",
+      "detailLevel": "full-guide",
+      "version": "1.0.0",
+      "sizeBytes": 8079,
+      "sha256": "lib-psychology-pfa-2026-12",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/library/psychology-pfa.json", "type": "application/json" }
+      ]
+    },
+    {
+      "id": "lib-knots-svg",
+      "title": "🪢 6 Hayati Kurtarma, Çadır & Sargı Düğümü (Vektör SVG Çizimli)",
+      "layer": "content",
+      "parentId": "content/library",
+      "lang": "tr",
+      "detailLevel": "illustrated",
+      "version": "1.0.0",
+      "sizeBytes": 10682,
+      "sha256": "lib-knots-svg-2026-12",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/library/knots-svg-guide.json", "type": "application/json" }
+      ]
+    },
+    {
+      "id": "lib-family-birth-chronic",
+      "title": "👶 Bebek Bakımı, Acil Saha Doğumu, Diyabet & Diyaliz/Kronik Hasta Rehberi",
+      "layer": "content",
+      "parentId": "content/library",
+      "lang": "tr",
+      "detailLevel": "full-guide",
+      "version": "1.0.0",
+      "sizeBytes": 7915,
+      "sha256": "lib-family-birth-chronic-2026-12",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/library/family-birth-chronic.json", "type": "application/json" }
+      ]
+    },
     {
       "id": "medical-trauma",
       "title": "İleri Travma, Crush ve Saha Müdahalesi",
