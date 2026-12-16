@@ -100,8 +100,91 @@ window.PrepperApp = (() => {
   let mapController = null;
   let orientationBound = false;
   let deferredInstallPrompt = null;
+  let navStack = [{ tab: 'emergency', vaultSubTab: 'wiki' }];
+  let backExitTimer = null;
+  let toastTimer = null;
+
+  function showToast(msg, durationMs = 2400) {
+    let el = document.getElementById('prepper-app-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'prepper-app-toast';
+      el.className = 'app-toast hidden';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), durationMs);
+  }
+
+  function ensureHistoryGuard() {
+    try {
+      if (!history.state || !history.state.prepperGuard) {
+        history.pushState({ prepperGuard: true }, '');
+      }
+    } catch {}
+  }
+
+  function pushViewHistory(tab, vaultSubTab) {
+    const sub = vaultSubTab || state.vaultSubTab;
+    const top = navStack[navStack.length - 1];
+    if (!top || top.tab !== tab || (tab === 'vault' && top.vaultSubTab !== sub)) {
+      navStack.push({ tab, vaultSubTab: sub });
+      if (navStack.length > 30) navStack.shift();
+    }
+    ensureHistoryGuard();
+  }
+
+  function handleAndroidBack() {
+    if (backExitTimer) {
+      clearTimeout(backExitTimer);
+      backExitTimer = null;
+    }
+    const backdrop = document.getElementById('modal-backdrop');
+    if (backdrop && !backdrop.classList.contains('hidden')) {
+      closeModal();
+      ensureHistoryGuard();
+      return;
+    }
+    if (state.beaconActive) {
+      toggleBeaconMode();
+      ensureHistoryGuard();
+      return;
+    }
+    if (state.showOnboarding) {
+      localStorage.setItem('prepper_onboarded_v1', '1');
+      state.showOnboarding = false;
+      renderOnboarding();
+      ensureHistoryGuard();
+      return;
+    }
+    if (navStack.length > 1) {
+      navStack.pop();
+      const prev = navStack[navStack.length - 1];
+      switchTab(prev.tab, { skipPush: true, vaultSubTab: prev.vaultSubTab });
+      ensureHistoryGuard();
+      return;
+    }
+    if (state.tab !== 'emergency') {
+      navStack = [{ tab: 'emergency', vaultSubTab: state.vaultSubTab }];
+      switchTab('emergency', { skipPush: true });
+      ensureHistoryGuard();
+      return;
+    }
+    showToast('⬅️ Çıkmak için Geri tuşuna bir kez daha basın', 2500);
+    backExitTimer = setTimeout(() => {
+      backExitTimer = null;
+      ensureHistoryGuard();
+    }, 2500);
+  }
 
   async function init() {
+    try {
+      history.replaceState({ prepperRoot: true }, '');
+      history.pushState({ prepperGuard: true }, '');
+    } catch {}
+    window.addEventListener('popstate', handleAndroidBack);
     window.addEventListener('online', () => { state.isOnline = true; renderTopBar(); });
     window.addEventListener('offline', () => { state.isOnline = false; renderTopBar(); });
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -360,8 +443,12 @@ window.PrepperApp = (() => {
     return getAllPois().filter((p) => matchesPoiCategory(p, state.poiFilter));
   }
 
-  function switchTab(tab) {
+  function switchTab(tab, opts = {}) {
     state.tab = tab;
+    if (opts.vaultSubTab) state.vaultSubTab = opts.vaultSubTab;
+    if (!opts.skipPush) {
+      pushViewHistory(state.tab, state.vaultSubTab);
+    }
     if (tab === 'map') {
       if (!state.mapCustomCenter) {
         state.mapCenterLat = state.gps.lat;
@@ -1054,7 +1141,7 @@ window.PrepperApp = (() => {
           ${downloadedEntries.map((e) => (e.kind === 'article' ? renderArticleBtn(e.item, true) : renderInstalledPackRow(e.item))).join('')}
           ${downloadedEntries.length === 0 ? `<div class="stat-box" style="font-size:12px;color:var(--text-secondary)">
               ${q ? 'İndirilen ek paketlerde aramayla eşleşen içerik yok.' : 'Henüz ek kütüphane paketi indirmediniz. İndirdiğiniz her paket sırasıyla AFAD planının altına eklenecektir.'}
-              ${!q ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="btn-quick-dl-lib-all" class="pill-btn status-ok">⬇️ Tüm Tıp, Hayatta Kalma &amp; Teknik Paketleri İndir (~80 KB)</button><button id="btn-quick-dl-wiki-tr" class="pill-btn">⬇️ Tıp Vikipedisi</button></div>' : ''}
+              ${!q ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="btn-quick-dl-lib-all" class="pill-btn status-ok">⬇️ Tüm Tıp, Hayatta Kalma &amp; Teknik Paketleri İndir (~86 KB)</button><button id="btn-quick-dl-wiki-tr" class="pill-btn">⬇️ İleri Acil Tıp (10 Bölüm)</button></div>' : ''}
             </div>` : ''}
 
           <div class="section-label">🛡️ ÇEKİRDEK ACİL ANSİKLOPEDİ (${coreWikiArticles.length})</div>
@@ -1064,6 +1151,7 @@ window.PrepperApp = (() => {
     }
 
     if (state.vaultSubTab === 'packs') {
+      const KIWIX_THRESHOLD_BYTES = 500 * 1024 * 1024; // 500 MB
       const filteredPacks = packs.filter((p) => {
         const layerOk = p.layer === state.packFilterLayer;
         const langOk = state.packLangFilter === 'all' || !p.lang || p.lang === state.packLangFilter || p.lang === 'multi';
@@ -1089,39 +1177,57 @@ window.PrepperApp = (() => {
       }
 
       const formatSize = (bytes) => {
+        if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
         const mb = bytes / (1024 * 1024);
         return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${mb.toFixed(1)} MB`;
       };
 
-      const packRows = filteredPacks.map((p) => {
+      const isKiwixArchive = (p) => p.sizeBytes >= KIWIX_THRESHOLD_BYTES || p.storageMode === 'dual';
+      const directPacks = filteredPacks.filter((p) => !isKiwixArchive(p));
+      const kiwixPacks = filteredPacks.filter((p) => isKiwixArchive(p));
+
+      const renderDirectPackCard = (p) => {
         const isInst = Boolean(state.installedPacks[p.id]);
-        const isDual = p.storageMode === 'dual';
-        const isExtOnly = Boolean(p.requiresExternalDisk);
         const sizeTxt = formatSize(p.sizeBytes);
         return `
-          <div class="stat-box" ${isInst ? `data-open-pack="${p.id}" style="cursor:pointer;border-color:rgba(48,209,88,0.55)"` : isDual ? `style="border-color:${isExtOnly ? 'rgba(255,149,0,0.45)' : 'rgba(0,209,255,0.45)'}"` : ''}>
+          <div class="stat-box" ${isInst ? `data-open-pack="${p.id}" style="cursor:pointer;border-color:rgba(48,209,88,0.55)"` : ''}>
             <div class="card-title-row">
               <b style="font-size:14px;color:${isInst ? '#FFFFFF' : '#E2E4EC'}">${isInst ? '✅ ' : ''}${p.title}</b>
-              <span class="badge ${isExtOnly ? 'orange' : (isInst ? 'green' : 'cyan')}">${sizeTxt}</span>
+              <span class="badge ${isInst ? 'green' : 'cyan'}">${sizeTxt}</span>
             </div>
-            ${isDual
-              ? (p.phoneEligible
-                  ? '<div style="font-size:11px;color:var(--cyan);font-weight:700;margin-top:4px">📱 Telefon Hafızası veya 🔌 Harici USB-C/OTG • Alan kontrollü çift seçenek</div>'
-                  : `<div style="font-size:11px;color:var(--orange);font-weight:700;margin-top:4px">⚠️ EK DİSK ÖNERİLİR • ${p.recommendedDisk || 'Harici USB-C / OTG Disk'}</div>`)
-              : ''}
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px">
-              <span class="mono" style="font-size:11px;color:var(--text-secondary)">${p.detailLevel || p.layer} • ${p.lang || 'GLOBAL'} • v${p.version}</span>
+              <span class="mono" style="font-size:11px;color:var(--text-secondary)">${p.lang ? p.lang.toUpperCase() : 'GLOBAL'} • Doğrudan Açılır</span>
               <div style="display:flex;gap:6px;align-items:center">
-                ${isDual
-                  ? `<button class="pill-btn status-ok" data-dual-pack="${p.id}">⬇️ Seç & İndir</button>`
-                  : isInst
-                    ? `<button class="pill-btn status-ok" data-open-pack="${p.id}">📂 Aç</button><button class="pill-btn" data-remove-pack="${p.id}" style="color:var(--red)">🗑️ Sil</button>`
-                    : `<button class="pill-btn status-ok" data-install-pack="${p.id}">⬇️ İndir</button>`}
+                ${isInst
+                  ? `<button class="pill-btn status-ok" data-open-pack="${p.id}">📂 Aç</button><button class="pill-btn" data-remove-pack="${p.id}" style="color:var(--red)">🗑️ Sil</button>`
+                  : `<button class="pill-btn status-ok" data-install-pack="${p.id}">⬇️ İndir</button>`}
               </div>
             </div>
           </div>
         `;
-      }).join('');
+      };
+
+      const renderKiwixPackCard = (p) => {
+        const sizeTxt = formatSize(p.sizeBytes);
+        return `
+          <div class="stat-box" style="border-color:rgba(255,149,0,0.45)">
+            <div class="card-title-row">
+              <b style="font-size:14px;color:#E2E4EC">${p.title}</b>
+              <span class="badge orange">${sizeTxt}</span>
+            </div>
+            <div style="font-size:11px;color:var(--orange);font-weight:700;margin-top:4px">
+              📚 500 MB+ Dev Arşiv • ${p.recommendedDisk || 'Kiwix Uygulaması ile İndirilir'}
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px">
+              <span class="mono" style="font-size:11px;color:var(--text-secondary)">${(p.lang || 'GLOBAL').toUpperCase()} • .zim Arşivi</span>
+              <button class="pill-btn" data-dual-pack="${p.id}" style="border-color:rgba(255,149,0,0.7);color:var(--orange);background:rgba(255,149,0,0.12)">📲 Kiwix Üzerinden İndir</button>
+            </div>
+          </div>
+        `;
+      };
+
+      const directRows = directPacks.map(renderDirectPackCard).join('') || '<div style="font-size:12px;color:var(--text-secondary)">Bu dilde doğrudan paket bulunamadı.</div>';
+      const kiwixRows = kiwixPacks.map(renderKiwixPackCard).join('');
 
       return `
         ${subTabsHtml}
@@ -1163,7 +1269,26 @@ window.PrepperApp = (() => {
           <button class="chip ${state.packLangFilter === 'all' ? 'active' : ''}" data-pack-lang="all">Tümü</button>
           ${LANGUAGES.map((l) => `<button class="chip ${state.packLangFilter === l.code ? 'active' : ''}" data-pack-lang="${l.code}">${l.flag} ${l.code.toUpperCase()}</button>`).join('')}
         </div>
-        <div class="card">${packRows}</div>
+
+        <div class="section-label">${state.packFilterLayer === 'content' ? `📱 DOĞRUDAN TELEFONA İNENLER (< 500 MB • KİWİX GEREKMEZ) (${directPacks.length})` : `🗺️ ÇEVRİMDIŞI HARİTA & KONUM PAKETLERİ (${directPacks.length})`}</div>
+        ${state.packFilterLayer === 'content' ? `
+          <button id="btn-packs-dl-all-libs" class="action-btn green-solid" style="font-size:13px">⬇️ Tüm Tıbbi &amp; Hayatta Kalma Paketlerini Tek Tuşla İndir (~86 KB)</button>
+        ` : ''}
+        <div class="card">${directRows}</div>
+
+        ${kiwixPacks.length > 0 ? `
+          <div class="section-label">📚 BÜYÜK ARŞİVLER (500 MB ÜSTÜ • KİWİX İLE İNDİR) (${kiwixPacks.length})</div>
+          <div class="card" style="border-color:rgba(255,149,0,0.45)">
+            <div style="font-size:12px;color:var(--text-secondary);line-height:1.5">
+              500 MB altındaki tüm tıbbi ansiklopediler ve rehberler doğrudan bu uygulamanın içinde çalışır. Yalnızca 500 MB üzeri tam Vikipedi arşivleri ücretsiz <b>Kiwix</b> uygulamasıyla indirilir:
+            </div>
+            <div class="grid-2">
+              <a href="https://kiwix.org/en/how-to-use-kiwix/" target="_blank" rel="noopener" class="pill-btn status-ok" style="justify-content:center;text-decoration:none;font-size:11px">📖 Kiwix Kullanım Rehberi</a>
+              <a href="https://wiki.kiwix.org/wiki/User_guide" target="_blank" rel="noopener" class="pill-btn" style="justify-content:center;text-decoration:none;font-size:11px">📘 Kiwix Yardım Wiki</a>
+            </div>
+            ${kiwixRows}
+          </div>
+        ` : ''}
       `;
     }
 
@@ -1377,19 +1502,23 @@ window.PrepperApp = (() => {
         <a href="https://f-droid.org/packages/org.kiwix.kiwixmobile/" target="_blank" rel="noopener" class="pill-btn" style="justify-content:center;text-decoration:none;font-size:11px">🔓 Android APK (F-Droid)</a>
       </div>
       <div class="card" style="padding:12px;border-color:rgba(0,209,255,0.45)">
-        <div style="font-size:14px;font-weight:800;color:var(--cyan)">2. Adım: Kiwix İçinden Arşiv İndir (Boyuta Göre Seç)</div>
+        <div style="font-size:14px;font-weight:800;color:var(--cyan)">2. Adım: Kiwix İçinden Büyük Arşivi İndir (500 MB+)</div>
         <div style="font-size:12px;color:#E2E4EC;line-height:1.55">
-          Kiwix uygulamasını açıp sağ üst arama kutusundan size uygun arşive dokunun:<br>
-          • <b>🩺 Türkçe Tıp Vikipedisi (WikiMed / Tıp — ~50–350 MB):</b> Binlerce hastalık, belirti ve tedavi maddesi — tüm Vikipedi'den 10 kat küçük, her telefona sığar.<br>
-          • <b>🏥 Doktor Olmayan Yerde (Hesperian — ~50–150 MB):</b> WHO destekli saha tedavi el kitabı (aramaya <b>hesperian</b> yazın).<br>
-          • <b>📚 Türkçe Vikipedi TAMAMI (Resimsiz — ~2.8 GB):</b> 600.000+ genel ansiklopedi maddesi. Dosya otomatik Kiwix klasörüne kaydolur.
+          Kiwix uygulamasını açıp sağ üst arama kutusundan büyük arşivi seçin:<br>
+          • <b>📚 Türkçe Vikipedi TAMAMI (Resimsiz — ~2.8 GB):</b> 600.000+ genel ansiklopedi maddesi.<br>
+          • <b>🩺 English WikiMed (~1.6 GB):</b> 50.000+ İngilizce resimli tıp maddesi (aramaya <b>wikimed</b> yazın).<br>
+          • <b>Türkçe Tıp Ansiklopedisi (24 Bölüm, ~45 KB):</b> Kiwix'te aramanıza gerek yok — doğrudan bu uygulamanın <b>📦 PAKET İNDİR</b> sekmesinden telefona yükleyip okuyabilirsiniz.
+        </div>
+        <div class="grid-2" style="margin-top:6px">
+          <a href="https://kiwix.org/en/how-to-use-kiwix/" target="_blank" rel="noopener" class="pill-btn status-ok" style="justify-content:center;text-decoration:none;font-size:11px">📖 Resmi Kiwix Rehberi</a>
+          <a href="https://wiki.kiwix.org/wiki/User_guide" target="_blank" rel="noopener" class="pill-btn" style="justify-content:center;text-decoration:none;font-size:11px">📘 Kiwix Kullanım Wiki</a>
         </div>
       </div>
       <div class="card" style="padding:12px">
         <div style="font-size:14px;font-weight:800">3. Adım: Çevrimdışı Oku</div>
         <div style="font-size:12px;color:var(--text-secondary);line-height:1.5">
-          • Tam Vikipedi &amp; WikiMed arşivini internet yokken <b>Kiwix</b> içinden okuyun.<br>
-          • <b>🩺 Saha Tıbbı &amp; Hastalık Tedavi Ansiklopedisi (14 bölüm)</b>, <b>💊 İlaç Rehberi</b>, Hayatta Kalma, Teknik, Psikoloji ve Düğümler ise <b>Kiwix gerektirmeden</b> doğrudan bu uygulamanın <b>📖 WİKİ OKU</b> sekmesinde çalışır.
+          • Tam Vikipedi (2.8 GB+) arşivini internet yokken <b>Kiwix</b> içinden okuyun.<br>
+          • <b>🩺 Saha Tıbbı &amp; İleri Acil Tıp (24 bölüm)</b>, <b>💊 İlaç Rehberi</b>, Hayatta Kalma, Teknik, Psikoloji ve Düğümler ise <b>Kiwix gerektirmeden</b> doğrudan bu uygulamanın <b>📖 WİKİ OKU</b> sekmesinde çalışır.
         </div>
         <div style="font-size:11px;color:var(--text-secondary);border-top:1px solid var(--border-subtle);padding-top:8px">
           <b>İleri Seviye / Harici USB (${target.folderName}):</b> Bilgisayara/USB'ye dosya indirmek için:
@@ -1594,6 +1723,7 @@ window.PrepperApp = (() => {
     if (!backdrop || !sheet) return;
     sheet.innerHTML = html;
     backdrop.classList.remove('hidden');
+    ensureHistoryGuard();
   }
 
   function closeModal() {
@@ -1920,6 +2050,7 @@ window.PrepperApp = (() => {
     if (!el) return;
     el.classList.toggle('hidden', !state.beaconActive);
     if (state.beaconActive) {
+      ensureHistoryGuard();
       el.innerHTML = `
         <div class="badge red">ARALIKLI ENKAZ BEACON AKTİF</div>
         <div>
@@ -1983,6 +2114,7 @@ window.PrepperApp = (() => {
   function bindDynamicEvents() {
     document.getElementById('top-lang-btn').onclick = () => {
       state.showOnboarding = true;
+      ensureHistoryGuard();
       renderOnboarding();
     };
 
@@ -2580,7 +2712,11 @@ window.PrepperApp = (() => {
 
     // Tab 4 bindings
     document.querySelectorAll('[data-vault-sub]').forEach((btn) => {
-      btn.onclick = () => { state.vaultSubTab = btn.dataset.vaultSub; render(); };
+      btn.onclick = () => {
+        state.vaultSubTab = btn.dataset.vaultSub;
+        pushViewHistory(state.tab, state.vaultSubTab);
+        render();
+      };
     });
     const wikiSearch = document.getElementById('in-wiki-search');
     if (wikiSearch) {
@@ -2629,28 +2765,38 @@ window.PrepperApp = (() => {
       };
     });
 
+    const installAllLibraryPacks = async (btn) => {
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Paketler indiriliyor...';
+      }
+      const libPacks = (state.catalog && state.catalog.packs || []).filter(
+        (p) => p.id.startsWith('lib-') || p.id === 'wiki-tr-medicine-nopic'
+      );
+      for (const lp of libPacks) {
+        try {
+          state.installedPacks = await Usb.installPack(lp);
+        } catch {}
+      }
+      state.libraryArticles = await Usb.loadInstalledLibraryPacks(state.catalog);
+      state.packNotice = '✅ Tüm Tıp (24 bölüm) & Hayatta Kalma kütüphanesi indirildi! 📖 WİKİ OKU sekmesinde açabilirsiniz.';
+      render();
+      updateStorageReadout();
+    };
+
     const quickDlLibAll = document.getElementById('btn-quick-dl-lib-all');
-    if (quickDlLibAll) {
-      quickDlLibAll.onclick = async () => {
-        quickDlLibAll.disabled = true;
-        quickDlLibAll.textContent = '⏳ Kütüphane paketleri indiriliyor...';
-        const libPacks = (state.catalog && state.catalog.packs || []).filter((p) => p.id.startsWith('lib-'));
-        for (const lp of libPacks) {
-          try {
-            state.installedPacks = await Usb.installPack(lp);
-          } catch {}
-        }
-        state.libraryArticles = await Usb.loadInstalledLibraryPacks(state.catalog);
-        render();
-        updateStorageReadout();
-      };
-    }
+    if (quickDlLibAll) quickDlLibAll.onclick = () => installAllLibraryPacks(quickDlLibAll);
+
+    const packsDlAllLibs = document.getElementById('btn-packs-dl-all-libs');
+    if (packsDlAllLibs) packsDlAllLibs.onclick = () => installAllLibraryPacks(packsDlAllLibs);
+
     const quickDlWikiTr = document.getElementById('btn-quick-dl-wiki-tr');
     if (quickDlWikiTr) {
       quickDlWikiTr.onclick = async () => {
         const pack = (state.catalog && state.catalog.packs || []).find((p) => p.id === 'wiki-tr-medicine-nopic');
         if (!pack) return;
         state.installedPacks = await Usb.installPack(pack);
+        state.libraryArticles = await Usb.loadInstalledLibraryPacks(state.catalog);
         render();
         updateStorageReadout();
       };

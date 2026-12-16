@@ -1,0 +1,222 @@
+{
+  "packId": "wiki-tr-medicine-nopic",
+  "version": "1.0.0",
+  "categoryKey": "medical",
+  "title": "🩺 İleri Acil Tıp Ansiklopedisi: Zehirlenme, Çocuk, Gebelik & Travma",
+  "articles": [
+    {
+      "id": "med-tr-poisoning",
+      "packId": "wiki-tr-medicine-nopic",
+      "lang": "tr",
+      "category": "Acil Tıp • Zehirlenme",
+      "categoryKey": "medical",
+      "title": "15. Zehirlenmeler (İlaç, Kimyasal, Karbonmonoksit, Gıda & Mantar)",
+      "summary": "Hangi zehirlenmede kesinlikle kusturulmayacağı, karbonmonoksit tahliyesi ve aktif kömür kuralları.",
+      "sections": [
+        {
+          "heading": "1. Asla Kusturulmayacak Durumlar",
+          "text": "Çamaşır suyu, tuz ruhu, kireç çözücü, lavabo açıcı, tiner, benzin, mazot gibi yakıcı veya petrol türevi içmiş kişiyi ASLA KUSTURMAYIN! Kusturmak yemek borusunu ikinci kez yakar ve akciğere kaçırır. Bilinci kapalı veya nöbet geçiren kişiyi de kusturmayın. Yalnızca temiz suyla ağzı çalkalatın; süt veya yoğurdu gelişigüzel içirmeyin."
+        },
+        {
+          "heading": "2. Karbonmonoksit (Soba, Jeneratör & Araç Egzozu)",
+          "text": "Kokusuzdur ve uykuda öldürür! Aynı ortamdaki birden fazla kişide baş ağrısı, baş dönmesi, bulantı, kiraz kırmızısı yanak veya halsizlik varsa derhal pencereleri açın, hastaları açık temiz havaya çıkarın. Jeneratörü asla kapı/pencere dibinde, bodrumda veya balkonda çalıştırmayın."
+        },
+        {
+          "heading": "3. İlaç, Mantar & Bozuk Gıda Zehirlenmesi",
+          "text": "Doğada toplanan yabani mantar sonrası 2–12 saat içinde kusma, ishal veya sersemlik başlarsa hayati organ yetmezliği riski vardır — içilen madde kutusunu veya mantar örneğini saklayıp acil tahliye sağlayın. Evde/sağlık kitinde tıbbi Aktif Kömür varsa yalnızca bilinci tamamen açık hastada ve ilk 1 saatte yakıcı olmayan ilaç yutmalarında kullanılır."
+        }
+      ]
+    },
+    {
+      "id": "med-tr-pediatric-fever",
+      "packId": "wiki-tr-medicine-nopic",
+      "lang": "tr",
+      "category": "Çocuk Acilleri",
+      "categoryKey": "medical",
+      "title": "16. Çocuklarda Yüksek Ateş, Ateşli Havale & Krupp (Solunum)",
+      "summary": "Çocukta sirkeli/alkollü su hatasını önleme, ateşli havale yönetimi ve havlar tarzda öksürük (krupp) müdahalesi.",
+      "sections": [
+        {
+          "heading": "1. Güvenli Ateş Düşürme (Alkol & Soğuk Su Yasak)",
+          "text": "38.5°C üzeri ateşte çocuğun üzerindeki kalın giysileri çıkarın, tek kat ince pamuklu bırakın. ASLA buzlu suyla, alkolle veya sirkeyle silmeyin (damar büzüşmesiyle iç ateşi yükseltir ve alkol deriden emilip zehirler!). Ilık (29–32°C) ıslak bezle alın, koltuk altı ve kasıkları silin ve bol sıvı verin. Yaşa/kiloya uygun Parasetamol (örn. Calpol) veya 6 aydan büyükse İbuprofen kullanın — çocuklarda ASPİRİN ASLA KULLANILMAZ!"
+        },
+        {
+          "heading": "2. Ateşli Havale (Febril Konvülsiyon) Sırasında",
+          "text": "Genellikle 6 ay–5 yaş arasında ateş hızla çıkarken 1–5 dakika süren göz kayması ve kasılma olur. Korkmayın: Çocuğu yan yatırın (recovery pozisyonu), ağzına parmak veya kaşık SOKMAYIN, soğuk suyun altına TUTMAYIN. 5 dakikayı geçerse veya solunum düzelmezse acil tıbbi yardım şarttır."
+        },
+        {
+          "heading": "3. Krupp (Havlar Tarzda Öksürük) & Tehlike İşaretleri",
+          "text": "Gece aniden başlayan fok/köpek havlaması gibi öksürük ve nefes alırken tiz ıslık sesi (stridor) larinks ödemidir. Çocuğu sakin tutup kucağınızda serin gece havasına çıkarın veya ılık su buharı solutun (ağlatmak ödemi artırır!). Kaburgalar içeri çöküyorsa, dudaklar morarıyorsa veya bebek ememiyorsa acildir."
+        }
+      ]
+    },
+    {
+      "id": "med-tr-pregnancy-emergencies",
+      "packId": "wiki-tr-medicine-nopic",
+      "lang": "tr",
+      "category": "Kadın & Gebelik",
+      "categoryKey": "medical",
+      "title": "17. Gebelikte Acil Kırmızı Bayraklar (Kanama, Preeklampsi & Su Gelmesi)",
+      "summary": "Deprem ve afet stresinde gebede hayati risk yaratan gebelik zehirlenmesi, plasenta ayrılması ve erken doğum işaretleri.",
+      "sections": [
+        {
+          "heading": "1. Derhal Hastane Gerektiren 5 Belirti",
+          "text": "• Herhangi bir ayda vajinal kanama ve şiddetli karın/kasık krampı • 20. haftadan sonra tansiyon yükselmesi (140/90+) ile birlikte şiddetli baş ağrısı, gözde sinek/ışık çakması, el-yüzde ani şişlik ve mide üstü ağrı (Preeklampsi / Gebelik Zehirlenmesi — nöbete dönebilir!) • Suyun gelmesi (bardağı boşaltır gibi berrak sıvı akışı) • Bebeğin 12 saatte 10'dan az oynaması • 38°C+ ateş."
+        },
+        {
+          "heading": "2. Gebeyi Yatırma Pozisyonu (SOL YAN Kuralı)",
+          "text": "20. haftadan büyük gebeleri ASLA sırtüstü dümdüz yatırmayın — büyümüş rahim ana toplardamarı ezerek annenin tansiyonunu düşürür ve bebeğe giden kanı keser. Her zaman SOL YANINA yatırıp dizlerini hafifçe büktürün."
+        },
+        {
+          "heading": "3. İlaç ve Beslenme Kısıtlamaları",
+          "text": "Gebelerde ağrı kesici olarak İbuprofen/Diklofenak gibi NSAİİ'ler özellikle 3. trimesterde tehlikelidir; zorunlu ateşte/ağrıda hekim dışı sadece Parasetamol en güvenli seçenektir. Kinolon (Siprofloksasin) ve Tetrasiklin/Doksisiklin grubu antibiyotikler gebelikte KULLANILMAZ."
+        }
+      ]
+    },
+    {
+      "id": "med-tr-head-trauma",
+      "packId": "wiki-tr-medicine-nopic",
+      "lang": "tr",
+      "category": "Nöro-Travma",
+      "categoryKey": "medical",
+      "title": "18. Kafa Travması, Beyin Sarsıntısı & Kafa İçi Kanama Takibi",
+      "summary": "Enkazdan çıkan veya darbe alan hastada ilk 48 saat nörolojik takip ve kafatası kırığı bulguları.",
+      "sections": [
+        {
+          "heading": "1. Kafatası Taban Kırığı & İç Kanama Alarmları",
+          "text": "Kafa darbesinden sonra şunlardan biri varsa acil beyin cerrahisi gerekir: • Kulaktan veya burundan berrak su ya da kanlı sıvı gelmesi (asla tamponla tıkamayın!) • Göz çevresinde 'rakun gözü' morluğu veya kulak arkasında morluk • İki göz bebeğinin eşit olmaması • Fışkırır tarzda arka arkaya kusma • Konuşmada bozulma, nöbet, giderek artan uyku hali."
+        },
+        {
+          "heading": "2. 'Sessiz Ara Dönem' (Lucid Interval) Tuzağı",
+          "text": "Kişi darbe sonrası kısa süre bayılıp tamamen ayılabilir, 2–6 saat normal konuşup sonrasında aniden tekrar bilincini kaybedebilir (epidural kanama). Bu yüzden ilk 24–48 saat kafa darbesi almış kişiyi tek başına bırakmayın; her 2 saatte bir adını, nerede olduğunu ve iki elinin sıkma gücünü kontrol edin."
+        },
+        {
+          "heading": "3. Boyun Sabitleme Kuralı",
+          "text": "Bilinci kapalı her kafa travmalı hastada boyun kırığı da varmış gibi hareket edin: baş-boyun eksenini döndürmeyin; omuzları ve başı yanlardan battaniye/katlanmış giysi rulolarıyla destekleyip başı hafif 15–30° yukarıda (omurgayı bükmeden) tutun."
+        }
+      ]
+    },
+    {
+      "id": "med-tr-chest-abdomen-trauma",
+      "packId": "wiki-tr-medicine-nopic",
+      "lang": "tr",
+      "category": "Travma Cerrahisi",
+      "categoryKey": "medical",
+      "title": "19. Göğüs & Karın Delici/Künt Travmaları (Pnömotoraks Yönetimi)",
+      "summary": "Hava emen göğüs yarasında hayat kurtaran 3 kenarlı valf bandı ve karın içi organ dışarı çıkması kuralı.",
+      "sections": [
+        {
+          "heading": "1. Emici Göğüs Yarası (Açık Pnömotoraks)",
+          "text": "Göğüsteki yaradan nefesle köpüklü kan veya ıslık sesiyle hava girip çıkıyorsa akciğer sönüyor demektir. Steril plastik ambalaj, temiz naylon veya alüminyum folyoyu yaranın üstüne koyup SADECE 3 KENARINI bantlayın, alt 1 kenarını açık bırakın! Hasta nefes verirken içerideki fazla hava çıkar, nefes alırken plastik yapışıp içeri hava girmesini engeller."
+        },
+        {
+          "heading": "2. Saplanmış Bıçak/Demir & Karın Organı Çıkması",
+          "text": "Vücuda saplanmış demir, cam veya bıçağı SAHADA ASLA ÇEKİP ÇIKARMAYIN (basınçla kanamayı tutuyordur; çıkarırsanız hasta dakikalar içinde kan kaybından ölür!). Etrafını bezlerle destekleyip sabitleyin. Karın kesiklerinden bağırsak dışarı çıkmışsa ASLA içeri itmeyin; temiz içme suyu/serumla ıslatılmış steril gazlı bez veya temiz nemli tülbentle örtüp dizleri bükülü sırtüstü yatırın."
+        }
+      ]
+    },
+    {
+      "id": "med-tr-shock-types",
+      "packId": "wiki-tr-medicine-nopic",
+      "lang": "tr",
+      "category": "Acil Dolaşım",
+      "categoryKey": "medical",
+      "title": "20. Şok Türleri (Kanama, Sıvı, Septik) & Hayatta Tutma Pozisyonu",
+      "summary": "Hücrelere oksijen gitmediğinde organ yetmezliği başlamadan şoku tanıma ve sahada 5 hayati önlem.",
+      "sections": [
+        {
+          "heading": "1. Şok Nasıl Anlaşılır? (Tansiyon Düşmeden Önce)",
+          "text": "Şokun erken bulguları: Hızlı ve zayıf bilek nabzı (110+/dk), soğuk-nemli-soluk deri, titreme, aşırı susama, hızlı solunum, huzursuzluk veya apati (tepkisizlik). Tansiyonun düşmesi geç evredir; erken belirtilerde müdahaleye başlayın!"
+        },
+        {
+          "heading": "2. Sahada 5 Adımlık Şok Müdahalesi",
+          "text": "1) Varsa dış kanamayı doğrudan bası/turnike ile durdurun. 2) Omurga/kalp/solunum sıkıntısı yoksa hastayı sırtüstü yatırıp bacaklarını 25–30 cm (1 yastık boyu) yukarı kaldırın (kalbe kan dönüşünü artırır). 3) Altına mutlaka karton/köpük serip üstünü termal battaniyeyle örtün (ısı kaybı pıhtılaşmayı bozar!). 4) Kemer/yaka/sıkı giysiyi gevşetin. 5) Bilinci bulanıksa veya ameliyat gerekebilecek ağır yaralıysa ağızdan bir şey vermeyin; dudakları ıslatın."
+        }
+      ]
+    },
+    {
+      "id": "med-tr-drowning-elec",
+      "packId": "wiki-tr-medicine-nopic",
+      "lang": "tr",
+      "category": "Çevresel Aciller",
+      "categoryKey": "medical",
+      "title": "21. Boğulma, Elektrik Çarpması & Yıldırım Düşmesi Müdahalesi",
+      "summary": "Sel suyundan çıkarılan kişide karnı sıkmadan doğru KPR sırası ve kopan elektrik hatlarında güvenlik sınırı.",
+      "sections": [
+        {
+          "heading": "1. Suda Boğulma (Sel & Taşkın)",
+          "text": "Kendi güvenliğiniz olmadan akıntıya atlamayın (ip, dal, bidon uzatın). Sudan çıkarılan kişinin karnına basarak su çıkarmaya ÇALIŞMAYIN (mide içeriğini akciğere kaçırır!). Bilinci kapalı ve nefesi yoksa boğulmada öncelik SOLUNUMDUR: 2–5 kurtarıcı nefes verdikten sonra 30 göğüs basısı + 2 nefes (KPR) döngüsüne başlayın. Her boğulma mağduru geç gelişen akciğer ödemi (ikincil boğulma) için 24 saat izlenmelidir."
+        },
+        {
+          "heading": "2. Elektrik Çarpması & Kopan Yüksek Gerilim Hattı",
+          "text": "Yere düşmüş enerji kablosuna veya ıslak zemindeki elektrikli kişiye ASLA dokunmayın! Yüksek gerilim kablosundan en az 10–15 metre uzakta durun ve şalter/trafo kesilmesini bekleyin. Ev içi alçak gerilimde şalteri indirdikten sonra kuru ahşap/plastikle ayırın. Elektrik yanıklarında giriş-çıkış noktası küçük görünse bile derinde ağır kas/kalp hasarı olabilir; ritim takibi şarttır."
+        },
+        {
+          "heading": "3. Yıldırım Çarpmasında 'Ters Triyaj' Kuralı",
+          "text": "Açık alanda yıldırım fırtınasında ağaç altında, su kenarında ve metal direk yanında durmayın; ayaklar bitişik çömelin (yere tam uzanmayın). Yıldırım çarpan kişide elektrik kalmaz, dokunmak güvenlidir — birden fazla yaralı varsa diğer felaketlerin aksine nefessiz/nabızsız görünen hastaya HEMEN KPR başlatın çünkü çoğunun kalbi hızla geri dönebilir."
+        }
+      ]
+    },
+    {
+      "id": "med-tr-mental-delirium",
+      "packId": "wiki-tr-medicine-nopic",
+      "lang": "tr",
+      "category": "Nöropsikiyatri • Kriz",
+      "categoryKey": "medical",
+      "title": "22. Deliryum, Akut Travma Şoku & İntihar Riski Kriz Yönetimi",
+      "summary": "Fiziksel hastalıkların yol açtığı kafa karışıklığını (deliryum) tanıma, panikteki kişiyi yatıştırma ve güvenli gözetim.",
+      "sections": [
+        {
+          "heading": "1. Deliryum = Önce Tıbbi Neden Ara!",
+          "text": "Yaşlıda veya yaralıda aniden ortaya çıkan nerede olduğunu bilmeme, hayal görme, gece ajitasyonu çoğu zaman psikiyatrik değil TIBBİDİR: düşük şeker, oksijen azlığı, idrar yolu enfeksiyonu, sepsis, ağır susuzluk veya kafa travması! Önce nefes, şeker, ateş ve su alımını kontrol edin."
+        },
+        {
+          "heading": "2. Ağır Ajitasyon & Kendine Zarar Riski",
+          "text": "Afet sonrası kayıp yaşayan kişi kendine zarar vermekten söz ediyorsa asla yalnız bırakmayın, 'saçmalama/günah' gibi yargılayıcı sözler söylemeyin. Kesici/ilaçları ortamdan uzaklaştırın, sakin ve net bir sesle yanında kalın ve sağlık/psikososyal ekibe teslim edin."
+        }
+      ]
+    },
+    {
+      "id": "med-tr-iv-hydration-fever",
+      "packId": "wiki-tr-medicine-nopic",
+      "lang": "tr",
+      "category": "Saha Tıbbı • Bakım",
+      "categoryKey": "medical",
+      "title": "23. Kusan Hastada Sıvı Verme, İlaç Doz Hataları & Takip Çizelgesi",
+      "summary": "Sürekli kusan kişide su kaybını önleyen 5 ml kaşık kuralı, yanlış antibiyotik riskleri ve saha hasta takip kartı.",
+      "sections": [
+        {
+          "heading": "1. Kusan Hastada 5 Dakika / 1 Kaşık Kuralı",
+          "text": "Bir bardak suyu tek seferde içirmek mideyi gerip tekrar kusturur. Kusma nöbetinden sonra 15 dakika mideyi dinlendirin, ardından her 3–5 dakikada sadece 1 tatlı kaşığı (5–10 ml) ev yapımı ORS veya temiz su verin. Bu yavaş hızla saatte 150–200 ml sıvı emilir ve hasta hızla toparlar."
+        },
+        {
+          "heading": "2. Antibiyotik & Ağrı Kesici Altın Kuralları",
+          "text": "• Viral grip/soğuk algınlığında antibiyotik İŞE YARAMAZ, yalnızca ishal/mantar yapar. • Tarihi geçmiş Tetrasiklin/Doksisiklin BÖBREK ZEHİRLENMESİ yapabilir — son kullanma tarihi geçmiş ilaçta Doksisiklin'den mutlaka kaçının! • Karaciğer hastasında ve yüksek dozda Parasetamol, mide ülseri/böbrek yetmezliği/kanama hastasında NSAİİ (İbuprofen, Diklofenak) tehlikelidir."
+        },
+        {
+          "heading": "3. Kağıda Not Edilecek 5 Hayat Kurtaran Takip Bilgisi",
+          "text": "Sağlık ekibine devir yaparken kağıda yazın: 1) Belirti başlangıç saati 2) Ateş/Nabız/Solunum ölçümü 3) Verilen her ilacın adı, mg'ı ve saati 4) Son idrar çıkış saati (6–8 saattir idrar yoksa tehlike!) 5) Turnike veya atel takıldıysa tam saati."
+        }
+      ]
+    },
+    {
+      "id": "med-tr-sterilization-field",
+      "packId": "wiki-tr-medicine-nopic",
+      "lang": "tr",
+      "category": "Hijyen & Sterilizasyon",
+      "categoryKey": "medical",
+      "title": "24. Afet Şartlarında Alet Sterilizasyonu, Pansuman & Tıbbi Atık",
+      "summary": "Elektrik ve otoklav yokken cımbız/makas sterilizasyonu, el dezenfeksiyonu ve salgınları önleyen tıbbi atık kontrolü.",
+      "sections": [
+        {
+          "heading": "1. Metal Aletlerin (Makas, Cımbız) Saha Sterilizasyonu",
+          "text": "Yaraya temas edecek metal aleti önce sabunlu fırçayla kan ve kirden arındırın. Ardından temiz su içinde kapağı kapalı tencerede fıkırdayarak kaynamaya başladıktan sonra kesintisiz EN AZ 20 DAKİKA kaynatın (düdüklü tencerede 15 dk daha etkilidir). Alternatif olarak %70 alkolde 30 dk bekletilebilir ancak kaynatma hepatit/bakteri sporlarına karşı çok daha üstündür; çakmak alevinden geçirmek yalnızca acil ince iğne ucu içindir, is bırakır."
+        },
+        {
+          "heading": "2. Temiz Pansuman & Tıbbi Atık Kuralı",
+          "text": "Her hasta arasında elleri sabun+su veya %70 alkol bazlı jel ile yıkayın, varsa tek kullanımlık eldiven değiştirin. Kanlı gazlı bezleri ve kesici/delici iğneleri asla normal evsel çöpe atmayın: iğneleri sert plastik su şişesine kapatıp etiketleyin, kanlı atıkları ayrı sızdırmaz poşette toplayıp sağlık ekiplerine/tıbbi atık çukuruna ayırın."
+        }
+      ]
+    }
+  ]
+}

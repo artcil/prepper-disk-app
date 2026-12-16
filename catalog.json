@@ -26,13 +26,13 @@
   "packs": [
     {
       "id": "pdf-afad-aile",
-      "title": "🎒 AFAD Aile Afet Planı & Kızılay İlk Yardım PDF Paketi",
+      "title": "🎒 AFAD Aile Afet Planı & 72 Saat Çanta Kontrol Listesi",
       "layer": "content",
       "parentId": "content/manuals-pdf",
       "lang": "tr",
       "detailLevel": "rich",
       "version": "2026.12",
-      "sizeBytes": 31457280,
+      "sizeBytes": 18432,
       "sha256": "9900aabbccddeeff1122334455667788123456789abcdef0123456789abcdef9",
       "dependencies": [],
       "assets": [
@@ -52,6 +52,21 @@
       "dependencies": [],
       "assets": [
         { "url": "./packs/content/library/medical-field-encyclopedia.json", "type": "application/json" }
+      ]
+    },
+    {
+      "id": "wiki-tr-medicine-nopic",
+      "title": "🩺 İleri Acil Tıp Ansiklopedisi: Zehirlenme, Çocuk, Gebelik & Travma (10 Bölüm)",
+      "layer": "content",
+      "parentId": "content/library",
+      "lang": "tr",
+      "detailLevel": "full-guide",
+      "version": "1.0.0",
+      "sizeBytes": 16893,
+      "sha256": "med-tr-clinical-extra-2026-12",
+      "dependencies": [],
+      "assets": [
+        { "url": "./packs/content/library/medical-tr-clinical-extra.json", "type": "application/json" }
       ]
     },
     {
@@ -131,13 +146,13 @@
     },
     {
       "id": "medical-trauma",
-      "title": "İleri Travma, Crush ve Saha Müdahalesi",
+      "title": "🏥 İleri Travma, Crush ve Saha Müdahalesi",
       "layer": "content",
       "parentId": "content/medical",
       "lang": "tr",
       "detailLevel": "lite",
       "version": "1.0.2",
-      "sizeBytes": 2097152,
+      "sizeBytes": 14336,
       "sha256": "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0",
       "dependencies": [],
       "assets": [
@@ -146,13 +161,13 @@
     },
     {
       "id": "survival-urban-quake",
-      "title": "Deprem Enkaz, Gaz/CO Güvenliği & Şehirde Barınma",
+      "title": "🏚️ Deprem Enkaz, Gaz/CO Güvenliği & Şehirde Barınma",
       "layer": "content",
       "parentId": "content/survival",
       "lang": "tr",
       "detailLevel": "lite",
       "version": "1.1.0",
-      "sizeBytes": 3145728,
+      "sizeBytes": 16384,
       "sha256": "b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef01",
       "dependencies": [],
       "assets": [
@@ -161,14 +176,14 @@
     },
     {
       "id": "radio-country-tr",
-      "title": "Türkiye Acil FM/AM Radyo ve 81 İl TRAC Röleleri",
+      "title": "📻 Türkiye Acil FM/AM Radyo ve 81 İl TRAC Röleleri",
       "layer": "content",
       "parentId": "content/radio-freq",
       "regionCode": "TR",
       "lang": "tr",
       "detailLevel": "lite",
       "version": "2026.12",
-      "sizeBytes": 1048576,
+      "sizeBytes": 24576,
       "sha256": "556677889900aabbccddeeff11223344123456789abcdef0123456789abcdef7",
       "dependencies": [],
       "assets": [
@@ -178,14 +193,14 @@
     },
     {
       "id": "radio-global-sw-maritime",
-      "title": "Küresel Kısa Dalga (SW), Deniz, Havacılık & IARU Bantları",
+      "title": "🌍 Küresel Kısa Dalga (SW), Deniz, Havacılık & IARU Bantları",
       "layer": "content",
       "parentId": "content/radio-freq",
       "regionCode": "GLOBAL",
       "lang": "multi",
       "detailLevel": "lite",
       "version": "2026.12",
-      "sizeBytes": 1572864,
+      "sizeBytes": 12288,
       "sha256": "4433221100ffeeddccbbaa9988776655123456789abcdef0123456789abcdef6",
       "dependencies": [],
       "assets": [
@@ -193,54 +208,39 @@
       ]
     },
     {
-      "id": "wiki-tr-medicine-nopic",
-      "title": "Türkçe Vikipedi — Tıp ve İlk Yardım Seçkisi (Resimsiz)",
+      "id": "wiki-en-medicine-nopic",
+      "title": "🩺 English Emergency & Field Medicine Encyclopedia (6 Chapters)",
       "layer": "content",
-      "parentId": "content/wikipedia",
-      "lang": "tr",
-      "detailLevel": "lite",
-      "version": "2026.12",
-      "sizeBytes": 125829120,
-      "sha256": "7766554433221100ffeeddccbbaa9988123456789abcdef0123456789abcdef5",
+      "parentId": "content/library",
+      "lang": "en",
+      "detailLevel": "full-guide",
+      "version": "1.0.0",
+      "sizeBytes": 5935,
+      "sha256": "med-en-emergency-2026-12",
       "dependencies": [],
       "assets": [
-        { "url": "./packs/content/wikipedia/tr/wiki-tr-medicine-nopic-2026.12.zim", "type": "application/octet-stream" }
+        { "url": "./packs/content/library/medical-en-emergency.json", "type": "application/json" }
       ]
     },
     {
-      "id": "wiki-en-medicine-nopic",
-      "title": "English Wikipedia — Medicine & Emergency Selection (Nopic)",
+      "id": "wiki-en-med-kiwix",
+      "title": "🩺 English WikiMed (50.000+ Tıp Maddesi, Resimli — ~1.6 GB)",
       "layer": "content",
       "parentId": "content/wikipedia",
       "lang": "en",
-      "detailLevel": "lite",
-      "version": "2026.12",
-      "sizeBytes": 188743680,
-      "sha256": "8877665544332211ffeeddccbbaa9988123456789abcdef0123456789abcdef8",
-      "dependencies": [],
-      "assets": [
-        { "url": "./packs/content/wikipedia/en/wiki-en-medicine-nopic-2026.12.zim", "type": "application/octet-stream" }
-      ]
-    },
-    {
-      "id": "wiki-tr-med-kiwix",
-      "title": "🩺 Kiwix Tıp Vikipedisi — WikiMed TR & Hesperian (~50–350 MB)",
-      "layer": "content",
-      "parentId": "content/wikipedia",
-      "lang": "tr",
       "detailLevel": "wikimed",
       "version": "2026.12",
-      "sizeBytes": 157286400,
+      "sizeBytes": 1717986918,
       "storageMode": "dual",
       "phoneEligible": true,
       "requiresExternalDisk": false,
-      "recommendedDisk": "Telefon (500 MB+ boş alan) veya Harici USB-C / OTG Disk",
-      "kiwixUrl": "https://library.kiwix.org/#lang=tur&q=medicine",
+      "recommendedDisk": "Telefon (2 GB+ boş alan) veya Harici USB-C / OTG Disk",
+      "kiwixUrl": "https://library.kiwix.org/#lang=eng&q=wikimed",
       "kiwixDirectUrl": "https://download.kiwix.org/zim/wikipedia/",
       "sha256": "external-disk-zim-verify",
       "dependencies": [],
       "assets": [
-        { "url": "./packs/content/wikipedia/tr/wikipedia_tr_medicine_nopic.zim", "type": "application/octet-stream" }
+        { "url": "./packs/content/wikipedia/en/wikipedia_en_medicine_maxi.zim", "type": "application/octet-stream" }
       ]
     },
     {

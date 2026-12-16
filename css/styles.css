@@ -656,3 +656,24 @@ html, body {
 }
 
 [dir="rtl"] .hero-card { text-align: right; }
+
+.app-toast {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  background: rgba(20, 23, 30, 0.96);
+  color: #FFFFFF;
+  border: 1px solid rgba(0, 209, 255, 0.65);
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}

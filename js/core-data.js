@@ -672,14 +672,14 @@ window.PrepperCoreData = {
       title: '🌍 Küresel Kısa Dalga (SW), Deniz, Havacılık & IARU'
     },
     'wiki-tr-medicine-nopic': {
-      kind: 'wiki',
-      lang: 'tr',
-      title: '📖 Türkçe Vikipedi Tıp & İlk Yardım Seçkisi'
+      kind: 'library_pack',
+      categoryKey: 'medical',
+      title: '🩺 İleri Acil Tıp Ansiklopedisi: Zehirlenme, Çocuk, Gebelik & Travma (10 Bölüm)'
     },
     'wiki-en-medicine-nopic': {
-      kind: 'wiki',
-      lang: 'en',
-      title: '📖 English Wikipedia Medicine Selection'
+      kind: 'library_pack',
+      categoryKey: 'medical',
+      title: '🩺 English Emergency & Field Medicine Encyclopedia (6 Chapters)'
     },
     'pdf-afad-aile': {
       kind: 'afad_checklist',

@@ -1,0 +1,106 @@
+{
+  "packId": "wiki-en-medicine-nopic",
+  "version": "1.0.0",
+  "categoryKey": "medical",
+  "title": "🩺 English Emergency & Field Medicine Encyclopedia",
+  "articles": [
+    {
+      "id": "med-en-triage-abcde",
+      "packId": "wiki-en-medicine-nopic",
+      "lang": "en",
+      "category": "Emergency Medicine",
+      "categoryKey": "medical",
+      "title": "1. ABCDE Field Triage & Life-Threatening Red Flags",
+      "summary": "5-minute systematic assessment and critical hospital evacuation signs when no doctor is present.",
+      "sections": [
+        {
+          "heading": "1. ABCDE Primary Survey",
+          "text": "A (Airway): Clear blood, vomit, or debris; keep C-spine neutral if trauma occurred. B (Breathing): Normal adult rate is 12–20/min (>28 or <8 is critical). C (Circulation): Check radial pulse and capillary refill (<2 seconds). D (Disability): Check orientation (person, place, time) and equal pupil reaction. E (Exposure): Inspect head-to-toe for hidden bleeding, fractures, rashes, and prevent hypothermia."
+        },
+        {
+          "heading": "2. Immediate Red Flags",
+          "text": "Evacuate immediately for: chest tightness radiating to arm/jaw, sudden face droop / arm weakness / slurred speech (Stroke FAST), rigid board-like abdomen, vomiting blood or black tarry stools, stiff neck with high fever, blue lips, or bleeding uncontrolled after 15 minutes."
+        }
+      ]
+    },
+    {
+      "id": "med-en-bleeding-tourniquet",
+      "packId": "wiki-en-medicine-nopic",
+      "lang": "en",
+      "category": "Trauma",
+      "categoryKey": "medical",
+      "title": "2. Severe Bleeding Control, Tourniquet & Wound Rules",
+      "summary": "Stopping arterial hemorrhage, pressure irrigation, and wounds that must NEVER be sutured or glued closed.",
+      "sections": [
+        {
+          "heading": "1. Direct Pressure & Tourniquet",
+          "text": "Apply firm continuous direct pressure with clean gauze for at least 10 minutes without peeking. For life-threatening limb spurting, place a wide (5+ cm) tourniquet 5–7 cm above the wound (never on a joint), tighten until bleeding stops completely, and write the exact application time on the patient's forehead."
+        },
+        {
+          "heading": "2. Wounds That Must NEVER Be Closed",
+          "text": "Irrigate wounds thoroughly with pressurized clean drinking water or saline. NEVER pour alcohol or hydrogen peroxide inside deep tissue. NEVER stitch or tape shut dirty rubble wounds, puncture wounds, animal/human bites, crush injuries, or wounds older than 6–8 hours due to tetanus/gas gangrene risk."
+        }
+      ]
+    },
+    {
+      "id": "med-en-ors-dehydration",
+      "packId": "wiki-en-medicine-nopic",
+      "lang": "en",
+      "category": "Infectious Disease",
+      "categoryKey": "medical",
+      "title": "3. Diarrhea, Cholera & Homemade ORS Dehydration Protocol",
+      "summary": "Preventing fatal fluid loss after disasters using the WHO sugar-salt Oral Rehydration Solution.",
+      "sections": [
+        {
+          "heading": "1. WHO Homemade ORS Recipe",
+          "text": "In 1 Liter of boiled/safe water, dissolve 6 level teaspoons (25 g) sugar + 1/2 level teaspoon (2.5 g) table salt. Taste must be no saltier than tears! Give 1 teaspoon (5–10 ml) every 3–5 minutes even if vomiting. NEVER give anti-diarrheal drugs (loperamide) for bloody stool or high fever."
+        }
+      ]
+    },
+    {
+      "id": "med-en-heart-stroke",
+      "packId": "wiki-en-medicine-nopic",
+      "lang": "en",
+      "category": "Cardiac & Neuro",
+      "categoryKey": "medical",
+      "title": "4. Heart Attack vs Panic Attack & Stroke (FAST Test)",
+      "summary": "Recognizing acute myocardial infarction, safe aspirin chewing rules, and 30-second stroke screening.",
+      "sections": [
+        {
+          "heading": "1. Heart Attack & Stroke (FAST)",
+          "text": "Heart attack causes central crushing chest pressure radiating to left arm/jaw/back with cold sweat; if NO aspirin allergy, NO active bleeding, and NOT a stroke, chew 300 mg non-enteric aspirin. For Stroke: check Face droop, Arm drift, Speech slur, Time of onset — NEVER give aspirin or oral liquids in suspected stroke."
+        }
+      ]
+    },
+    {
+      "id": "med-en-burns-fracture",
+      "packId": "wiki-en-medicine-nopic",
+      "lang": "en",
+      "category": "Trauma & Burns",
+      "categoryKey": "medical",
+      "title": "5. Burns, Chemical Eye Wash & Splinting (CMS Check)",
+      "summary": "Cooling thermal burns safely, 20-minute eye irrigation, and splinting above and below the joint.",
+      "sections": [
+        {
+          "heading": "1. Burns & Fractures",
+          "text": "Cool burns under cool (not icy) clean running water for 15–20 minutes; never apply butter, toothpaste, or ice, and do not pop blisters. For chemical eye splash, irrigate continuously for 20+ minutes from inner corner outward. Splint fractures immobilizing one joint above and below; verify Circulation, Motion, and Sensation (CMS) every 15 minutes."
+        }
+      ]
+    },
+    {
+      "id": "med-en-env-shock",
+      "packId": "wiki-en-medicine-nopic",
+      "lang": "en",
+      "category": "Environmental",
+      "categoryKey": "medical",
+      "title": "6. Hypothermia, Heatstroke & Shock Management",
+      "summary": "Insulating patients from cold ground, rapid cooling in heatstroke, and treating shock early.",
+      "sections": [
+        {
+          "heading": "1. Shock, Hypothermia & Heatstroke",
+          "text": "Always insulate victims from cold/wet ground first (80% heat is lost by conduction). For shock without spinal/chest injury, elevate legs 25–30 cm and retain body heat. For hypothermia, warm torso gently without rubbing limbs. For heatstroke (40°C+, confusion, dry skin), move to shade, wet clothes, fan continuously, and place cold packs on neck, armpits, and groin."
+        }
+      ]
+    }
+  ]
+}
